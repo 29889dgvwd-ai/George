@@ -57,7 +57,9 @@ try{
  });
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
- assert(await page.locator('#postgresPanel').isVisible(),'Cloud PostgreSQL section must appear');
+ assert(await page.locator('#cloudAccountDialog').isHidden(),'Account form does not extend the home page');
+ await page.locator('nav #accountButton').click();
+ assert(await page.locator('#postgresPanel').isVisible(),'Account opens from the top navigation');
  assert(await page.locator('#pgAuthForm').isVisible(),'Account login must be optional and available');
  await page.locator('#pgEmail').fill('example@example.invalid');
  await page.locator('#pgPassword').fill('example-secret-password');
@@ -65,6 +67,8 @@ try{
  await page.locator('#pgMember').waitFor({state:'visible',timeout:8000});
  assert.equal(authCalls,1,'Should authenticate once against Supabase Auth');
  assert(await page.locator('#pgAuthForm').isHidden(),'Login form hidden after authentication');
+ assert((await page.locator('#accountButton').innerText()).includes('Аккаунт'),'Header reflects signed-in account');
+ await page.locator('#closeCloudAccount').click();
  await page.locator('#routeStyle').selectOption('direct');
  await page.locator('#startPoint').fill('Красная площадь');
  await page.locator('#endPoint').fill('Парк Зарядье');
@@ -76,6 +80,7 @@ try{
  assert.equal(remoteSaved[0].owner_id,fakeUserId,'Cloud route owned by signed-in account');
  assert.equal(remoteSaved[0].payload.v,3,'Original CityRoute payload persisted');
  assert.equal(remoteSaved[0].payload.start,'Красная площадь','Named start is preserved');
+ await page.locator('#accountButton').click();
  await page.locator('#pgReload').click();
  await page.locator('.postgres-route').first().waitFor({state:'visible'});
  await page.locator('#pgSaveSettings').click();
@@ -84,6 +89,14 @@ try{
  await page.locator('#pgLogout').click();
  await page.locator('#pgAuthForm').waitFor({state:'visible'});
  assert.equal(await page.locator('#pgMember').isHidden(),true,'Cloud account signed out');
+ await page.locator('#closeCloudAccount').click();
+ for(const path of ['walks.html','friends.html']){
+  await page.goto(origin+'/'+path);
+  await page.locator('nav #accountButton').click();
+  assert(await page.locator('#pgAuthForm').isVisible(),'Account available on '+path);
+  assert(await page.locator('#pgSaveSettings').isHidden(),'Planner-only settings hidden on '+path);
+  await page.locator('#closeCloudAccount').click();
+ }
  assert.equal(errors.length,0,'Uncaught errors: '+errors.join('\n'));
  console.log('PASS: cloud email/password login, owner-only REST payload, explicit PostgreSQL route save, listing, settings, logout.');
 }finally{

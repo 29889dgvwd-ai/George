@@ -107,3 +107,14 @@ test('GPS refines an inaccurate fix, preserves it on timeout and respects denial
  result=undefined;const stop=gps.request(p=>result=p,e=>result=e);calls[2].fail({code:1});assert.equal(result.code,1);assert.equal(calls.length,3);
  result=undefined;const cancel=gps.request(p=>result=p,e=>result=e);cancel();calls[3].ok(rough);assert.equal(result,undefined);assert.equal(gps.timers.size,0);
 });
+
+test('GPS watch recovers after two failed reads and stops tracking immediately',()=>{
+ const calls=[],cleared=[],timers=new Map();let id=0,watchSuccess,result;
+ const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+ const fn=app.slice(app.indexOf('function requestDeviceLocation('),app.indexOf("$('returnStart').onclick"));
+ const ctx=vm.createContext({navigator:{geolocation:{getCurrentPosition:(ok,fail)=>calls.push({ok,fail}),watchPosition:ok=>{watchSuccess=ok;return 44},clearWatch:id=>cleared.push(id)}},setTimeout:(f,ms)=>{timers.set(++id,{f,ms});return id},clearTimeout:id=>timers.delete(id)});
+ vm.runInContext(fn,ctx);ctx.requestDeviceLocation(p=>result=p,e=>assert.fail(String(e.code)));
+ calls[0].fail({code:2});calls[1].fail({code:3});assert.ok(watchSuccess);
+ const position={coords:{latitude:52.5,longitude:13.4,accuracy:20}};watchSuccess(position);
+ assert.equal(result,position);assert.deepEqual(cleared,[44]);assert.equal(timers.size,0);
+});

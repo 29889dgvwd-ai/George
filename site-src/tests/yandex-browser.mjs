@@ -34,6 +34,9 @@ try{
  await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:20000});
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
  check(await page.locator('#yandexWidget').isVisible(),'Yandex is visible on iPhone-sized browser');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No page-wide horizontal overflow on mobile');
+ check(await page.locator('#itinerary').isHidden(),'Empty itinerary consumes no page height');
+ check(await page.locator('#cloudAccountDialog').isHidden(),'Account is not a long section below the map');
   check(await page.locator('.ready-route').count()>=6,'At least six ready walk cards render immediately');
   check(await page.locator('.ready-route-spend').count()>=6,'Ready walks show food budget information');
  check(await page.locator('#mapGPS').isVisible(),'Location control is visible beside map');
@@ -101,6 +104,8 @@ try{
  check(link.searchParams.get('rtext')?.includes('55.735'),'GPS coordinates included in Yandex walking route');
  check(await page.locator('.cityroute-quick-stops li').count()>=2,'Stops appear in itinerary');
  check(await page.locator('.cityroute-step-plan').count()===1,'Walking itinerary shows actual stops');
+ check(await page.evaluate(()=>{const e=document.querySelector('.cityroute-step-plan');return getComputedStyle(e).display==='flex'&&e.scrollWidth>e.clientWidth;}),'Stops swipe horizontally on mobile');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Route cards do not overflow page width');
  check((await page.locator('.cityroute-step-plan').innerText()).includes('Моё местоположение'),'GPS coordinates are not shown as the stop name');
  check(await page.locator('.cityroute-step-media a').count()>=1,'Intermediate places have photo links');
  check(await page.locator('.cityroute-step-leg a').count()>=1,'Each walking leg has real navigation links');

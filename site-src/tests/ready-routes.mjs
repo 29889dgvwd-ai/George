@@ -43,3 +43,12 @@ test('Duration filters cover short walks through four hours, with exact boundari
  for(const filter of ['quick','short','medium','extended','long'])assert.ok(ready.routes.some(r=>ready.matchesDuration(ready.estimate(ready.resolve(r.id,places.items)).minutes,filter)),filter);
  const shortest=Math.min(...ready.routes.map(r=>ready.estimate(ready.resolve(r.id,places.items)).minutes));assert.equal(shortest,40);
 });
+
+test('Scenic suggestions remain near the start, obey distance and avoid repeats',()=>{
+ const plans=ready.routes.map(r=>ready.resolve(r.id,places.items)).filter(Boolean);
+ const anchor=places.items.find(p=>p.name==='Музей космонавтики');
+ const plan=ready.suggest(plans,anchor,{minKm:1,maxKm:8});assert.ok(plan);assert.ok(ready.estimate(plan).approxKm<=8);
+ assert.equal(ready.suggest(plans,{lat:35.68,lng:139.76}),null);
+ assert.notEqual(ready.suggest(plans,anchor,{previous:plan.id})?.id,plan.id);
+ assert.equal(ready.suggest(plans,anchor,{maxKm:.01}),null);
+});

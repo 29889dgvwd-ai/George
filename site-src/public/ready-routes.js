@@ -64,6 +64,12 @@ function estimate(plan){
  const minutes=Math.round((approxKm/4.2*60+plan.stopMinutes)/5)*5;
  return {approxKm,minutes,walkingMinutes:Math.round(approxKm/4.2*60),stopMinutes:plan.stopMinutes,food:plan.points.filter(p=>p.type==='food')};
 }
+function suggest(candidates,anchor,{minKm=1,maxKm=8,previous=null}={}){
+ if(!anchor)return null;
+ return candidates.filter(plan=>plan.id!==previous&&plan.points?.length>=3&&!plan.points.some(p=>p.type==='food')&&haversine(anchor,plan.points[0])<=.7)
+  .filter(plan=>{const d=estimate(plan).approxKm+haversine(anchor,plan.points[0])*1.25;return d>=minKm&&d<=maxKm;})
+  .sort((a,b)=>haversine(anchor,a.points[0])-haversine(anchor,b.points[0]))[0]||null;
+}
 function matchesDuration(minutes,filter){
  return filter==='all'||filter==='quick'&&minutes>=40&&minutes<=60||
   filter==='short'&&minutes>60&&minutes<120||filter==='medium'&&minutes>=120&&minutes<180||
@@ -97,8 +103,8 @@ function cityPlans(city,anchor,pool){
  }
  return plans;
 }
-root.CityRouteReady={routes,resolve,estimate,matchesDuration};
-if(typeof module!=='undefined')module.exports={routes,resolve,estimate,matchesDuration};
+root.CityRouteReady={routes,resolve,estimate,matchesDuration,suggest};
+if(typeof module!=='undefined')module.exports={routes,resolve,estimate,matchesDuration,suggest};
 if(typeof document==='undefined')return;
 const host=document.getElementById('readyRoutes');if(!host)return;
 const tr=(ru,en)=>document.body.classList.contains('english')?en:ru;
@@ -227,6 +233,7 @@ function renderCards(){
  if(plans.length&&!displayed.length){const empty=bilingual(node('p','ready-empty'),['Пока нет прогулок такой длительности. Выбери другой фильтр.','No walks match this filter. Try another.']);host.append(empty);}
 }
 root.CityRouteReady.getPlan=id=>plans.find(p=>p.id===id);
+root.CityRouteReady.suggestNearby=(anchor,options)=>suggest(plans,anchor,options);
 root.CityRouteReady.setArea=(name,center,pool,reason='')=>{
  const isMoscow=center&&root.CityRoutePlaces.haversine(center,root.CityRouteWorld.moscow)<.1;
  areaName=name;areaState=reason;

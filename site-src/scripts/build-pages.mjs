@@ -4,6 +4,7 @@ const root=resolve(import.meta.dirname,'..');
 const out=resolve(root,'../docs');
 mkdirSync(out,{recursive:true});
 cpSync(join(root,'public'),out,{recursive:true,force:true});
+const accountButton='<button id="accountButton" type="button" aria-haspopup="dialog" aria-controls="cloudAccountDialog"><span class="ru">Войти</span><span class="en">Sign in</span></button>';
 const fix=html=>html
  .replaceAll('href="/"','href="index.html"')
  .replaceAll('href="/walks"','href="walks.html"')
@@ -11,7 +12,7 @@ const fix=html=>html
  .replace(/(src|href)="\/(?!\/)/g,'$1="')
  .replace('<script defer src="social.js"></script>','<script defer src="static-shell.js"></script>')
  .replace(/<dialog id="accountDialog">[\s\S]*?<\/dialog>/g,'')
- .replace('<button id="accountButton" type="button">Войти</button>','')
+ .replace('<button id="accountButton" type="button">Войти</button>',accountButton)
  .replace('<script defer src="ai.js"></script>','<script defer src="ai-offline.js"></script>')
  .replace(/<a id="aiSignIn"[^>]*>[^<]*<\/a>/g,'<span id="aiSignIn" hidden></span>')
  .replace(/GPT-5\.4 mini переводит пожелания в настройки прогулки\. Для ИИ нужен вход в аккаунт\./g,'Пожелания применяются к настройкам прогулки без регистрации. Для настоящего GPT нужен отдельный сервер.')
@@ -32,10 +33,19 @@ const friends=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta 
 <main><div class="page-title"><h1><span class="ru">Поделиться прогулкой</span><span class="en">Share a walk</span></h1></div>
 <section class="card social-card"><p><span class="ru">Открой прогулку и нажми «Поделиться маршрутом».</span><span class="en">Open a walk and select “Share route”.</span></p><div class="friend-links"><a class="primary inline-link" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span></a><a class="secondary inline-link" href="index.html"><span class="ru">Построить маршрут</span><span class="en">Plan a walk</span></a></div></section></main><script defer src="static-shell.js"></script></body></html>`;
 writeFileSync(join(out,'friends.html'),friends);
+// Reuse the same Supabase account controls on every static page.
+const accountModal=home.match(/<dialog id="cloudAccountDialog"[\s\S]*?<\/dialog>/)[0];
+for(const page of ['walks.html','friends.html']){
+ const file=join(out,page);let html=readFileSync(file,'utf8');
+ html=html.replace(/<button id="accountButton"[\s\S]*?<\/button>/,'');
+ html=html.replace('</nav>',accountButton+'</nav>');
+ html=html.replace('</body>',accountModal+'<script defer src="postgres-client.js"></script><script defer src="postgres-ui.js"></script></body>');
+ writeFileSync(file,html);
+}
 // Refresh asset URLs on every page together, including the generated friends page.
 for(const page of ['index.html','walks.html','friends.html']){
  const file=join(out,page);
- writeFileSync(file,readFileSync(file,'utf8').replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261129-1"'));
+ writeFileSync(file,readFileSync(file,'utf8').replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261129-2"'));
 }
 writeFileSync(join(out,'.nojekyll'),'');
 console.log('Built static CityRoute based on latest full source, ready for GitHub Pages or a static host');

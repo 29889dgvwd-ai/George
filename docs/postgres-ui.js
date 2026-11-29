@@ -20,6 +20,7 @@ async function updateUser(){
  const s=await cloud.current();
  const signed=Boolean(s?.user?.id);
  $('pgAuthForm').hidden=signed;$('pgMember').hidden=!signed;
+ const trigger=$('accountButton');if(trigger){trigger.replaceChildren();for(const [cls,label] of [['ru',signed?'Аккаунт':'Войти'],['en',signed?'Account':'Sign in']])trigger.append(E('span',label,cls));}
  if(signed)$('pgAccount').textContent=tr('Вошёл: ','Signed in: ')+(s.user.email||tr('аккаунт','account'));
  return signed
 }
@@ -58,7 +59,7 @@ $('pgAuthForm').addEventListener('submit',ev=>{
   await cloud.signIn(email,password);
   $('pgPassword').value='';
   await updateUser();
-  message('Вход выполнен. PostgreSQL подключён.','Signed in. PostgreSQL is connected.');
+  message('Вход выполнен.','Signed in.');
   await fetchSaved()
  })
 });
@@ -79,7 +80,7 @@ $('pgLogout').addEventListener('click',()=>wrap(async()=>{
  message('Ты вышел из облака. Локальные маршруты остались на устройстве.','Signed out. Local routes remain on this device.')
 }));
 $('pgReload').addEventListener('click',()=>wrap(async()=>{
- await fetchSaved();message('Маршруты загружены из PostgreSQL.','Routes loaded from PostgreSQL.')
+ await fetchSaved();message('Прогулки обновлены.','Walks refreshed.')
 }));
 $('pgUpload').addEventListener('click',()=>wrap(async()=>{
  if(!await updateUser())throw Error('Сначала войди в облако.');
@@ -97,6 +98,7 @@ $('pgUpload').addEventListener('click',()=>wrap(async()=>{
 }));
 $('pgSaveSettings').addEventListener('click',()=>wrap(async()=>{
  const fields=document.getElementById('routeForm');
+ if(!fields)return;
  const checks=[...fields.querySelectorAll('[data-preference]:checked')].map(el=>el.dataset.preference);
  await cloud.saveSettings({
   theme:document.body.classList.contains('dark')?'dark':'light',
@@ -107,28 +109,20 @@ $('pgSaveSettings').addEventListener('click',()=>wrap(async()=>{
  message('Тема, язык и предпочтения сохранены в PostgreSQL.','Theme, language and preferences saved to PostgreSQL.')
 }));
 window.CityRouteCloudUI={refresh:()=>fetchSaved().catch(()=>{})};
-// Defer connectivity checks until the cloud panel is approached; route planning stays instant.
-let cloudUiInitialized=false;
-function initializeCloudUi(){
- if(cloudUiInitialized)return;
- cloudUiInitialized=true;
- void (async()=>{
-  try{
-   await cloud.checkConnection();
-   const signed=await updateUser();
-   if(signed)await fetchSaved();
-   else message('','');
-  }catch(e){
-   await updateUser().catch(()=>{});
-   message('Проверка PostgreSQL не прошла: '+(e?.message||'нет ответа')+'. Доступен локальный каталог.','PostgreSQL check failed: '+(e?.message||'no response')+'. Local catalogue remains available.',true);
-  }
- })();
+const dialog=$('cloudAccountDialog'),trigger=$('accountButton');
+async function openAccount(){
+ if(!dialog.open)dialog.showModal();
+ document.body.classList.add('account-open');
+ await wrap(async()=>{const signed=await updateUser();if(signed)await fetchSaved();});
 }
-
-if(typeof IntersectionObserver==='function'){
- const observer=new IntersectionObserver(entries=>{
-  if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();initializeCloudUi()}
- },{rootMargin:'240px'});
- observer.observe($('postgresPanel'));
-}else setTimeout(initializeCloudUi,500);
+if(dialog&&trigger){
+ trigger.addEventListener('click',openAccount);
+ $('closeCloudAccount').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{document.body.classList.remove('account-open');trigger.focus();});
+ dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+ if(location.hash==='#account')void openAccount();
+ window.addEventListener('hashchange',()=>{if(location.hash==='#account')void openAccount();});
+}
+if(!$('routeForm'))$('pgSaveSettings').hidden=true;
+void updateUser().catch(()=>{});
 })();

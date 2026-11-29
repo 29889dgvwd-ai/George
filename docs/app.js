@@ -65,10 +65,23 @@ function updateYandex(){
 // Request location only after an explicit click; keep it out of storage.
 // Standard location first, then precise GPS; never substitute invented coordinates.
 function requestDeviceLocation(onSuccess,onError,onRetry=()=>{}){
- let active=true,attempt=0,timer=0,attemptTimer=0,best=null;
- const stop=()=>{active=false;clearTimeout(timer);clearTimeout(attemptTimer);};
+ let active=true,attempt=0,timer=0,attemptTimer=0,best=null,watchId=null;
+ const stop=()=>{active=false;clearTimeout(timer);clearTimeout(attemptTimer);if(watchId!==null)navigator.geolocation.clearWatch(watchId);};
  const finish=(callback,value)=>{if(!active)return;stop();callback(value);};
- const retry=err=>{if(!active)return;if(err?.code===1||attempt>=2){finish(best&&err?.code!==1?onSuccess:onError,best&&err?.code!==1?best:err);return;}onRetry();run(true);};
+ const retry=err=>{
+  if(!active)return;
+  if(err?.code!==1&&attempt===2&&!best&&navigator.geolocation.watchPosition){
+   attempt++;clearTimeout(attemptTimer);
+   attemptTimer=setTimeout(()=>finish(onError,{code:3}),10000);
+   try{const id=navigator.geolocation.watchPosition(position=>{
+    const c=position?.coords;
+    if(Number.isFinite(c?.latitude)&&Number.isFinite(c?.longitude)&&Math.abs(c.latitude)<=90&&Math.abs(c.longitude)<=180)finish(onSuccess,position);
+   },error=>{if(error.code===1)finish(onError,error);},{enableHighAccuracy:true,timeout:9000,maximumAge:0});if(active)watchId=id;else navigator.geolocation.clearWatch(id);}
+   catch{finish(onError,err);}return;
+  }
+  if(err?.code===1||attempt>=2){finish(best&&err?.code!==1?onSuccess:onError,best&&err?.code!==1?best:err);return;}
+  onRetry();run(true);
+ };
  function run(precise){
   if(!active)return;
   const id=++attempt;clearTimeout(attemptTimer);
@@ -83,7 +96,7 @@ function requestDeviceLocation(onSuccess,onError,onRetry=()=>{}){
   },error=>{if(active&&id===attempt)retry(error);},{enableHighAccuracy:precise,timeout:precise?18000:10000,maximumAge:0});}
   catch{retry({code:2});}
  }
- timer=setTimeout(()=>finish(best?onSuccess:onError,best||{code:3}),35000);
+ timer=setTimeout(()=>finish(best?onSuccess:onError,best||{code:3}),45000);
  run(false);return stop;
 }
 $('returnStart').onclick=()=>{
@@ -593,7 +606,7 @@ function renderQuickSaved(){
  const box=$('quickSavedRoutes');if(!box)return;
  box.replaceChildren();
  let list=[];try{list=JSON.parse(localStorage.getItem('cityroute-saved-itineraries-v1')||'[]')}catch{}
- const quick=(Array.isArray(list)?list:[]).filter(r=>r.v===3).slice(0,8);
+ const quick=(Array.isArray(list)?list:[]).filter(r=>r.v===3).slice(0,3);
  $('quickSavedSection').hidden=quick.length===0;
  for(const route of quick){
   const a=document.createElement('button');a.type='button';a.className='secondary';
@@ -624,7 +637,18 @@ function openQuickSaved(r){
 }
 // Build through the current Yandex-backed planner; the old routing branch below
 // was unreachable after an unconditional return and only increased JS parse cost.
+let surpriseCount=0,lastSuggested=null;
 async function build(surprise=false){
+ const anchor=anchorForSearch();
+ if(surprise&&++surpriseCount%2===1&&anchor&&!end.value.trim()&&!chosen.length&&$('distance').value==='auto'&&Number($('walkTime').value)<=0&&$('routeStyle').value==='all'&&!skipFoodStop&&
+    document.querySelector('[name="routeMode"]:checked')?.value==='oneway'&&!document.querySelector('[data-preference]:checked')){
+  const plan=window.CityRouteReady.suggestNearby(anchor,{maxKm:8,previous:lastSuggested});
+  if(plan&&!plan.points.some(p=>p.type==='food')){
+   lastSuggested=plan.id;
+   const points=window.CityRoutePlaces.haversine(anchor,plan.points[0])<.05?[{...plan.points[0],...anchor},...plan.points.slice(1)]:[anchor,...plan.points];
+   return buildOnYandex(false,{...plan,points});
+  }
+ }
  return buildOnYandex(surprise);
 }
 
@@ -652,7 +676,7 @@ function locateActual(){
  function fail(err){
   if(!finish())return;
   const message=err?.code===1
-   ?tr('Доступ запрещён. В Safari открой настройки этого сайта → Геопозиция → Разрешить. Проверь также службы геолокации iPhone.','Access denied. In Safari, open website settings → Location → Allow. Also check iPhone Location Services.')
+   ?tr('Доступ запрещён для этого сайта. Общее разрешение Safari может быть включено: проверь разрешение именно для этого сайта в меню Safari → Настройки веб-сайта → Геопозиция.','This website has no location access. Safari may have system permission: check this website’s Location permission in Safari → Website Settings.')
    :err?.code===2?tr('Устройство не смогло определить положение. Проверь геолокацию и интернет или введи адрес.','Your device could not determine its location. Check Location Services and internet, or enter an address.')
    :tr('Не удалось получить геопозицию вовремя. Повтори попытку или введи адрес.','Location request timed out. Try again or enter an address.');
   locationMessage(message);status(message,message,true);

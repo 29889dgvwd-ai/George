@@ -1,4 +1,28 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute — друзья</title><link rel="stylesheet" href="app.css?v=20261129-1"><link rel="stylesheet" href="social.css?v=20261129-1"></head>
-<body data-page="friends"><header><a class="logo" href="index.html">City<span>Route</span></a><nav class="project-nav"><a href="index.html">Маршрут</a><a href="walks.html">Мои прогулки</a><a href="friends.html" aria-current="page">Друзья</a></nav><div class="header-actions"><button id="language" type="button">EN</button><button id="theme" type="button">◐</button></div></header>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute — друзья</title><link rel="stylesheet" href="app.css?v=20261129-2"><link rel="stylesheet" href="social.css?v=20261129-2"></head>
+<body data-page="friends"><header><a class="logo" href="index.html">City<span>Route</span></a><nav class="project-nav"><a href="index.html">Маршрут</a><a href="walks.html">Мои прогулки</a><a href="friends.html" aria-current="page">Друзья</a><button id="accountButton" type="button" aria-haspopup="dialog" aria-controls="cloudAccountDialog"><span class="ru">Войти</span><span class="en">Sign in</span></button></nav><div class="header-actions"><button id="language" type="button">EN</button><button id="theme" type="button">◐</button></div></header>
 <main><div class="page-title"><h1><span class="ru">Поделиться прогулкой</span><span class="en">Share a walk</span></h1></div>
-<section class="card social-card"><p><span class="ru">Открой прогулку и нажми «Поделиться маршрутом».</span><span class="en">Open a walk and select “Share route”.</span></p><div class="friend-links"><a class="primary inline-link" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span></a><a class="secondary inline-link" href="index.html"><span class="ru">Построить маршрут</span><span class="en">Plan a walk</span></a></div></section></main><script defer src="static-shell.js?v=20261129-1"></script></body></html>
+<section class="card social-card"><p><span class="ru">Открой прогулку и нажми «Поделиться маршрутом».</span><span class="en">Open a walk and select “Share route”.</span></p><div class="friend-links"><a class="primary inline-link" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span></a><a class="secondary inline-link" href="index.html"><span class="ru">Построить маршрут</span><span class="en">Plan a walk</span></a></div></section></main><script defer src="static-shell.js?v=20261129-2"></script><dialog id="cloudAccountDialog" class="account-modal" aria-labelledby="postgresTitle"><button type="button" id="closeCloudAccount" class="account-close" aria-label="Закрыть / Close">×</button><section id="postgresPanel" class="card postgres-panel" aria-labelledby="postgresTitle">
+  <div class="section-heading"><h2 id="postgresTitle"><span class="ru">Аккаунт</span><span class="en">Account</span></h2></div>
+  
+  
+  <form id="pgAuthForm" class="postgres-auth" autocomplete="on">
+    <label for="pgEmail"><span class="ru">Электронная почта</span><span class="en">Email</span></label>
+    <input id="pgEmail" type="email" autocomplete="email" required placeholder="you@example.com" maxlength="250">
+    <label for="pgPassword"><span class="ru">Пароль</span><span class="en">Password</span></label>
+    <input id="pgPassword" type="password" autocomplete="current-password" minlength="8" maxlength="120" required placeholder="Не меньше 8 символов">
+    <div class="postgres-actions">
+      <button type="submit" class="primary" id="pgLogin"><span class="ru">Войти</span><span class="en">Sign in</span></button>
+      <button type="button" class="secondary" id="pgSignup"><span class="ru">Создать аккаунт</span><span class="en">Sign up</span></button>
+    </div>
+  </form>
+  <div id="pgMember" hidden>
+    <div class="postgres-member-line"><span id="pgAccount"></span><button type="button" class="secondary" id="pgLogout"><span class="ru">Выйти</span><span class="en">Sign out</span></button></div>
+    <div class="postgres-actions">
+      <button type="button" class="secondary" id="pgUpload"><span class="ru">Сохранить прогулки в облако</span><span class="en">Sync saved walks</span></button>
+      <button type="button" class="secondary" id="pgReload"><span class="ru">Обновить прогулки</span><span class="en">Refresh walks</span></button>
+      <button type="button" class="secondary" id="pgSaveSettings"><span class="ru">Сохранить настройки в облако</span><span class="en">Save settings to cloud</span></button>
+    </div>
+    <div id="pgRoutes" class="postgres-routes" aria-live="polite"></div>
+  </div>
+  <p id="pgStatus" class="field-note" role="status" aria-live="polite"></p>
+</section></dialog><script defer src="postgres-client.js?v=20261129-2"></script><script defer src="postgres-ui.js?v=20261129-2"></script></body></html>

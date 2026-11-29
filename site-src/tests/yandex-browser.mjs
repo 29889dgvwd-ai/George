@@ -174,6 +174,23 @@ try{
  check(await page.locator('.place-list-price').count()>=1,'Nearby food venues show sourced average checks or honest missing-data state');
  const nearFood=await page.locator('.place-list-card').filter({hasText:'«Оазис»'}).count();
  check(nearFood>=1,'Near-Yasenevo cafe included in the searchable catalogue');
+ // Simulated coordinates: no personal device location is used in this test.
+ let testCenter;
+ await page.route('https://overpass-api.de/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({elements:Array.from({length:8},(_,i)=>({type:'node',id:8800+i,lat:testCenter.latitude+.002*i,lon:testCenter.longitude+.001*i,tags:{name:'Nearby park '+i,leisure:'park'}}))})}));
+ for(const position of [{latitude:55.57,longitude:37.47},{latitude:55.82,longitude:37.21},{latitude:52.45,longitude:13.57},{latitude:35.68,longitude:139.76}]){
+  testCenter=position;
+  await context.setGeolocation({...position,accuracy:15});
+  await page.locator('#clearReal').click();
+  await page.locator('#mapGPS').click();
+  await page.waitForFunction(()=>document.getElementById('locationStatus').textContent.includes('Местоположение определено'));
+  await page.locator('[data-ready-route^="area-"]').first().waitFor({state:'visible',timeout:10000});
+  await page.locator('#findPlacesTop').click();
+  await page.waitForFunction(()=>document.getElementById('placesList').textContent.includes('Nearby park'));
+  await page.locator('[data-ready-route^="area-"]').first().click();
+  await page.locator('.cityroute-save-route').waitFor({state:'visible'});
+  const points=new URL(await page.locator('#yandexNav').getAttribute('href')).searchParams.get('rtext').split('~').map(p=>p.split(',').map(Number));
+  check(points.length>=2&&points.every(([lat,lon])=>Math.abs(lat-position.latitude)<.08&&Math.abs(lon-position.longitude)<.15),'GPS collection stays near actual start: '+JSON.stringify(position));
+ }
  check(!errors.length,'No JS errors: '+errors.join('; '));
  check(!forbidden.length,'No OSM raster tiles loaded');
  console.log('PASS: real GPS, precise Yandex center, fast offline place search, itinerary, save/restore, round trip, other cities and map controls.');

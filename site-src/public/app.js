@@ -65,22 +65,25 @@ function updateYandex(){
 // Request location only after an explicit click; keep it out of storage.
 // Standard location first, then precise GPS; never substitute invented coordinates.
 function requestDeviceLocation(onSuccess,onError,onRetry=()=>{}){
- let active=true,attempt=0,timer=0;
- const stop=()=>{active=false;clearTimeout(timer);};
+ let active=true,attempt=0,timer=0,attemptTimer=0,best=null;
+ const stop=()=>{active=false;clearTimeout(timer);clearTimeout(attemptTimer);};
  const finish=(callback,value)=>{if(!active)return;stop();callback(value);};
- const retry=err=>{if(!active)return;if(err?.code===1||attempt>=2){finish(onError,err);return;}onRetry();run(true);};
+ const retry=err=>{if(!active)return;if(err?.code===1||attempt>=2){finish(best&&err?.code!==1?onSuccess:onError,best&&err?.code!==1?best:err);return;}onRetry();run(true);};
  function run(precise){
   if(!active)return;
-  const id=++attempt;
+  const id=++attempt;clearTimeout(attemptTimer);
+  attemptTimer=setTimeout(()=>{if(active&&id===attempt)retry({code:3});},precise?20000:12000);
   try{navigator.geolocation.getCurrentPosition(position=>{
    if(!active||id!==attempt)return;
    const c=position?.coords;
    if(!Number.isFinite(c?.latitude)||!Number.isFinite(c?.longitude)||Math.abs(c.latitude)>90||Math.abs(c.longitude)>180){retry({code:2});return;}
-   finish(onSuccess,position);
-  },error=>{if(active&&id===attempt)retry(error);},{enableHighAccuracy:precise,timeout:precise?18000:10000,maximumAge:precise?0:30000});}
+   if(!best||c.accuracy<best.coords.accuracy)best=position;
+   if(!precise&&c.accuracy>1500){retry({code:2});return;}
+   finish(onSuccess,best);
+  },error=>{if(active&&id===attempt)retry(error);},{enableHighAccuracy:precise,timeout:precise?18000:10000,maximumAge:0});}
   catch{retry({code:2});}
  }
- timer=setTimeout(()=>finish(onError,{code:3}),60000);
+ timer=setTimeout(()=>finish(best?onSuccess:onError,best||{code:3}),35000);
  run(false);return stop;
 }
 $('returnStart').onclick=()=>{
@@ -145,13 +148,13 @@ async function refreshCollections(anchor){
  const rev=++areaRevision;areaController?.abort();areaController=new AbortController();
  const signal=areaController.signal,area=city.value.trim(),seed=anchor?world.regionAt(anchor):world.region(area);
  areaCenter=anchor||seed;
- if(seed){window.CityRouteReady.setArea(area||seed.name,areaCenter,seed.items);updateYandex();return}
+ if(seed&&!anchor){window.CityRouteReady.setArea(area||seed.name,areaCenter,seed.items);updateYandex();return}
  window.CityRouteReady.setArea(area,anchor,[],'loading');
  try{
   const center=anchor||await world.cityCenter(area,signal);if(rev!==areaRevision)return;
   areaCenter=center;updateYandex();
   if(!center){window.CityRouteReady.setArea(area,null,[],'empty');return}
-  const pool=await world.nearby(center,3000,signal);
+  const pool=await world.searchNearby(center,3000,signal);
   if(rev===areaRevision)window.CityRouteReady.setArea(area,center,pool);
  }catch{if(rev===areaRevision)window.CityRouteReady.setArea(area,anchor,[],'error')}
 }
@@ -179,7 +182,7 @@ function backupPlaces(){
  const anchor=anchorForSearch()||areaCenter||world.region(city.value);
  const region=world.regionAt(anchor);
  if(!region)return [];
- return region.items.filter(p=>!pref('malls')||p.type!=='malls').sort((a,b)=>window.CityRoutePlaces.haversine(anchor,a)-window.CityRoutePlaces.haversine(anchor,b));
+ return region.items.filter(p=>window.CityRoutePlaces.haversine(anchor,p)<=3&&(!pref('malls')||p.type!=='malls')).sort((a,b)=>window.CityRoutePlaces.haversine(anchor,a)-window.CityRoutePlaces.haversine(anchor,b));
 }
 function filterPlaceQuery(places){
  const q=window.CityRoutePlaces?.norm($('placeQuery')?.value||'')||String($('placeQuery')?.value||'').toLowerCase();
@@ -275,14 +278,10 @@ $('nearbyPlaces').onclick=async()=>{
   if(id!==placesRequestId)return;
   if(!a){drawPlaces([]);$('placesStatus').textContent=tr('Не удалось найти адрес или город.','Address or city not found.');return}
   if(start.value.trim())points[0]={...a,label:start.value.trim()};
-  const local=world.regionAt(a);let pool;
-  if(local===world.moscow){
-   const catalog=backupPlaces();drawPlaces(catalog);
-   const rows=await window.CityRouteCloud?.listPlaces?.();
-   pool=world.mergePlaces([catalog,rows||[]]).sort((p,q)=>window.CityRoutePlaces.haversine(a,p)-window.CityRoutePlaces.haversine(a,q));
-  }else pool=await world.nearby(a,3000,signal);
+  const pool=await world.searchNearby(a,3000,signal);
   if(id!==placesRequestId)return;
-  if(local!==world.moscow&&pool.length)window.CityRouteReady.setArea(city.value.trim(),a,pool);
+  areaCenter=a;
+  if(pool.length)window.CityRouteReady.setArea(city.value.trim(),a,pool);
   drawPlaces(pool);updateSearchLink();
   if(!pool.length)$('placesStatus').textContent=tr('Рядом не нашлось мест. Попробуй другой адрес.','No places nearby. Try another address.');
  }catch{if(id===placesRequestId&&!instant.length)$('placesStatus').textContent=tr('Поиск мест недоступен. Попробуй ещё раз.','Place search is unavailable. Try again.')}
@@ -346,11 +345,10 @@ async function buildOnYandex(surprise=false,readyRoute=null,fixedWaypoints=null)
    points[0]=distanceEngine.valid(waypoints[0])?{...waypoints[0],label:source}:null;points[1]=distanceEngine.valid(waypoints.at(-1))?{...waypoints.at(-1),label:end.value}:null;
   }else if(knowPath){
    const turn=surprise?Math.random()*360:(loop?65:90);
-   const localPool=localRegion?.items||[];
    const radius=Math.min(6500,Math.max(2300,requestedKm*600));
    const center=loop||!b||b.generated||distanceEngine.km(a,b)>10?a:{lat:(a.lat+b.lat)/2,lng:(a.lng+b.lng)/2};
-   const localEnough=localRegion===world.moscow&&localPool.filter(p=>distanceEngine.km(center,p)<radius/1000).length>=8;
-   const getPool=localEnough?Promise.resolve(localPool):world.nearby(center,radius,signal.signal).catch(()=>localPool);
+   const localPool=(localRegion?.items||[]).filter(p=>distanceEngine.km(center,p)<=radius/1000);
+   const getPool=world.nearby(center,radius,signal.signal).catch(e=>{if(signal.signal.aborted)throw e;return localPool});
    const getPlan=unrestricted&&requestedKm>35&&!loop
     ?{points:[a,b],measuredKm:null,tooShort:false,uncapped:true}
     :distanceEngine.matchLength({
@@ -361,7 +359,7 @@ async function buildOnYandex(surprise=false,readyRoute=null,fixedWaypoints=null)
    if(buildId!==generation)return true;
    const midpoint=plan.points.slice(1,-1);
    a=world.identify(a,pool);b=world.identify(b,pool);
-   if(pool.length){drawPlaces(pool);if(localRegion!==world.moscow)window.CityRouteReady.setArea(area,a,pool);}
+   if(pool.length){drawPlaces(pool);window.CityRouteReady.setArea(area,a,pool);}
    const selection={start:a,end:b,style,interests,rain:pref('rain'),avoidMalls:pref('malls'),skipFood:skipFoodStop||picked.some(p=>p.type==='food'),excluded:picked.map(p=>p.id),maxDistance:Math.max(2,Math.min(5,requestedKm*.45))};
    const middle=plannedStats.tooShort||!midpoint.length?[]:local.selectStops(pool,midpoint,selection);
    extras=middle.slice();
@@ -680,7 +678,7 @@ function locateActual(){
   void (async()=>{
    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),3500);
    try{
-    const url='https://photon.komoot.io/reverse?'+new URLSearchParams({lat:p.lat.toFixed(6),lon:p.lng.toFixed(6),lang:english()?'en':'ru'});
+    const url='https://photon.komoot.io/reverse?'+new URLSearchParams({lat:p.lat.toFixed(6),lon:p.lng.toFixed(6),...(english()?{lang:'en'}:{})});
     const result=await fetch(url,{signal:abort.signal});
     if(!result.ok)return;
     const properties=(await result.json()).features?.[0]?.properties||{};

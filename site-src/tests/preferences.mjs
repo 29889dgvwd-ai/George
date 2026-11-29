@@ -62,3 +62,48 @@ test('Seed lookup and meal prices are isolated by city and survive provider outa
  assert.ok(paris.some(p=>p.check?.label.includes('€')));assert.ok(paris.every(p=>p.lat<49&&p.lng<3));
  assert.equal(world.localPlace('Дворцовая площадь',world.region('Казань')),null);
 });
+
+
+test('Nearby search expands around outskirts and foreign coordinates, never Moscow centre',async()=>{
+ for(const center of [{lat:55.57,lng:37.47},{lat:55.82,lng:37.21},{lat:52.45,lng:13.57},{lat:35.68,lng:139.76}]){
+  const radii=[];
+  const world=worldRuntime(async value=>{
+   const u=new URL(value);
+   let body={query:{pages:{}}};
+   if(u.hostname.startsWith('overpass')){
+    const radius=Number(/around:(\d+)/.exec(u.searchParams.get('data'))[1]);radii.push(radius);
+    body={elements:Array.from({length:radius>3000?7:1},(_,i)=>({type:'node',id:900+i,lat:center.lat+.001*i,lon:center.lng,tags:{name:'Local park '+i,leisure:'park'}}))};
+   }
+   return {ok:true,json:async()=>body};
+  });
+  const items=await world.searchNearby(center,3000);
+  assert.ok(items.some(p=>p.name==='Local park 0'));
+  assert.ok(items.every(p=>Math.abs(p.lat-center.lat)<.07&&Math.abs(p.lng-center.lng)<.13));
+  assert.equal(radii[0],3000);
+  if(items.length<6)assert.equal(radii[1],6000);
+  assert.equal(await world.locate('','Москва',undefined,center),center);
+ }
+});
+function gpsRuntime(getPosition){
+ const timers=new Map();let id=0;
+ const app=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+ const fn=app.slice(app.indexOf('function requestDeviceLocation('),app.indexOf("$('returnStart').onclick"));
+ const ctx=vm.createContext({navigator:{geolocation:{getCurrentPosition:getPosition}},setTimeout:(f,ms)=>{timers.set(++id,{f,ms});return id},clearTimeout:id=>timers.delete(id)});
+ vm.runInContext(fn,ctx);return {request:ctx.requestDeviceLocation,timers};
+}
+test('GPS retries a silent device, ignores stale callbacks and uses fresh fixes',()=>{
+ const calls=[],gps=gpsRuntime((ok,fail,options)=>calls.push({ok,fail,options}));let result;
+ gps.request(p=>result=p,e=>assert.fail('Unexpected GPS error '+e.code));
+ [...gps.timers.values()].find(t=>t.ms===12000).f();
+ assert.equal(calls.length,2);assert.ok(calls.every(c=>c.options.maximumAge===0));
+ const old={coords:{latitude:55.75,longitude:37.62,accuracy:10}},actual={coords:{latitude:52.45,longitude:13.57,accuracy:20}};
+ calls[0].ok(old);assert.equal(result,undefined);calls[1].ok(actual);assert.equal(result,actual);assert.equal(gps.timers.size,0);
+});
+test('GPS refines an inaccurate fix, preserves it on timeout and respects denial/cancellation',()=>{
+ const calls=[],gps=gpsRuntime((ok,fail,options)=>calls.push({ok,fail,options}));let result;
+ const rough={coords:{latitude:35.68,longitude:139.76,accuracy:4000}};
+ gps.request(p=>result=p,e=>result=e);calls[0].ok(rough);assert.equal(calls.length,2);assert.equal(result,undefined);
+ calls[1].fail({code:3});assert.equal(result,rough);
+ result=undefined;const stop=gps.request(p=>result=p,e=>result=e);calls[2].fail({code:1});assert.equal(result.code,1);assert.equal(calls.length,3);
+ result=undefined;const cancel=gps.request(p=>result=p,e=>result=e);cancel();calls[3].ok(rough);assert.equal(result,undefined);assert.equal(gps.timers.size,0);
+});

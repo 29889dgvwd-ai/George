@@ -76,7 +76,7 @@ function cityPlans(city,anchor,pool){
  const scenic=places.filter(p=>p.type!=='food'&&p.type!=='malls');
  const meal=places.filter(p=>p.type==='food');
  const themes=[
-  [scenic,['По центру','City walk']],
+  [scenic,['Рядом со стартом','Around your start']],
   [scenic.filter(p=>['parks','water'].includes(p.type)),['Парки и набережные','Parks and waterfronts']],
   [scenic.filter(p=>['culture','art','sights'].includes(p.type)),['Архитектура и культура','Art and architecture']]
  ];
@@ -228,7 +228,7 @@ function renderCards(){
 }
 root.CityRouteReady.getPlan=id=>plans.find(p=>p.id===id);
 root.CityRouteReady.setArea=(name,center,pool,reason='')=>{
- const isMoscow=center&&root.CityRouteWorld.regionAt(center)===root.CityRouteWorld.moscow;
+ const isMoscow=center&&root.CityRoutePlaces.haversine(center,root.CityRouteWorld.moscow)<.1;
  areaName=name;areaState=reason;
  const next=isMoscow?moscowPlans:cityPlans(name,center,pool);
  if(plans!==next){photoObserver?.disconnect();cards=new Map();plans=next;}

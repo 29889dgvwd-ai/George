@@ -51,10 +51,10 @@ function localPlace(text,r){
  return r.items.find(p=>[p.name,p.en,p.address,...(p.aliases||[])].some(v=>v&&norm(v)===q))||null;
 }
 async function locate(text,city,signal,knownCenter){
- text=text.trim();if(!text)return cityCenter(city,signal);
+ text=text.trim();if(!text)return knownCenter||cityCenter(city,signal);
  const literal=point(text);if(literal)return literal;
  const local=localPlace(text,region(city));if(local)return local;
- const key=norm(city)+'|'+norm(text);if(geocodes.has(key))return geocodes.get(key);
+ const key=norm(city)+'|'+norm(text)+'|'+(knownCenter?knownCenter.lat.toFixed(3)+','+knownCenter.lng.toFixed(3):'');if(geocodes.has(key))return geocodes.get(key);
  const center=knownCenter||await cityCenter(city,signal).catch(e=>{if(signal?.aborted)throw e;return null});
  if(center&&(norm(city)===norm(text)||norm(center.name)===norm(text)))return center;
  const q=[text,city].filter(Boolean).join(', '),params=new URLSearchParams({q,limit:'5'});
@@ -167,11 +167,16 @@ async function nearby(center,radius,signal){
  if(items.length&&(osm.status==='fulfilled'||wiki.status==='fulfilled'))remember(nearbyCache,key,{time:Date.now(),items});
  return items;
 }
+async function searchNearby(center,radius,signal){
+ const items=await nearby(center,radius,signal);
+ if(items.length>=6||radius>=6000)return items;
+ return nearby(center,Math.min(8500,radius*2),signal).catch(e=>{if(signal?.aborted)throw e;return items});
+}
 function identify(p,pool){
  if(!p||typeof p!=='object')return p;
  const names=[p.name,p.label].filter(Boolean).map(norm);
  const match=pool.find(v=>v.id&&v.id===p.id)||pool.find(v=>km(p,v)<.18&&[v.name,v.en,v.address].some(n=>n&&names.includes(norm(n))));
  return match?{...p,...match,lat:p.lat,lng:p.lng}:p;
 }
-window.CityRouteWorld={region,regionAt,moscow,localPlace,cityCenter,locate,nearby,mergePlaces,identify,point};
+window.CityRouteWorld={region,regionAt,moscow,localPlace,cityCenter,locate,nearby,searchNearby,mergePlaces,identify,point};
 })();

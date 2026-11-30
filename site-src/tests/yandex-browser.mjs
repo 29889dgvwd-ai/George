@@ -69,6 +69,8 @@ try{
  await page.locator('#mapGPS').click();
  await page.waitForFunction(()=>window.__gpsAttempts.length===1&&!document.getElementById('mapGPS').disabled);
  check((await page.locator('#mapLocationStatus').innerText()).includes('Доступ запрещён'),'Denied access explained without inventing GPS');
+ check(await page.locator('#mapLocationStatusRecovery').isVisible(),'Denied location provides recovery actions next to map');
+ check(!(await page.locator('#startPoint').inputValue()).includes('52.45'),'Denied location is not replaced with fabricated coordinates');
  check(await page.locator('#startPoint').inputValue()==='Моё местоположение','Permission failure preserves prior valid start');
  await page.evaluate(()=>{delete navigator.geolocation.getCurrentPosition;});
  await page.locator('#locateReal').click();

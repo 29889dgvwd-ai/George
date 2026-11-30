@@ -61,6 +61,11 @@ try{
  await page.locator('nav #accountButton').click();
  assert(await page.locator('#postgresPanel').isVisible(),'Account opens from the top navigation');
  assert(await page.locator('#pgAuthForm').isVisible(),'Account login must be optional and available');
+ const buttons=await page.evaluate(()=>['pgLogin','pgSignup'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,radius:s.borderRadius};}));
+ assert.deepEqual(buttons[0],buttons[1],'Sign in and sign up have identical dimensions and rounding');
+ const closeStyle=await page.locator('#closeCloudAccount').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,outline:s.outlineWidth,shadow:s.boxShadow}});
+ assert.deepEqual(closeStyle,{border:'0px',outline:'0px',shadow:'none'},'Close button has no frame');
+
  await page.locator('#pgEmail').fill('example@example.invalid');
  await page.locator('#pgPassword').fill('example-secret-password');
  await page.locator('#pgLogin').click();

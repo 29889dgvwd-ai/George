@@ -10,7 +10,21 @@ let yandexFallbackStops=null,lastLocated=null,locationPending=false,cancelLocati
 const english=()=>document.body.classList.contains('english');
 const tr=(ru,en)=>english()?en:ru;
 function status(ru,en,error=false){for(const el of [$('formStatus'),$('routeStatus')]){el.textContent=tr(ru,en||ru);el.setAttribute('role',error?'alert':'status')}}
-function locationMessage(message){$('locationStatus').textContent=message;const note=$('mapLocationStatus');if(note)note.textContent=message;}
+function locationMessage(message){if(!message)locationRecovery(false);$('locationStatus').textContent=message;const note=$('mapLocationStatus');if(note)note.textContent=message;}
+function locationRecovery(show){
+ for(const id of ['locationStatus','mapLocationStatus']){
+  const note=$(id);if(!note)continue;
+  let actions=$(id+'Recovery');
+  if(!actions){
+   actions=document.createElement('div');actions.id=id+'Recovery';actions.className='location-recovery';
+   const copy=document.createElement('button');copy.type='button';copy.textContent=tr('Скопировать ссылку','Copy link');
+   copy.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);copy.textContent=tr('Ссылка скопирована','Link copied');}catch{locationMessage(tr('Открой меню «Поделиться» браузера и скопируй ссылку.','Use the browser Share menu to copy the link.'));}};
+   const address=document.createElement('button');address.type='button';address.textContent=tr('Указать адрес','Enter address');address.onclick=()=>{start.scrollIntoView({block:'center'});start.focus();};
+   actions.append(copy,address);note.after(actions);
+  }
+  actions.hidden=!show;
+ }
+}
 function busy(value){buttons.forEach(b=>{b.disabled=value;b.setAttribute('aria-busy',String(value))});$('buildReal').querySelector('.ru').textContent=value?'Строим маршрут…':'Построить маршрут';$('buildReal').querySelector('.en').textContent=value?'Building…':'Build route'}
 function cancel(){generation++;controller?.abort();controller=null;busy(false)}
 function resetRoute(){currentRoutePath=[];currentRoutePlaces=[];yandexFallbackStops=null;$('rerollRoute').hidden=true;updateYandex();itinerary?.clear();$('itinerary').replaceChildren();$('transportResult').replaceChildren();$('transportResult').hidden=true;if(routeLayer){map?.removeLayer(routeLayer);routeLayer=null}$('routeDetail').textContent=''}
@@ -657,11 +671,12 @@ form.addEventListener('submit',e=>{e.preventDefault();build()});$('buildMap').on
 $('clearReal').onclick=()=>{cancelLocationRequest?.();lastLocated=null;locationMessage('');$('locationOnMap').hidden=true;chosen=[];drawChosen();if(poiLayer)map.removeLayer(poiLayer);nearby=[];$('placesList').replaceChildren();$('placesStatus').textContent='';cancel();resetRoute();points=[null,null];start.value=end.value='';start.removeAttribute('aria-invalid');end.removeAttribute('aria-invalid');invalidateSearch();skipFoodStop=false;updateYandex();status('','')};
 function locateActual(){
  if(locationPending)return;
+ locationRecovery(false);
  const policy=document.permissionsPolicy||document.featurePolicy;
  const blocked=policy?.allowsFeature?.('geolocation')===false;
  if(!window.isSecureContext||!navigator.geolocation||blocked){
   const msg=tr('Геолокация недоступна здесь. Открой сайт напрямую по HTTPS в Safari или Chrome, либо введи адрес.','Location is unavailable here. Open the HTTPS site directly in Safari or Chrome, or enter an address.');
-  locationMessage(msg);status(msg,msg,true);return;
+  locationMessage(msg);locationRecovery(true);status(msg,msg,true);return;
  }
  locationPending=true;
  const controls=[$('locateReal'),$('mapGPS')];
@@ -676,10 +691,10 @@ function locateActual(){
  function fail(err){
   if(!finish())return;
   const message=err?.code===1
-   ?tr('Доступ запрещён для этого сайта. Общее разрешение Safari может быть включено: проверь разрешение именно для этого сайта в меню Safari → Настройки веб-сайта → Геопозиция.','This website has no location access. Safari may have system permission: check this website’s Location permission in Safari → Website Settings.')
+   ?tr('Доступ запрещён браузером. Если сайт открыт внутри ChatGPT, нажми значок компаса внизу справа, чтобы открыть его в Safari, затем «Моё положение». Если отказ останется, разреши геопозицию в настройках этого сайта.','Location access was denied by the browser. Inside ChatGPT, tap the compass at the bottom right to open Safari, then Locate me. If access is still denied, allow location in this website’s settings.')
    :err?.code===2?tr('Устройство не смогло определить положение. Проверь геолокацию и интернет или введи адрес.','Your device could not determine its location. Check Location Services and internet, or enter an address.')
    :tr('Не удалось получить геопозицию вовремя. Повтори попытку или введи адрес.','Location request timed out. Try again or enter an address.');
-  locationMessage(message);status(message,message,true);
+  locationMessage(message);locationRecovery(true);status(message,message,true);
  }
  function success(pos){
   if(!finish())return;

@@ -51,18 +51,14 @@ async function current(){
  })();
  return refreshing
 }
-async function signIn(email,password){
- if(!email||!password)throw Error('Введи электронную почту и пароль.');
- const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});
- if(!data?.access_token)throw Error('Не удалось войти. Проверь почту и пароль.');
- return remember(data)
+async function loginRequest(action,login,password){
+ if(!login.trim()||!password)throw Error('Введи логин и пароль.');
+ const data=await request('/functions/v1/cityroute-login',{method:'POST',body:{action,login:login.trim(),password}});
+ if(!data?.access_token)throw Error('Не удалось войти.');
+ return remember(data);
 }
-async function signUp(email,password){
- if(!email||!password||password.length<8)throw Error('Укажи email и пароль не короче 8 символов.');
- const data=await request('/auth/v1/signup',{method:'POST',body:{email,password}});
- if(data?.access_token)remember(data);
- return data
-}
+const signIn=(login,password)=>loginRequest('signin',login,password);
+const signUp=(login,password)=>loginRequest('signup',login,password);
 async function signOut(){
  const s=await current();
  if(s?.access_token)try{await request('/auth/v1/logout',{method:'POST',auth:true})}catch{}

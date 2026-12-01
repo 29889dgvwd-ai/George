@@ -173,7 +173,7 @@ async function saveSettings(value){
   preferences:value.preferences&&typeof value.preferences==='object'?value.preferences:{}};
  return request('/rest/v1/cityroute_settings?on_conflict=owner_id',{method:'POST',auth:true,body:[body],prefer:'resolution=merge-duplicates,return=minimal'})
 }
-window.CityRouteCloud={BASE,checkConnection,catalogStatus:()=>catalogOrigin,current,signIn,signUp,signOut,saveRoute,listRoutes,removeRoute,
+window.CityRouteCloud={request,BASE,checkConnection,catalogStatus:()=>catalogOrigin,current,signIn,signUp,signOut,saveRoute,listRoutes,removeRoute,
  listPlaces,listFavorites,saveFavorite,readSettings,saveSettings,
  isSignedIn:()=>Boolean(session?.access_token),getUser:()=>session?.user||null};
 void current();

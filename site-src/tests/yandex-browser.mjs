@@ -40,8 +40,9 @@ try{
  await page.locator('.cookie-actions button').first().click();
  await page.locator('#aboutToggle').click();
  await page.locator('#aboutOptions button').last().click();
- check((await page.locator('.info-modal').innerText()).includes('Новости'),'News opens from About menu');
- await page.locator('.info-close').click();
+ await page.waitForURL('**/news.html');
+ check(await page.locator('#newsFeed').count()===1,'News opens as its own page');
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'});
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
  check(await page.locator('#yandexWidget').isVisible(),'Yandex is visible on iPhone-sized browser');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No page-wide horizontal overflow on mobile');
@@ -161,7 +162,7 @@ try{
 
  // A non-Moscow collection works offline, keeps its local currency and restores the exact stops.
  await page.locator('#city').fill('Paris');await page.locator('#city').press('Tab');
- await page.locator('[data-ready-route^="area-"]').first().click();
+ await page.locator('.ready-route').filter({hasText:'31–45 €'}).first().locator('[data-ready-route]').click();
  await page.locator('.cityroute-save-route').waitFor({state:'visible'});
  const stopsBefore=await page.locator('#yandexNav').getAttribute('href');
  check(new URL(stopsBefore).searchParams.get('rtext').split('~').every(p=>p.startsWith('48.')),'Paris collection keeps all points in Paris');

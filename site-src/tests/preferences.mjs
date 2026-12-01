@@ -118,3 +118,22 @@ test('GPS watch recovers after two failed reads and stops tracking immediately',
  const position={coords:{latitude:52.5,longitude:13.4,accuracy:20}};watchSuccess(position);
  assert.equal(result,position);assert.deepEqual(cleared,[44]);assert.equal(timers.size,0);
 });
+
+test('City collections offer seven distinct nearby walks and handle sparse places honestly',()=>{
+ const ctx=vm.createContext({window:{CityRoutePlaces:c.window.CityRoutePlaces}});
+ vm.runInContext(readFileSync(new URL('../public/ready-routes.js',import.meta.url),'utf8'),ctx);
+ const anchor={lat:52.37,lng:4.89};
+ const pool=Array.from({length:12},(_,i)=>({id:'p'+i,name:'Place '+i,lat:anchor.lat+i*.002,lng:anchor.lng+(i%3)*.002,type:i===11?'food':i%3===0?'parks':i%3===1?'culture':'sights',category:i%3===1?'museum':'sights'}));
+ const plans=ctx.window.CityRouteReady.cityPlans('Amsterdam',anchor,pool);
+ assert.equal(plans.length,7);
+ assert.equal(new Set(plans.map(p=>p.points.map(x=>x.id).sort().join('|'))).size,7);
+ for(const p of plans){
+  assert.ok(p.points.length>=3);
+  assert.equal(new Set(p.points.map(x=>x.id)).size,p.points.length);
+  assert.ok(p.points.every(x=>pool.includes(x)));
+  for(let i=1;i<p.points.length;i++)assert.ok(c.window.CityRoutePlaces.haversine(p.points[i-1],p.points[i])<2.8);
+ }
+ assert.equal(ctx.window.CityRouteReady.cityPlans('Empty',anchor,[]).length,0);
+ assert.equal(ctx.window.CityRouteReady.cityPlans('Sparse',anchor,pool.slice(0,2)).length,0);
+ assert.equal(ctx.window.CityRouteReady.cityPlans('Small city',anchor,pool.slice(0,5)).length,7);
+});

@@ -17,18 +17,20 @@ Deno.serve(async req=>{
  try{
  const raw=await req.text();if(raw.length>4096)return reply({message:'Слишком длинный запрос'},400);
  const data=JSON.parse(raw),login=String(data.login||'').normalize('NFKC').trim(),password=data.password;
- if(!login||[...login].length>64||/[\u0000-\u001f\u007f]/u.test(login)||typeof password!=='string'||password.length<8||password.length>120||!['signin','signup'].includes(data.action))return reply({message:'Логин: 1–64 символа. Пароль: 8–120 символов.'},400);
+ if(!login||[...login].length>64||/[\u0000-\u001f\u007f]/u.test(login)||typeof password!=='string'||password.length<8||password.length>120||!['signin','signup','signup_email'].includes(data.action))return reply({message:'Логин: 1–64 символа. Пароль: 8–120 символов.'},400);
  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(login.toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
  if(!await allow('login:'+hash,15,600)||!await allow('global',500,600))return reply({message:'Слишком много попыток. Попробуй через 10 минут.'},429);
- const email=hash+'@login.cityroute.invalid';
- if(data.action==='signup'){
+ const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login);
+ if(data.action==='signup_email'&&!isEmail)return reply({message:'Введи корректную электронную почту.'},400);
+ const email=(data.action==='signup_email'||(data.action==='signin'&&isEmail))?login.toLowerCase():hash+'@login.cityroute.invalid';
+ if(data.action==='signup'||data.action==='signup_email'){
  if(!await allow('signup-global',30,3600))return reply({message:'Регистрация временно ограничена. Попробуй позднее.'},429);
  const created=await api('/auth/v1/admin/users',{email,password,email_confirm:true,user_metadata:{login}},true);
- if(!created.ok)return reply({message:'Не удалось зарегистрироваться. Выбери другой логин или более сложный пароль.'},400);
+ if(!created.ok)return reply({message:'Не удалось создать аккаунт: почта уже занята или пароль слишком простой. Если аккаунт уже есть, нажми «Войти».'},400);
  }
  let result=await api('/auth/v1/token?grant_type=password',{email,password});
  // Preserve existing accounts registered with a real email.
- if(!result.ok&&data.action==='signin'&&login.includes('@'))result=await api('/auth/v1/token?grant_type=password',{email:login,password});
+ if(!result.ok&&data.action==='signin'&&login.includes('@'))result=await api('/auth/v1/token?grant_type=password',{email:hash+'@login.cityroute.invalid',password});
  if(!result.ok)return reply({message:'Неверный логин или пароль.'},400);
  return reply(await result.json());
  }catch{return reply({message:'Сервис входа временно недоступен.'},503);}

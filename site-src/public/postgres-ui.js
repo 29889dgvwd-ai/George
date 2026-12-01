@@ -64,9 +64,12 @@ $('pgAuthForm').addEventListener('submit',ev=>{
  })
 });
 $('pgSignup').addEventListener('click',()=>wrap(async()=>{
+ $('pgPassword').autocomplete='new-password';
+ $('postgresTitle').textContent=tr('Создать аккаунт','Create account');
  const email=$('pgEmail').value.trim(),password=$('pgPassword').value;
- if(!email||!password||password.length<8){
-  message('Введи логин и пароль длиной не меньше 8 символов.','Enter a username and a password of at least 8 characters.',true);return
+ if(!$('pgEmail').reportValidity())return;
+ if(!password||password.length<8){
+  message('Введи почту и пароль. Пароль — не меньше 8 символов.','Enter an email and a password of at least 8 characters.',true);return
  }
  const data=await cloud.signUp(email,password);
  $('pgPassword').value='';

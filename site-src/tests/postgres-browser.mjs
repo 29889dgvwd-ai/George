@@ -34,8 +34,8 @@ try{
   if(url.includes('/functions/v1/cityroute-login')){
    authCalls++;
    const body=JSON.parse(request.postData()||'{}');
-   if(body.login!=='Георгий 123'||body.password!=='example-secret-password')return answer(route,{message:'invalid credentials'},400);
-   return answer(route,{access_token:'test-jwt-for-browser-qa',refresh_token:'fake-refresh-token',token_type:'bearer',expires_in:3600,user:{...fakeUser,user_metadata:{login:'Георгий 123'}}});
+   if(body.login!=='example@example.invalid'||body.password!=='example-secret-password')return answer(route,{message:'invalid credentials'},400);
+   return answer(route,{access_token:'test-jwt-for-browser-qa',refresh_token:'fake-refresh-token',token_type:'bearer',expires_in:3600,user:{...fakeUser,user_metadata:{login:'example@example.invalid'}}});
   }
   if(url.endsWith('/auth/v1/logout'))return answer(route,{});
   if(url.includes('/rest/v1/routes')){
@@ -68,9 +68,9 @@ try{
  const closeStyle=await page.locator('#closeCloudAccount').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,outline:s.outlineWidth,shadow:s.boxShadow}});
  assert.deepEqual(closeStyle,{border:'0px',outline:'0px',shadow:'none'},'Close button has no frame');
 
- await page.locator('#pgEmail').fill('Георгий 123');
+ await page.locator('#pgEmail').fill('example@example.invalid');
  await page.locator('#pgPassword').fill('example-secret-password');
- await page.locator('#pgLogin').click();
+ await page.locator('#pgSignup').click();
  await page.locator('#pgMember').waitFor({state:'visible',timeout:8000});
  assert.equal(authCalls,1,'Should authenticate once against Supabase Auth');
  assert(await page.locator('#pgAuthForm').isHidden(),'Login form hidden after authentication');

@@ -58,7 +58,7 @@ async function loginRequest(action,login,password){
  return remember(data);
 }
 const signIn=(login,password)=>loginRequest('signin',login,password);
-const signUp=(login,password)=>loginRequest('signup',login,password);
+const signUp=(login,password)=>loginRequest('signup_email',login,password);
 async function signOut(){
  const s=await current();
  if(s?.access_token)try{await request('/auth/v1/logout',{method:'POST',auth:true})}catch{}

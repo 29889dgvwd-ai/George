@@ -77,34 +77,51 @@ function matchesDuration(minutes,filter){
 }
 function cityPlans(city,anchor,pool){
  if(!anchor)return [];
- const km=root.CityRoutePlaces.haversine;
- const places=pool.filter(p=>p.name&&km(anchor,p)<=5);
+ const km=root.CityRoutePlaces.haversine,key=p=>p.id||p.name;
+ const seen=new Set();
+ const places=pool.filter(p=>p.name&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&km(anchor,p)<=6&&!seen.has(key(p))&&seen.add(key(p)));
  const scenic=places.filter(p=>p.type!=='food'&&p.type!=='malls');
  const meal=places.filter(p=>p.type==='food');
  const themes=[
-  [scenic,['Рядом со стартом','Around your start']],
-  [scenic.filter(p=>['parks','water'].includes(p.type)),['Парки и набережные','Parks and waterfronts']],
-  [scenic.filter(p=>['culture','art','sights'].includes(p.type)),['Архитектура и культура','Art and architecture']]
+  [scenic,['Знакомство с городом','City highlights'],4,false],
+  [scenic.filter(p=>['parks','water'].includes(p.type)),['Парки и набережные','Parks and waterfronts'],4,false],
+  [scenic.filter(p=>p.category==='museum'||p.type==='culture'),['Музеи и культура','Museums and culture'],3,false],
+  [scenic.filter(p=>p.type==='sights'),['Памятники и архитектура','Landmarks and architecture'],4,false],
+  [scenic,['Прогулка с кафе','A walk with a café'],4,true],
+  [scenic,['Короткая прогулка','A short stroll'],3,false],
+  [scenic,['Большая прогулка','A longer walk'],5,false]
  ];
  const plans=[],signatures=new Set();
- for(const [candidates,theme] of themes){
-  const first=candidates.find(p=>p.photos?.length||root.CityRouteGuide?.photo(p))||candidates[0];if(!first)continue;
-  const points=[first];
-  for(let i=0;i<3;i++){
-   const last=points.at(-1),choices=i===1&&meal.length?meal:(candidates.length>=3?candidates:scenic);
-   const next=choices.filter(p=>!points.some(x=>x.id===p.id||x.name===p.name)&&km(p,last)>.08&&km(p,last)<2.8)
-    .sort((a,b)=>(km(last,a)-(a.check?.label?0.45:0))-(km(last,b)-(b.check?.label?0.45:0)))[0];
-   if(next)points.push(next);
+ function add(candidates,theme,count,withMeal,first){
+  const points=[first],available=[...candidates,...scenic];
+  while(points.length<count){
+   const last=points.at(-1),choices=withMeal&&points.length===count-1?meal:available;
+   const next=choices.filter(p=>!points.some(x=>key(x)===key(p)||x.name===p.name)&&km(p,last)>.08&&km(p,last)<2.8)
+    .sort((a,b)=>km(last,a)-km(last,b)||key(a).localeCompare(key(b)))[0];
+   if(!next)break;points.push(next);
   }
-  if(points.length<2)continue;
-  const signature=points.map(p=>p.id).sort().join('|');if(signatures.has(signature))continue;signatures.add(signature);
+  if(points.length<3||withMeal&&!points.some(p=>p.type==='food'))return false;
+  const signature=points.map(key).sort().join('|');if(signatures.has(signature))return false;
+  signatures.add(signature);
   const names=points.map(p=>p.name),englishNames=points.map(p=>p.en||p.name),last=points.at(-1);
   plans.push({id:'area-'+plans.length,city,title:[first.name+' — '+last.name,(first.en||first.name)+' — '+(last.en||last.name)],tag:theme,names,englishNames,points,cover:first.name,stopMinutes:points.length*10});
+  return true;
  }
- return plans;
+ for(const [candidates,theme,count,withMeal] of themes){
+  for(const first of candidates){if(add(candidates,theme,count,withMeal,first))break;}
+ }
+ // Fill sparse city collections with distinct sets of stops, never reversed duplicates.
+ for(const count of [3,4,5]){
+  if(plans.length>=7)break;
+  for(const first of scenic){
+   if(plans.length>=7)break;
+   add(scenic,['По городским улицам','City streets'],count,false,first);
+  }
+ }
+ return plans.slice(0,7);
 }
-root.CityRouteReady={routes,resolve,estimate,matchesDuration,suggest};
-if(typeof module!=='undefined')module.exports={routes,resolve,estimate,matchesDuration,suggest};
+root.CityRouteReady={routes,resolve,estimate,matchesDuration,suggest,cityPlans};
+if(typeof module!=='undefined')module.exports={routes,resolve,estimate,matchesDuration,suggest,cityPlans};
 if(typeof document==='undefined')return;
 const host=document.getElementById('readyRoutes');if(!host)return;
 const tr=(ru,en)=>document.body.classList.contains('english')?en:ru;
@@ -216,7 +233,7 @@ function renderCards(){
   const i=estimate(plan);
   return state.filter==='food'?i.food.length>0:matchesDuration(i.minutes,state.filter);
  });
- const displayed=state.more?filtered:filtered.slice(0,6);
+ const displayed=state.more?filtered:filtered.slice(0,7);
  for(const p of displayed)if(!cards.has(p.id))cards.set(p.id,makeCard(p));
  host.replaceChildren(...displayed.map(p=>cards.get(p.id)));
  const label=areaName||tr('рядом','nearby');const cityLabel=document.getElementById('collectionCity');if(cityLabel)cityLabel.textContent=label;

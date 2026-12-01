@@ -45,7 +45,9 @@ for(const page of ['walks.html','friends.html']){
 // Refresh asset URLs on every page together, including the generated friends page.
 for(const page of ['index.html','walks.html','friends.html']){
  const file=join(out,page);
- writeFileSync(file,readFileSync(file,'utf8').replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261130-1"'));
+ let content=readFileSync(file,'utf8').replace('<script defer src="static-shell.js"></script>','<script defer src="site-menu.js"></script><script defer src="static-shell.js"></script>');
+ content=content.replace(/(<iframe id="yandexWidget"[^>]*?) src=/,'$1 data-consent-src=');
+ writeFileSync(file,content.replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261201-1"'));
 }
 writeFileSync(join(out,'.nojekyll'),'');
 console.log('Built static CityRoute based on latest full source, ready for GitHub Pages or a static host');

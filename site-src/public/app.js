@@ -66,6 +66,8 @@ function updateYandex(){
  const precise=Boolean(currentRoutePath.length||yandexFallbackStops?.length||hasCoords);
  updateYandex.reload=setTimeout(()=>{
   const widget=$('yandexWidget');
+  widget.dataset.consentSrc=frame.href;
+  if(typeof window!=='undefined'&&window.CityRouteConsent&&!window.CityRouteConsent.allowed())return;
   try{
    const existing=new URL(widget.src).searchParams;
    const target=frame.searchParams;

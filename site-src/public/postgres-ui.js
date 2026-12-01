@@ -21,7 +21,7 @@ async function updateUser(){
  const signed=Boolean(s?.user?.id);
  $('pgAuthForm').hidden=signed;$('pgMember').hidden=!signed;
  const trigger=$('accountButton');if(trigger){trigger.replaceChildren();for(const [cls,label] of [['ru',signed?'Аккаунт':'Войти'],['en',signed?'Account':'Sign in']])trigger.append(E('span',label,cls));}
- if(signed)$('pgAccount').textContent=tr('Вошёл: ','Signed in: ')+(s.user.email||tr('аккаунт','account'));
+ if(signed)$('pgAccount').textContent=tr('Вошёл: ','Signed in: ')+(s.user.user_metadata?.login||s.user.email||tr('аккаунт','account'));
  return signed
 }
 async function fetchSaved(){
@@ -66,7 +66,7 @@ $('pgAuthForm').addEventListener('submit',ev=>{
 $('pgSignup').addEventListener('click',()=>wrap(async()=>{
  const email=$('pgEmail').value.trim(),password=$('pgPassword').value;
  if(!email||!password||password.length<8){
-  message('Введи email и пароль длиной не меньше 8 символов.','Enter an email and a password of at least 8 characters.',true);return
+  message('Введи логин и пароль длиной не меньше 8 символов.','Enter a username and a password of at least 8 characters.',true);return
  }
  const data=await cloud.signUp(email,password);
  $('pgPassword').value='';

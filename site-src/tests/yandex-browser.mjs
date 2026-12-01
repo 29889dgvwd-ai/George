@@ -32,6 +32,12 @@ try{
   return r.abort();
  });
  await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:20000});
+ check(await page.locator('#yandexWidget').getAttribute('src')===null,'No embedded map before consent');
+ await page.locator('.cookie-actions button').first().click();
+ await page.locator('#aboutToggle').click();
+ await page.locator('#aboutOptions button').last().click();
+ check((await page.locator('.info-modal').innerText()).includes('Новости'),'News opens from About menu');
+ await page.locator('.info-close').click();
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
  check(await page.locator('#yandexWidget').isVisible(),'Yandex is visible on iPhone-sized browser');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'No page-wide horizontal overflow on mobile');

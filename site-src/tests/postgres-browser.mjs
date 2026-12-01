@@ -31,11 +31,11 @@ try{
   if(url.startsWith(origin))return route.continue();
   if(url.includes('yandex.ru/map-widget/'))return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body>Yandex widget</body></html>'});
   if(!url.includes('nueldyadzypealriurmu.supabase.co'))return route.abort();
-  if(url.includes('/auth/v1/token?grant_type=password')){
+  if(url.includes('/functions/v1/cityroute-login')){
    authCalls++;
    const body=JSON.parse(request.postData()||'{}');
-   if(body.email!=='example@example.invalid'||body.password!=='example-secret-password')return answer(route,{message:'invalid credentials'},400);
-   return answer(route,{access_token:'test-jwt-for-browser-qa',refresh_token:'fake-refresh-token',token_type:'bearer',expires_in:3600,user:fakeUser});
+   if(body.login!=='Георгий 123'||body.password!=='example-secret-password')return answer(route,{message:'invalid credentials'},400);
+   return answer(route,{access_token:'test-jwt-for-browser-qa',refresh_token:'fake-refresh-token',token_type:'bearer',expires_in:3600,user:{...fakeUser,user_metadata:{login:'Георгий 123'}}});
   }
   if(url.endsWith('/auth/v1/logout'))return answer(route,{});
   if(url.includes('/rest/v1/routes')){
@@ -56,6 +56,8 @@ try{
   return route.abort()
  });
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ await page.locator('.cookie-actions button').nth(1).click();
+ assert.equal(await page.locator('#yandexWidget').getAttribute('src'),null,'Declining cookies prevents map load');
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
  assert(await page.locator('#cloudAccountDialog').isHidden(),'Account form does not extend the home page');
  await page.locator('nav #accountButton').click();
@@ -66,7 +68,7 @@ try{
  const closeStyle=await page.locator('#closeCloudAccount').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,outline:s.outlineWidth,shadow:s.boxShadow}});
  assert.deepEqual(closeStyle,{border:'0px',outline:'0px',shadow:'none'},'Close button has no frame');
 
- await page.locator('#pgEmail').fill('example@example.invalid');
+ await page.locator('#pgEmail').fill('Георгий 123');
  await page.locator('#pgPassword').fill('example-secret-password');
  await page.locator('#pgLogin').click();
  await page.locator('#pgMember').waitFor({state:'visible',timeout:8000});

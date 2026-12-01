@@ -33,6 +33,10 @@ try{
  });
  await page.goto(base+'/',{waitUntil:'domcontentloaded',timeout:20000});
  check(await page.locator('#yandexWidget').getAttribute('src')===null,'No embedded map before consent');
+ await page.locator('.cookie-actions button').nth(1).click();
+ check(await page.locator('#yandexWidget').getAttribute('src')===null,'Decline keeps embedded map disabled');
+ await page.locator('#cookieSettings').click();
+ check(await page.locator('.cookie-banner').isVisible(),'Header reopens cookie choice');
  await page.locator('.cookie-actions button').first().click();
  await page.locator('#aboutToggle').click();
  await page.locator('#aboutOptions button').last().click();
@@ -144,7 +148,10 @@ try{
  check(rtext.length>=3,'Round trip includes waypoints');
  check(rtext[0]===rtext.at(-1),'Round trip ends at start');
  await page.locator('label:has([name=routeMode][value=oneway])').click({force:true});
- await page.locator('#city').fill('Санкт-Петербург');
+ await page.locator('#cityPicker').click();
+ check(await page.locator('#cityOptions button').count()>=15,'Tourist cities and manual entry are available');
+ await page.locator('#cityOptions button').filter({hasText:'Санкт-Петербург'}).click();
+ check(await page.locator('#city').inputValue()==='Санкт-Петербург','City picker changes active search area');
  await page.locator('#startPoint').fill('Невский проспект, 28');
  await page.locator('#endPoint').fill('Дворцовая площадь');
  await page.locator('#buildReal').click();

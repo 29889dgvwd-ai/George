@@ -177,15 +177,15 @@ async function refreshCollections(anchor){
  const rev=++areaRevision;areaController?.abort();areaController=new AbortController();
  const signal=areaController.signal,area=city.value.trim(),seed=anchor?world.regionAt(anchor):world.region(area);
  areaCenter=anchor||seed;
- if(seed&&!anchor){window.CityRouteReady.setArea(area||seed.name,areaCenter,seed.items);updateYandex();return}
- window.CityRouteReady.setArea(area,anchor,[],'loading');
+ if(seed&&!anchor){window.CityRouteReady.setArea(area||seed.name,areaCenter,seed.items);updateYandex()}
+ else window.CityRouteReady.setArea(area,anchor,[],'loading');
  try{
   const center=anchor||await world.cityCenter(area,signal);if(rev!==areaRevision)return;
   areaCenter=center;updateYandex();
   if(!center){window.CityRouteReady.setArea(area,null,[],'empty');return}
-  const pool=await world.searchNearby(center,3000,signal);
+  const pool=await world.searchNearby(center,6000,signal);
   if(rev===areaRevision)window.CityRouteReady.setArea(area,center,pool);
- }catch{if(rev===areaRevision)window.CityRouteReady.setArea(area,anchor,[],'error')}
+ }catch{if(rev===areaRevision)window.CityRouteReady.setArea(area,areaCenter,seed?.items||[],seed?'':'error')}
 }
 document.addEventListener('cityroute:retry-area',()=>refreshCollections(lastLocated));
 $('fitRoute').onclick=()=>window.open($('yandexNav').href,'_blank','noopener,noreferrer');

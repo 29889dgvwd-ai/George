@@ -54,7 +54,7 @@ for(const page of ['index.html','walks.html','friends.html','about.html','news.h
  const file=join(out,page);
  let content=readFileSync(file,'utf8').replace('<script defer src="static-shell.js"></script>','<script defer src="site-menu.js"></script><script defer src="static-shell.js"></script>');
  content=content.replace(/(<iframe id="yandexWidget"[^>]*?) src=/,'$1 data-consent-src=');
- writeFileSync(file,content.replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261202-1"'));
+ writeFileSync(file,content.replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261202-2"'));
 }
 writeFileSync(join(out,'.nojekyll'),'');
 console.log('Built static CityRoute based on latest full source, ready for GitHub Pages or a static host');

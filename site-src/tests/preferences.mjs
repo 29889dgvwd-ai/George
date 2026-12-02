@@ -29,7 +29,7 @@ test('Yandex map and navigation both use the selected transport mode',()=>{
  const context=vm.createContext({URL,URLSearchParams,Number,Array,Boolean,setTimeout:f=>{f();return 1},clearTimeout:()=>{},document:{querySelector:s=>s.includes('transport')?{value:mode}:null},$:id=>elements[id],tr:ru=>ru,english:()=>false,city:{value:'Москва'},start:{value:'Старт'},end:{value:'Финиш'},points:[null,null],currentRoutePath:[],currentRoutePlaces:[],yandexFallbackStops:[{lat:55.75,lng:37.61},{lat:55.76,lng:37.62}]});
  vm.runInContext(fn+';updateYandex();',context);
  assert.equal(new URL(elements.yandexNav.href).searchParams.get('rtt'),'mt');assert.equal(new URL(elements.yandexWidget.src).searchParams.get('rtt'),'mt');
- mode='walk';vm.runInContext('updateYandex()',context);assert.equal(new URL(elements.yandexNav.href).searchParams.get('rtt'),'pd');
+ mode='walk';vm.runInContext('updateYandex()',context);assert.equal(new URL(elements.yandexNav.href).searchParams.get('rtt'),'pd');assert.equal(new URL(elements.yandexNav.href).searchParams.get('mode'),'routes');assert.equal(new URL(elements.yandexWidget.src).searchParams.get('mode'),'routes');
 });
 
 function worldRuntime(fetch){

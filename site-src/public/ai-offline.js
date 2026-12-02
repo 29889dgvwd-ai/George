@@ -56,18 +56,25 @@ async function build(p,button){
  try{
   if(p.city&&p.city!==$('city').value)set('city',p.city,'input');
   if(p.city)$('city').dispatchEvent(new Event('change',{bubbles:true}));
-  if(p.start)set('startPoint',p.start,'input');
-  if(p.loop!==undefined)radio('routeMode',p.loop?'loop':'oneway');
+  if(p.start&&p.start!==$('startPoint').value.trim())set('startPoint',p.start,'input');
+  if(p.loop!==undefined||p.end)radio('routeMode',p.loop?'loop':'oneway');
   if(p.end&&!p.loop)set('endPoint',p.end,'input');
   if(p.transit!==undefined)radio('transport',p.transit?'transit':'walk');
   if(p.style)set('routeStyle',p.style);
   if(p.interests)for(const e of document.querySelectorAll('[data-preference]')){e.checked=p.interests.includes(e.dataset.preference);e.dispatchEvent(new Event('change',{bubbles:true}))}
-  if(p.minutes>0){set('walkTime',0);const km=p.minutes/60*3;set('distance',[3,5,8,12,20,30].reduce((a,b)=>Math.abs(a-km)<=Math.abs(b-km)?a:b));}
+  if(p.minutes>0){set('walkTime',0);const km=p.minutes/60*3;set('distance',[3,5,8,12,20,30].reduce((a,b)=>Math.abs(a-km)<=Math.abs(b-km)?a:b));}else if(p.end){set('distance','auto');set('walkTime',0);}
   if(p.budget!==undefined){set('budgetAmount',p.budget,'input');}
   set('gptNotes','','input');
   const result=await window.CityRouteAssistantRoute(p.stops||[]);
   if(snapshot!==serial)return;
-  if(result.ok){msg(t(10));toggle(false)}else msg(result.missing.length?t(11)+result.missing.join(', '):t(7));
+  if(result.ok){
+   msg(t(10));
+   const link=node('a','cr-ai-msg');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent=({ru:'Открыть весь маршрут в Яндекс Картах ↗',en:'Open full route in Yandex Maps ↗',de:'Route in Yandex Maps öffnen ↗',fr:'Ouvrir dans Yandex Maps ↗',es:'Abrir ruta en Yandex Maps ↗',zh:'在 Yandex 地图中打开路线 ↗'})[lang]||'Open route ↗';
+   log.append(link);toggle(false);
+  }else if(result.missing.length)msg(t(11)+result.missing.join(', '));
+  else if(result.reason==='start')msg(t(7));
+  else msg(result.detail||t(12));
  }catch{if(snapshot===serial)msg(t(12))}finally{button.disabled=false}
 }
 function process(o){

@@ -22,6 +22,7 @@ async function updateUser(){
  $('pgAuthForm').hidden=signed;$('pgMember').hidden=!signed;
  const trigger=$('accountButton');if(trigger){trigger.replaceChildren();for(const [cls,label] of [['ru',signed?'Аккаунт':'Войти'],['en',signed?'Account':'Sign in']])trigger.append(E('span',label,cls));}
  if(signed)$('pgAccount').textContent=tr('Вошёл: ','Signed in: ')+(s.user.user_metadata?.login||s.user.email||tr('аккаунт','account'));
+ document.dispatchEvent(new CustomEvent('cityroute:auth',{detail:signed}));
  return signed
 }
 async function fetchSaved(){
@@ -114,11 +115,12 @@ $('pgSaveSettings').addEventListener('click',()=>wrap(async()=>{
 window.CityRouteCloudUI={refresh:()=>fetchSaved().catch(()=>{})};
 const dialog=$('cloudAccountDialog'),trigger=$('accountButton');
 async function openAccount(){
- if(!dialog.open)dialog.showModal();
+ if(!document.getElementById('profileForm')){location.href='account.html';return;}
+ return;
  document.body.classList.add('account-open');
  await wrap(async()=>{const signed=await updateUser();if(signed)await fetchSaved();});
 }
-if(dialog&&trigger){
+if(dialog&&trigger&&!document.getElementById('profileForm')){
  trigger.addEventListener('click',openAccount);
  $('closeCloudAccount').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{document.body.classList.remove('account-open');trigger.focus();});

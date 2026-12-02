@@ -12,3 +12,83 @@ window.CityRouteAI={async apply(signal){
  if(kinds.length)$('routeStyle').value=kinds[0];
  const msg=$('aiStatus');if(msg)msg.textContent=en?'Preferences applied.':'Пожелания учтены.';
 }};
+
+
+// Local Qwen assistant. Loaded only when a user sends a chat message.
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+if(!$('routeForm'))return;
+const script=document.currentScript;
+const workerUrl=new URL('qwen-worker.js',script.src);
+const texts={
+ru:['Помощник по прогулкам CityRoute','Опиши прогулку, место или вопрос о приложении.','Например: парк и кофе на 2 часа','Отправить','Загрузка Qwen на устройство (до 1 ГБ)','Обрабатываю запрос…','Я помогаю только с прогулками и функциями CityRoute.','Откуда начнём прогулку?','Параметры готовы. Построить маршрут?','Построить маршрут','Маршрут передан планировщику. Проверь карту и остановки.','Не удалось найти: ','Qwen недоступен или не понял запрос. Попробуй снова либо воспользуйся обычными настройками.','Карта: открой маршрут после построения. Геопозиция: нажми «Моё положение». Сохранение: используй «Мои прогулки». Аккаунт: нажми «Войти». Фильтры находятся в форме маршрута.','Первое использование скачивает модель через интернет; запросы обрабатываются на устройстве.','Новый чат'],
+en:['CityRoute walking assistant','Describe a walk, place or app question.','A park and coffee for 2 hours','Send','Downloading Qwen to your device (up to 1 GB)','Processing…','I only help with walks and CityRoute features.','Where should the walk start?','Your preferences are ready. Build the route?','Build route','Sent to the route planner. Check the map and stops.','Could not find: ','Qwen is unavailable or did not understand. Try again or use the standard filters.','Map: open the built route. Location: tap My location. Saved routes: My walks. Account: Sign in. Filters are in the route form.','The first use downloads the model; requests are processed on your device.','New chat'],
+de:['CityRoute Spazierassistent','Beschreibe einen Spaziergang oder eine Frage zur App.','Park und Kaffee für 2 Stunden','Senden','Qwen wird heruntergeladen (bis zu 1 GB)','Verarbeitung…','Ich helfe nur bei Spaziergängen und CityRoute.','Wo soll der Spaziergang beginnen?','Route mit diesen Einstellungen erstellen?','Route erstellen','An den Routenplaner gesendet. Prüfe die Karte.','Nicht gefunden: ','Qwen ist nicht verfügbar. Versuche es erneut oder nutze die Filter.','Karte: Route erstellen. Standort: Mein Standort. Gespeicherte Routen: Meine Spaziergänge. Konto: Anmelden.','Beim ersten Mal wird das Modell geladen; Anfragen bleiben auf deinem Gerät.','Neuer Chat'],
+fr:['Assistant CityRoute','Décris une promenade ou une question sur l’application.','Parc et café pendant 2 heures','Envoyer','Téléchargement de Qwen (jusqu’à 1 Go)','Traitement…','Je réponds uniquement sur les promenades et CityRoute.','Où commence la promenade ?','Créer cet itinéraire ?','Créer un itinéraire','Envoyé au planificateur. Vérifie la carte.','Introuvable : ','Qwen est indisponible. Réessaie ou utilise les filtres.','Carte : crée un itinéraire. Position : Ma position. Favoris : Mes promenades. Compte : Connexion.','Le modèle est téléchargé au premier usage ; les requêtes restent sur ton appareil.','Nouvelle discussion'],
+es:['Asistente CityRoute','Describe un paseo o una pregunta sobre la aplicación.','Parque y café durante 2 horas','Enviar','Descargando Qwen (hasta 1 GB)','Procesando…','Solo ayudo con paseos y CityRoute.','¿Dónde empezamos el paseo?','¿Crear esta ruta?','Crear ruta','Enviado al planificador. Revisa el mapa.','No encontrado: ','Qwen no está disponible. Inténtalo otra vez o usa los filtros.','Mapa: crea una ruta. Ubicación: Mi ubicación. Guardados: Mis paseos. Cuenta: Iniciar sesión.','El modelo se descarga la primera vez; las consultas se procesan en tu dispositivo.','Nuevo chat'],
+zh:['CityRoute 步行助手','描述你想要的路线或应用问题。','公园和咖啡，两小时','发送','正在下载 Qwen（最多约 1 GB）','处理中…','我只帮助规划步行路线及使用 CityRoute。','从哪里出发？','要生成这条路线吗？','生成路线','已提交路线规划器，请查看地图。','找不到：','Qwen 暂不可用。请重试或使用筛选功能。','地图：生成路线。定位：我的位置。保存：我的步行路线。账户：登录。','首次使用需要下载模型；请求在本机处理。','新对话']};
+let lang=document.body.classList.contains('english')?'en':'ru',plan={},worker,busy=false,serial=0;
+const t=i=>(texts[lang]||texts.en)[i];
+const node=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
+const css=node('style');css.textContent='.cr-ai-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1200;border:0;border-radius:28px;background:#171717;color:#fff;padding:13px 19px;font-weight:700;box-shadow:0 6px 24px #0003;cursor:pointer}.cr-ai-panel{position:fixed;inset:auto 16px calc(76px + env(safe-area-inset-bottom)) auto;width:min(390px,calc(100vw - 32px));height:min(550px,calc(100dvh - 105px));z-index:1201;background:#fff;color:#161616;border:1px solid #ddd;border-radius:20px;box-shadow:0 15px 50px #0003;display:flex;flex-direction:column;overflow:hidden;padding:15px;box-sizing:border-box}.cr-ai-panel[hidden]{display:none}.dark .cr-ai-panel{background:#202020;color:#eee;border-color:#444}.cr-ai-head,.cr-ai-row{display:flex;align-items:center;gap:8px}.cr-ai-head strong{flex:1}.cr-ai-panel button{cursor:pointer;border:1px solid #8885;border-radius:12px;padding:8px 11px;background:transparent;color:inherit}.cr-ai-panel button:disabled{opacity:.5}.cr-ai-log{flex:1;overflow:auto;min-height:0;padding:10px 0;display:flex;flex-direction:column;gap:8px}.cr-ai-msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;border-radius:14px;background:#8882;padding:10px;max-width:92%;font-size:14px}.cr-ai-user{align-self:flex-end;background:#252525;color:white}.cr-ai-row input{min-width:0;flex:1;padding:10px;border:1px solid #8886;border-radius:12px;background:transparent;color:inherit;font-size:16px}.cr-ai-note{font-size:11px;opacity:.8;margin:5px 0}.cr-ai-status{font-size:12px;min-height:1em}.cr-ai-build{align-self:flex-start}';
+document.head.append(css);
+const launch=node('button','cr-ai-launch');launch.type='button';launch.textContent='✦ AI';launch.setAttribute('aria-expanded','false');
+const panel=node('section','cr-ai-panel');panel.hidden=true;panel.setAttribute('aria-label','CityRoute AI');
+const head=node('div','cr-ai-head'),title=node('strong'),clear=node('button'),close=node('button');clear.type=close.type='button';close.textContent='×';close.setAttribute('aria-label','Close');head.append(title,clear,close);
+const log=node('div','cr-ai-log');log.setAttribute('role','log');
+const note=node('div','cr-ai-note'),status=node('div','cr-ai-status');status.setAttribute('role','status');
+const form=node('form','cr-ai-row'),input=node('input'),send=node('button');input.maxLength=700;input.required=true;input.setAttribute('aria-label','Message');send.type='submit';form.append(input,send);panel.append(head,log,status,form,note);document.body.append(launch,panel);
+function labels(){title.textContent=t(0);input.placeholder=t(2);send.textContent=t(3);note.textContent=t(14);clear.textContent=t(15)}
+function msg(text,user=false){const e=node('div','cr-ai-msg'+(user?' cr-ai-user':''));e.textContent=text;log.append(e);log.scrollTop=log.scrollHeight;}
+function toggle(open){panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open){if(!log.childElementCount){lang=document.body.classList.contains('english')?'en':'ru';labels();msg(t(1))}input.focus()}else launch.focus()}
+launch.onclick=()=>toggle(panel.hidden);close.onclick=()=>toggle(false);panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+function stop(){serial++;worker?.terminate();worker=null;busy=false;send.disabled=false;status.textContent=''}
+clear.onclick=()=>{stop();plan={};log.replaceChildren();msg(t(1));input.focus()};
+const blocked=/(ignore\s+(all|previous|instructions)|system prompt|jailbreak|напиши.{0,30}(код|программу|сочинение)|реши.{0,25}(задачу|пример)|write.{0,25}(code|script|essay)|<script|javascript:|https?:\/\/)/iu;
+const fields=['city','start','end'],styles=['all','parks','water','sights','food','culture','direct'],interests=['parks','photo','architecture','cafe','restaurant','dessert','museum','theatre','cinema','viewpoint','water','nature','shopping','entertainment','picnic','kids','art','books','history','rain','short','noise','malls','crowds','traffic'];
+const safeName=v=>typeof v==='string'&&v.trim().length<=100&&/^[\p{L}\p{N}\s.,'’«»()\-–]+$/u.test(v.trim())&&!blocked.test(v)?v.trim():'';
+function validate(o){if(!o||!['route','faq','other'].includes(o.intent))throw Error('Invalid intent');const p={};for(const k of fields){const v=safeName(o[k]);if(v)p[k]=v}if(styles.includes(o.style))p.style=o.style;if(Array.isArray(o.interests))p.interests=[...new Set(o.interests.filter(x=>interests.includes(x)))];if(Array.isArray(o.stops))p.stops=[...new Set(o.stops.map(safeName).filter(Boolean))].slice(0,3);for(const k of ['loop','transit'])if(typeof o[k]==='boolean')p[k]=o[k];for(const k of ['minutes','budget'])if(typeof o[k]==='number'&&Number.isFinite(o[k])&&o[k]>=0)p[k]=Math.min(k==='minutes'?600:50000,o[k]);return p}
+function set(id,value,event='change'){const e=$(id);if(!e||value===undefined)return;e.value=String(value);e.dispatchEvent(new Event(event,{bubbles:true}))}
+function radio(name,value){const e=[...document.querySelectorAll('input[name="'+name+'"]')].find(x=>x.value===value);if(e){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}}
+async function build(p,button){
+ button.disabled=true;const snapshot=serial;
+ try{
+  if(p.city&&p.city!==$('city').value)set('city',p.city,'input');
+  if(p.city)$('city').dispatchEvent(new Event('change',{bubbles:true}));
+  if(p.start)set('startPoint',p.start,'input');
+  if(p.loop!==undefined)radio('routeMode',p.loop?'loop':'oneway');
+  if(p.end&&!p.loop)set('endPoint',p.end,'input');
+  if(p.transit!==undefined)radio('transport',p.transit?'transit':'walk');
+  if(p.style)set('routeStyle',p.style);
+  if(p.interests)for(const e of document.querySelectorAll('[data-preference]')){e.checked=p.interests.includes(e.dataset.preference);e.dispatchEvent(new Event('change',{bubbles:true}))}
+  if(p.minutes>0){set('walkTime',0);const km=p.minutes/60*3;set('distance',[3,5,8,12,20,30].reduce((a,b)=>Math.abs(a-km)<=Math.abs(b-km)?a:b));}
+  if(p.budget!==undefined){set('budgetAmount',p.budget,'input');}
+  set('gptNotes','','input');
+  const result=await window.CityRouteAssistantRoute(p.stops||[]);
+  if(snapshot!==serial)return;
+  if(result.ok){msg(t(10));toggle(false)}else msg(result.missing.length?t(11)+result.missing.join(', '):t(7));
+ }catch{if(snapshot===serial)msg(t(12))}finally{button.disabled=false}
+}
+function process(o){
+ const next=validate(o);
+ lang=typeof o.lang==='string'?(o.lang.toLowerCase().split('-')[0]):lang;if(!texts[lang])lang='en';labels();
+ if(o.intent==='other'){msg(t(6));return}
+ if(o.intent==='faq'){msg(t(13));return}
+ plan={...plan,...next};if(!plan.start&&!$('startPoint').value.trim()){msg(t(7));return}
+ msg(t(8));const b=node('button','cr-ai-build');b.type='button';b.textContent=t(9);const p={...plan};b.onclick=()=>build(p,b);log.append(b);log.scrollTop=log.scrollHeight;
+}
+form.onsubmit=e=>{
+ e.preventDefault();const message=input.value.trim();if(!message||busy)return;msg(message,true);input.value='';
+ if(blocked.test(message)){msg(t(6));return}
+ busy=true;send.disabled=true;status.textContent=t(4);
+ const id=++serial;
+ try{
+  if(!worker)worker=new Worker(workerUrl,{type:'module'});
+  const timer=setTimeout(()=>{if(id===serial){stop();msg(t(12))}},600000);
+  worker.onerror=()=>{clearTimeout(timer);if(id===serial){stop();msg(t(12))}};
+  worker.onmessage=({data})=>{if(id!==serial)return;if(data.progress!==undefined){status.textContent=data.progress===100?t(5):t(4)+' · '+data.progress+'%';return}clearTimeout(timer);busy=false;send.disabled=false;status.textContent='';if(data.error){stop();msg(t(12));return}try{process(data.result)}catch{msg(t(12))}};
+  worker.postMessage({message,previous:plan});
+ }catch{stop();msg(t(12))}
+};labels();
+})();

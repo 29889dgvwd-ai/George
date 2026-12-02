@@ -49,7 +49,7 @@ function updateYandex(){
   :[GPS||start.value,...(end.value.trim()&&!end.disabled?[endPoint||end.value]:[])].filter(Boolean);
  const list=stops.map(fmt).filter(Boolean),hasCoords=list.length===1&&/^[-+]?\d+\.\d+,[-+]?\d+\.\d+$/.test(list[0]);
  const params=new URLSearchParams({lang:english()?'en_RU':'ru_RU'});
- if(list.length>1){params.set('rtext',list.join('~'));params.set('rtt',transit?'mt':'pd')}
+ if(list.length>1){params.set('mode','routes');params.set('rtext',list.join('~'));params.set('rtt',transit?'mt':'pd')}
  else if(hasCoords){const [lat,lng]=list[0].split(',');params.set('ll',lng+','+lat);params.set('z','17')}
  else{
   if(list.length)params.set('text',list[0]);
@@ -672,7 +672,7 @@ document.querySelectorAll('[data-preference], [name=transport], [name=mood]').fo
 // The assistant can only submit verified walking stops through the existing planner.
 window.CityRouteAssistantRoute=async function(names=[]){
  const area=city.value.trim(),origin=start.value.trim(),destination=end.value.trim();
- if(!origin)return {ok:false,missing:[]};
+ if(!origin)return {ok:false,missing:[],reason:'start'};
  const missing=[],resolved=[];
  const signal=AbortSignal.timeout(20000);
  for(const name of names.slice(0,3)){
@@ -680,13 +680,21 @@ window.CityRouteAssistantRoute=async function(names=[]){
   const p=await world.locate(name,area,signal,areaCenter).catch(()=>null);
   if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)){missing.push(name);continue}
   const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  const a=norm(name),b=norm(p.name);
+  const a=norm(name),b=norm(p.name||p.label);
   if(!b||!(a===b||a.includes(b)||b.includes(a))){missing.push(name);continue}
-  if(!resolved.some(x=>x.id===p.id))resolved.push({...p,id:p.id||'assistant:'+p.lat+','+p.lng,name:p.name||name,type:p.type||'sights'});
+  const id=p.id||'assistant:'+p.lat+','+p.lng;if(!resolved.some(x=>x.id===id))resolved.push({...p,id,name:p.name||name,type:p.type||'sights'});
  }
- if(area!==city.value.trim()||origin!==start.value.trim()||destination!==end.value.trim())return {ok:false,missing:[]};
+ if(area!==city.value.trim()||origin!==start.value.trim()||destination!==end.value.trim())return {ok:false,missing:[],reason:'changed'};
  if(missing.length)return {ok:false,missing};
- chosen=resolved;skipFoodStop=false;drawChosen();await build();return {ok:true,missing:[]};
+ chosen=resolved;skipFoodStop=false;drawChosen();
+ await build();
+ const routeUrl=new URL($('yandexNav').href);
+ const routePoints=(routeUrl.searchParams.get('rtext')||'').split('~').filter(Boolean);
+ const actualStops=$('itinerary').querySelectorAll('.cityroute-step-plan li').length;
+ if(!yandexFallbackStops||actualStops<2||routePoints.length<2||$('itinerary').querySelector('.route-distance-alert')){
+  return {ok:false,missing:[],reason:'build',detail:$('routeStatus').textContent};
+ }
+ return {ok:true,missing:[],url:routeUrl.href};
 };
 form.addEventListener('submit',e=>{e.preventDefault();build()});$('buildMap').onclick=()=>build();$('surprise').onclick=()=>build(true);$('rerollRoute').onclick=()=>build(true);
 $('clearReal').onclick=()=>{cancelLocationRequest?.();lastLocated=null;locationMessage('');$('locationOnMap').hidden=true;chosen=[];drawChosen();if(poiLayer)map.removeLayer(poiLayer);nearby=[];$('placesList').replaceChildren();$('placesStatus').textContent='';cancel();resetRoute();points=[null,null];start.value=end.value='';start.removeAttribute('aria-invalid');end.removeAttribute('aria-invalid');invalidateSearch();skipFoodStop=false;updateYandex();status('','')};

@@ -669,6 +669,25 @@ async function build(surprise=false){
 }
 
 document.querySelectorAll('[data-preference], [name=transport], [name=mood]').forEach(input=>input.addEventListener('change',()=>{chosen=[];drawChosen();cancel();resetRoute();avoidance=null;status('','')}));
+// The assistant can only submit verified walking stops through the existing planner.
+window.CityRouteAssistantRoute=async function(names=[]){
+ const area=city.value.trim(),origin=start.value.trim(),destination=end.value.trim();
+ if(!origin)return {ok:false,missing:[]};
+ const missing=[],resolved=[];
+ const signal=AbortSignal.timeout(20000);
+ for(const name of names.slice(0,3)){
+  if(name===origin||name===destination)continue;
+  const p=await world.locate(name,area,signal,areaCenter).catch(()=>null);
+  if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)){missing.push(name);continue}
+  const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const a=norm(name),b=norm(p.name);
+  if(!b||!(a===b||a.includes(b)||b.includes(a))){missing.push(name);continue}
+  if(!resolved.some(x=>x.id===p.id))resolved.push({...p,id:p.id||'assistant:'+p.lat+','+p.lng,name:p.name||name,type:p.type||'sights'});
+ }
+ if(area!==city.value.trim()||origin!==start.value.trim()||destination!==end.value.trim())return {ok:false,missing:[]};
+ if(missing.length)return {ok:false,missing};
+ chosen=resolved;skipFoodStop=false;drawChosen();await build();return {ok:true,missing:[]};
+};
 form.addEventListener('submit',e=>{e.preventDefault();build()});$('buildMap').onclick=()=>build();$('surprise').onclick=()=>build(true);$('rerollRoute').onclick=()=>build(true);
 $('clearReal').onclick=()=>{cancelLocationRequest?.();lastLocated=null;locationMessage('');$('locationOnMap').hidden=true;chosen=[];drawChosen();if(poiLayer)map.removeLayer(poiLayer);nearby=[];$('placesList').replaceChildren();$('placesStatus').textContent='';cancel();resetRoute();points=[null,null];start.value=end.value='';start.removeAttribute('aria-invalid');end.removeAttribute('aria-invalid');invalidateSearch();skipFoodStop=false;updateYandex();status('','')};
 function locateActual(){

@@ -18,6 +18,7 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const origin='http://127.0.0.1:'+server.address().port;
 const fakeUserId='123e4567-e89b-42d3-a456-426614174000';
 const fakeUser={id:fakeUserId,email:'example@example.invalid'};
+let publicProfile=[];
 let browser;let remoteSaved=[],settingsSaved=[],errors=[],authCalls=0;
 function answer(route,data,status=200){
  return route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -37,6 +38,7 @@ try{
    if(body.login!=='example@example.invalid'||body.password!=='example-secret-password')return answer(route,{message:'invalid credentials'},400);
    return answer(route,{access_token:'test-jwt-for-browser-qa',refresh_token:'fake-refresh-token',token_type:'bearer',expires_in:3600,user:{...fakeUser,user_metadata:{login:'example@example.invalid'}}});
   }
+  if(url.includes('/rest/v1/cityroute_public_profiles')){if(request.method()==='POST')publicProfile=[JSON.parse(request.postData())];return answer(route,publicProfile)}
   if(url.endsWith('/auth/v1/logout'))return answer(route,{});
   if(url.includes('/rest/v1/routes')){
    if(request.method()==='GET')return answer(route,remoteSaved);
@@ -65,9 +67,8 @@ try{
  assert(await page.locator('#pgAuthForm').isVisible(),'Account login must be optional and available');
  const buttons=await page.evaluate(()=>['pgLogin','pgSignup'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,radius:s.borderRadius};}));
  assert.deepEqual(buttons[0],buttons[1],'Sign in and sign up have identical dimensions and rounding');
- const closeStyle=await page.locator('#closeCloudAccount').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,outline:s.outlineWidth,shadow:s.boxShadow}});
- assert.deepEqual(closeStyle,{border:'0px',outline:'0px',shadow:'none'},'Close button has no frame');
-
+ assert(page.url().endsWith('/account.html'),'Account has a separate page');
+ assert.equal(await page.locator('dialog[open]').count(),0,'No account modal');
  await page.locator('#pgEmail').fill('example@example.invalid');
  await page.locator('#pgPassword').fill('example-secret-password');
  await page.locator('#pgSignup').click();
@@ -75,7 +76,13 @@ try{
  assert.equal(authCalls,1,'Should authenticate once against Supabase Auth');
  assert(await page.locator('#pgAuthForm').isHidden(),'Login form hidden after authentication');
  assert((await page.locator('#accountButton').innerText()).includes('Аккаунт'),'Header reflects signed-in account');
- await page.locator('#closeCloudAccount').click();
+ await page.locator('#profileName').fill('Георгий');
+ await page.locator('#profileForm button.primary').click();
+ await page.waitForFunction(()=>document.getElementById('profileStatus').textContent.includes('сохранён'));
+ assert.equal(publicProfile[0].username,'Георгий');
+ await page.reload();
+ await page.waitForFunction(()=>document.getElementById('profileName').value==='Георгий');
+ await page.goto(origin+'/');
  await page.locator('#routeStyle').selectOption('direct');
  await page.locator('#startPoint').fill('Красная площадь');
  await page.locator('#endPoint').fill('Парк Зарядье');
@@ -90,19 +97,17 @@ try{
  await page.locator('#accountButton').click();
  await page.locator('#pgReload').click();
  await page.locator('.postgres-route').first().waitFor({state:'visible'});
- await page.locator('#pgSaveSettings').click();
- await page.waitForFunction(()=>document.getElementById('pgStatus')?.textContent?.includes('сохранены')||document.getElementById('pgStatus')?.textContent?.includes('saved'),{timeout:7000});
- assert.equal(settingsSaved[0]?.owner_id,fakeUserId,'Cloud settings belong to current user');
+ assert(await page.locator('#pgSaveSettings').isHidden(),'Planner settings are not shown on the account page');
  await page.locator('#pgLogout').click();
  await page.locator('#pgAuthForm').waitFor({state:'visible'});
  assert.equal(await page.locator('#pgMember').isHidden(),true,'Cloud account signed out');
- await page.locator('#closeCloudAccount').click();
+ await page.goto(origin+'/');
  for(const path of ['walks.html','friends.html']){
   await page.goto(origin+'/'+path);
   await page.locator('nav #accountButton').click();
   assert(await page.locator('#pgAuthForm').isVisible(),'Account available on '+path);
   assert(await page.locator('#pgSaveSettings').isHidden(),'Planner-only settings hidden on '+path);
-  await page.locator('#closeCloudAccount').click();
+  await page.goto(origin+'/');
  }
  assert.equal(errors.length,0,'Uncaught errors: '+errors.join('\n'));
  console.log('PASS: cloud email/password login, owner-only REST payload, explicit PostgreSQL route save, listing, settings, logout.');

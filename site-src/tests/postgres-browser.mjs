@@ -121,6 +121,31 @@ try{
   assert(await page.locator('#pgSaveSettings').isHidden(),'Planner-only settings hidden on '+path);
   await page.goto(origin+'/');
  }
+
+ await page.goto(origin+'/');
+ await page.evaluate(()=>{
+  window.CityRouteAssistantRoute=async()=>({ok:true,url:'https://yandex.ru/maps/?rtext=55.75,37.61~55.76,37.62'});
+  window.Worker=class {postMessage(){queueMicrotask(()=>this.onmessage({data:{result:{intent:'faq',lang:'ru',topic:'filters'}}}))}terminate(){}};
+ });
+ await page.locator('.cr-ai-launch').click();
+ await page.locator('.cr-ai-row input').fill('парк и кофе на 2 часа');
+ await page.locator('.cr-ai-row button').click();
+ await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Откуда'));
+ await page.locator('.cr-ai-row input').fill('Красная площадь');
+ await page.locator('.cr-ai-row button').click();
+ await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Показать маршрут на странице'));
+ assert(await page.locator('.cr-ai-panel').isVisible(),'Assistant reply remains visible after building');
+ assert.equal(await page.locator('#startPoint').inputValue(),'Красная площадь');
+ assert(await page.locator('[data-preference="parks"]').isChecked());
+ assert(await page.locator('[data-preference="cafe"]').isChecked());
+ await page.locator('.cr-ai-row input').fill('где ты отвечаешь?');
+ await page.locator('.cr-ai-row button').click();
+ await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Отвечаю прямо'));
+ await page.locator('.cr-ai-row input').fill('Что ты умеешь?');
+ await page.locator('.cr-ai-row button').click();
+ await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Я могу настроить'));
+ console.log('PASS assistant start follow-up, route handoff, visible chat answers and model response');
+
  assert.equal(errors.length,0,'Uncaught errors: '+errors.join('\n'));
  console.log('PASS: cloud email/password login, owner-only REST payload, explicit PostgreSQL route save, listing, settings, logout.');
 }finally{

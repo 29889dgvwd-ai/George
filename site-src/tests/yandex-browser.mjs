@@ -212,6 +212,24 @@ try{
   const points=new URL(await page.locator('#yandexNav').getAttribute('href')).searchParams.get('rtext').split('~').map(p=>p.split(',').map(Number));
   check(points.length>=2&&points.every(([lat,lon])=>Math.abs(lat-position.latitude)<.08&&Math.abs(lon-position.longitude)<.15),'GPS collection stays near actual start: '+JSON.stringify(position));
  }
+
+ await page.goto(base+'/',{waitUntil:'domcontentloaded'});
+ await page.locator('#gptNotes').evaluate(el=>el.closest('details').open=true);
+ for(const word of ['пиз-да','хуище','залупок','х у й']){
+  await page.locator('#gptNotes').fill(word);
+  check(await page.locator('#gptNotes').inputValue()==='','Obfuscated profanity rejected '+word);
+  check((await page.locator('#aiStatus').innerText()).includes('нецензурные'),'Visible moderation feedback');
+ }
+ await page.locator('#gptNotes').fill('От Красная площадь до Парк Зарядье');
+ await page.locator('#buildReal').click();
+ await page.waitForFunction(()=>document.querySelector('.cr-ai-launch').textContent.includes('Маршрут готов'),{timeout:20000});
+ check(await page.locator('#startPoint').inputValue()==='Красная площадь','Start is extracted from full request');
+ check(await page.locator('#endPoint').inputValue()==='Парк Зарядье','End is extracted from full request');
+ const assistantRoute=new URL(await page.locator('#yandexNav').getAttribute('href'));
+ check(assistantRoute.searchParams.get('rtext').split('~').length>=2,'Full text request builds actual map route');
+ check(await page.locator('.cityroute-step-plan li').count()>=2,'Full text request builds actual stop cards');
+ check(await page.locator('.cr-ai-panel').isHidden(),'Map is revealed immediately');
+
  check(!errors.length,'No JS errors: '+errors.join('; '));
  check(!forbidden.length,'No OSM raster tiles loaded');
  console.log('PASS: real GPS, precise Yandex center, fast offline place search, itinerary, save/restore, round trip, other cities and map controls.');

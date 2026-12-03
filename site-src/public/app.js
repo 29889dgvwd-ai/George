@@ -146,9 +146,17 @@ function syncRouteMode(){const loop=document.querySelector('[name="routeMode"]:c
 document.querySelectorAll('[name="routeMode"]').forEach(input=>input.addEventListener('change',syncRouteMode));
 // Find Places button logic below opens the list and searches.
 const amount=$('budgetAmount'),range=$('budgetRange');function budget(v){const n=Math.max(0,Math.min(50000,Math.round(Number(v)/500)*500));amount.value=Number.isFinite(n)?n:0;range.value=amount.value}range.oninput=()=>budget(range.value);amount.oninput=()=>{if(amount.value!=='')range.value=Math.max(0,Math.min(50000,Number(amount.value)))};amount.onchange=()=>{if(amount.value!=='')budget(amount.value);else range.value=0};
-// Reject whole profane words without persistent messages or substring matches in addresses.
-const forbidden=/(^|[^\p{L}])(хуй\p{L}*|пизд\p{L}*|бляд\p{L}*|сука|ебать|ебан\p{L}*|мудак)(?=$|[^\p{L}])/iu;
-for(const f of [city,start,end,$('gptNotes')]){let clean=f.value;f.addEventListener('input',()=>{if(forbidden.test(f.value))f.value=clean;else clean=f.value})}
+// Keep field input and submitted requests on the same moderation rules.
+const forbidden={test:value=>window.CityRouteModeration?.test(value)||false};
+for(const f of [city,start,end,$('gptNotes')]){
+ let clean=f.value;
+ f.addEventListener('input',()=>{
+  if(forbidden.test(f.value)){
+   f.value=clean;
+   $('aiStatus').textContent=tr('Убери нецензурные слова из запроса.','Please remove profanity from the request.');
+  }else{clean=f.value;$('aiStatus').textContent=''}
+ });
+}
 map={removeLayer(){}};
  // The visible Yandex map, place list and GPS no longer require Leaflet.
 for(const [field,i] of [[start,0],[end,1]])field.addEventListener('input',()=>{cancel();points[i]=null;resetRoute();if(i===0){cancelLocationRequest?.();invalidateSearch();chosen=[];drawChosen();drawPlaces([]);lastLocated=null;locationMessage('');$('locationOnMap').hidden=true}field.removeAttribute('aria-invalid');status('','')});
@@ -655,6 +663,9 @@ function openQuickSaved(r){
 // was unreachable after an unconditional return and only increased JS parse cost.
 let surpriseCount=0,lastSuggested=null;
 async function build(surprise=false){
+ const notes=$('gptNotes').value.trim();
+ if(notes&&window.CityRouteAssistant){await window.CityRouteAssistant.send(notes);return;}
+
  const anchor=anchorForSearch();
  if(surprise&&++surpriseCount%2===1&&anchor&&!end.value.trim()&&!chosen.length&&$('distance').value==='auto'&&Number($('walkTime').value)<=0&&$('routeStyle').value==='all'&&!skipFoodStop&&
     document.querySelector('[name="routeMode"]:checked')?.value==='oneway'&&!document.querySelector('[data-preference]:checked')){

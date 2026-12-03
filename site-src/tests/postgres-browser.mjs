@@ -134,7 +134,7 @@ try{
  await page.locator('.cr-ai-row input').fill('Красная площадь');
  await page.locator('.cr-ai-row button').click();
  await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Показать маршрут на странице'));
- assert(await page.locator('.cr-ai-panel').isVisible(),'Assistant reply remains visible after building');
+ assert(await page.locator('.cr-ai-panel').isHidden(),'Successful route opens map without chat covering it');await page.locator('.cr-ai-launch').click();
  assert.equal(await page.locator('#startPoint').inputValue(),'Красная площадь');
  assert(await page.locator('[data-preference="parks"]').isChecked());
  assert(await page.locator('[data-preference="cafe"]').isChecked());

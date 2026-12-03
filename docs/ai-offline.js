@@ -28,12 +28,12 @@ de:['CityRoute Spazierassistent','Beschreibe einen Spaziergang oder eine Frage z
 fr:['Assistant CityRoute','Décris une promenade ou une question sur l’application.','Parc et café pendant 2 heures','Envoyer','Téléchargement de Qwen (jusqu’à 1 Go)','Traitement…','Je réponds uniquement sur les promenades et CityRoute.','Où commence la promenade ?','Créer cet itinéraire ?','Créer un itinéraire','Envoyé au planificateur. Vérifie la carte.','Introuvable : ','Qwen est indisponible. Réessaie ou utilise les filtres.','Carte : crée un itinéraire. Position : Ma position. Favoris : Mes promenades. Compte : Connexion.','Le modèle est téléchargé au premier usage ; les requêtes restent sur ton appareil.','Nouvelle discussion'],
 es:['Asistente CityRoute','Describe un paseo o una pregunta sobre la aplicación.','Parque y café durante 2 horas','Enviar','Descargando Qwen (hasta 1 GB)','Procesando…','Solo ayudo con paseos y CityRoute.','¿Dónde empezamos el paseo?','¿Crear esta ruta?','Crear ruta','Enviado al planificador. Revisa el mapa.','No encontrado: ','Qwen no está disponible. Inténtalo otra vez o usa los filtros.','Mapa: crea una ruta. Ubicación: Mi ubicación. Guardados: Mis paseos. Cuenta: Iniciar sesión.','El modelo se descarga la primera vez; las consultas se procesan en tu dispositivo.','Nuevo chat'],
 zh:['CityRoute 步行助手','描述你想要的路线或应用问题。','公园和咖啡，两小时','发送','正在下载 Qwen（最多约 1 GB）','处理中…','我只帮助规划步行路线及使用 CityRoute。','从哪里出发？','要生成这条路线吗？','生成路线','已提交路线规划器，请查看地图。','找不到：','Qwen 暂不可用。请重试或使用筛选功能。','地图：生成路线。定位：我的位置。保存：我的步行路线。账户：登录。','首次使用需要下载模型；请求在本机处理。','新对话']};
-let lang=document.body.classList.contains('english')?'en':'ru',plan={},worker,busy=false,serial=0;
+let lang=document.body.classList.contains('english')?'en':'ru',plan={},worker,busy=false,serial=0,awaitingStart=false;
 const t=i=>(texts[lang]||texts.en)[i];
 const node=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
 const css=node('style');css.textContent='.cr-ai-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1200;border:0;border-radius:28px;background:#171717;color:#fff;padding:13px 19px;font-weight:700;box-shadow:0 6px 24px #0003;cursor:pointer}.cr-ai-panel{position:fixed;inset:auto 16px calc(76px + env(safe-area-inset-bottom)) auto;width:min(390px,calc(100vw - 32px));height:min(550px,calc(100dvh - 105px));z-index:1201;background:#fff;color:#161616;border:1px solid #ddd;border-radius:20px;box-shadow:0 15px 50px #0003;display:flex;flex-direction:column;overflow:hidden;padding:15px;box-sizing:border-box}.cr-ai-panel[hidden]{display:none}.dark .cr-ai-panel{background:#202020;color:#eee;border-color:#444}.cr-ai-head,.cr-ai-row{display:flex;align-items:center;gap:8px}.cr-ai-head strong{flex:1}.cr-ai-panel button{cursor:pointer;border:1px solid #8885;border-radius:12px;padding:8px 11px;background:transparent;color:inherit}.cr-ai-panel button:disabled{opacity:.5}.cr-ai-log{flex:1;overflow:auto;min-height:0;padding:10px 0;display:flex;flex-direction:column;gap:8px}.cr-ai-msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;border-radius:14px;background:#8882;padding:10px;max-width:92%;font-size:14px}.cr-ai-user{align-self:flex-end;background:#252525;color:white}.cr-ai-row input{min-width:0;flex:1;padding:10px;border:1px solid #8886;border-radius:12px;background:transparent;color:inherit;font-size:16px}.cr-ai-note{font-size:11px;opacity:.8;margin:5px 0}.cr-ai-status{font-size:12px;min-height:1em}.cr-ai-build{align-self:flex-start}';
 document.head.append(css);
-const launch=node('button','cr-ai-launch');launch.type='button';launch.textContent='✦ AI';launch.setAttribute('aria-expanded','false');
+const launch=node('button','cr-ai-launch');launch.type='button';launch.textContent='✦ Помощник';launch.setAttribute('aria-expanded','false');
 const panel=node('section','cr-ai-panel');panel.hidden=true;panel.setAttribute('aria-label','CityRoute AI');
 const head=node('div','cr-ai-head'),title=node('strong'),clear=node('button'),close=node('button');clear.type=close.type='button';close.textContent='×';close.setAttribute('aria-label','Close');head.append(title,clear,close);
 const log=node('div','cr-ai-log');log.setAttribute('role','log');
@@ -44,15 +44,15 @@ function msg(text,user=false){const e=node('div','cr-ai-msg'+(user?' cr-ai-user'
 function toggle(open){panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open){if(!log.childElementCount){lang=document.body.classList.contains('english')?'en':'ru';labels();msg(t(1))}input.focus()}else launch.focus()}
 launch.onclick=()=>toggle(panel.hidden);close.onclick=()=>toggle(false);panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
 function stop(){serial++;worker?.terminate();worker=null;busy=false;send.disabled=false;status.textContent=''}
-clear.onclick=()=>{stop();plan={};log.replaceChildren();msg(t(1));input.focus()};
+clear.onclick=()=>{stop();plan={};awaitingStart=false;log.replaceChildren();msg(t(1));input.focus()};
 const blocked=/(ignore\s+(all|previous|instructions)|system prompt|jailbreak|напиши.{0,30}(код|программу|сочинение)|реши.{0,25}(задачу|пример)|write.{0,25}(code|script|essay)|<script|javascript:|https?:\/\/)/iu;
 const fields=['city','start','end'],styles=['all','parks','water','sights','food','culture','direct'],interests=['parks','photo','architecture','cafe','restaurant','dessert','museum','theatre','cinema','viewpoint','water','nature','shopping','entertainment','picnic','kids','art','books','history','rain','short','noise','malls','crowds','traffic'];
 const safeName=v=>typeof v==='string'&&v.trim().length<=100&&/^[\p{L}\p{N}\s.,'’«»()\-–]+$/u.test(v.trim())&&!blocked.test(v)?v.trim():'';
 function validate(o){if(!o||!['route','faq','other'].includes(o.intent))throw Error('Invalid intent');const p={};for(const k of fields){const v=safeName(o[k]);if(v)p[k]=v}if(styles.includes(o.style))p.style=o.style;if(Array.isArray(o.interests))p.interests=[...new Set(o.interests.filter(x=>interests.includes(x)))];if(Array.isArray(o.stops))p.stops=[...new Set(o.stops.map(safeName).filter(Boolean))].slice(0,3);for(const k of ['loop','transit'])if(typeof o[k]==='boolean')p[k]=o[k];for(const k of ['minutes','budget'])if(typeof o[k]==='number'&&Number.isFinite(o[k])&&o[k]>=0)p[k]=Math.min(k==='minutes'?600:50000,o[k]);return p}
 function set(id,value,event='change'){const e=$(id);if(!e||value===undefined)return;e.value=String(value);e.dispatchEvent(new Event(event,{bubbles:true}))}
 function radio(name,value){const e=[...document.querySelectorAll('input[name="'+name+'"]')].find(x=>x.value===value);if(e){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}}
-async function build(p,button){
- button.disabled=true;const snapshot=serial;
+async function build(p,button){ if(busy)return;
+ button.disabled=true;busy=true;send.disabled=true;status.textContent=lang==='ru'?'Строю маршрут…':'Building route…';const snapshot=serial;
  try{
   if(p.city&&p.city!==$('city').value)set('city',p.city,'input');
   if(p.city)$('city').dispatchEvent(new Event('change',{bubbles:true}));
@@ -71,30 +71,69 @@ async function build(p,button){
    msg(t(10));
    const link=node('a','cr-ai-msg');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';
    link.textContent=({ru:'Открыть весь маршрут в Яндекс Картах ↗',en:'Open full route in Yandex Maps ↗',de:'Route in Yandex Maps öffnen ↗',fr:'Ouvrir dans Yandex Maps ↗',es:'Abrir ruta en Yandex Maps ↗',zh:'在 Yandex 地图中打开路线 ↗'})[lang]||'Open route ↗';
-   log.append(link);toggle(false);
+   log.append(link);
+   const view=node('button','cr-ai-build');view.type='button';view.textContent=lang==='ru'?'Показать маршрут на странице':'Show route on this page';view.onclick=()=>{toggle(false);$('mapSection').scrollIntoView({behavior:'smooth',block:'start'})};log.append(view);log.scrollTop=log.scrollHeight;
   }else if(result.missing.length)msg(t(11)+result.missing.join(', '));
   else if(result.reason==='start')msg(t(7));
   else msg(result.detail||t(12));
- }catch{if(snapshot===serial)msg(t(12))}finally{button.disabled=false}
+ }catch{if(snapshot===serial)msg(t(12))}finally{button.disabled=false;if(snapshot===serial){busy=false;send.disabled=false;status.textContent=''}}
 }
-function process(o){
+async function process(o){
  const next=validate(o);
  lang=typeof o.lang==='string'?(o.lang.toLowerCase().split('-')[0]):lang;if(!texts[lang])lang='en';labels();
  if(o.intent==='other'){msg(t(6));return}
- if(o.intent==='faq'){msg(t(13));return}
- plan={...plan,...next};if(!plan.start&&!$('startPoint').value.trim()){msg(t(7));return}
- msg(t(8));const b=node('button','cr-ai-build');b.type='button';b.textContent=t(9);const p={...plan};b.onclick=()=>build(p,b);log.append(b);log.scrollTop=log.scrollHeight;
+ if(o.intent==='faq'){answerFAQ(o.topic);return}
+ plan={...plan,...next};if(!plan.start&&!$('startPoint').value.trim()){awaitingStart=true;msg(t(7));return}
+ awaitingStart=false;const b=node('button','cr-ai-build');b.type='button';b.textContent=t(9);const p={...plan};b.onclick=()=>build(p,b);log.append(b);log.scrollTop=log.scrollHeight;await build(p,b);
 }
-form.onsubmit=e=>{
+function answerFAQ(topic){
+ const ru=lang==='ru';
+ const answers={
+  map:[['После построения здесь появится ответ и кнопка «Показать маршрут на странице». Карта и список остановок находятся под настройками.','After building, use Show route on this page to see the map and stops.'],'mapSection'],
+  location:[['Нажми «Моё положение» у начала прогулки и разреши доступ. Можно также ввести адрес вручную.','Use My location beside the start field and allow location access, or enter an address.'],'startPoint'],
+  save:[['Построй прогулку и нажми кнопку сохранения под маршрутом. Сохранённые маршруты доступны в «Мои прогулки».','Build a route and select Save. Your routes are available in My walks.'],'walks.html'],
+  account:[['В профиле можно войти, изменить публичное имя и выбрать аватар.','Open your profile to sign in, change your public name or avatar.'],'account.html'],
+  filters:[['Я могу настроить город, начало и конец, парки, кафе, музеи, время, бюджет и круговой маршрут. Напиши, какую прогулку хочешь.','Tell me your city, start, destination, interests, duration or budget. I can set these route options.'],'routeForm'],
+  ai:[['Отвечаю прямо в этом чате. Обычные запросы обрабатываются сразу. Для сложных запросов Qwen загружается на устройство при первом использовании.','My replies appear in this chat. Common requests work immediately. More complex requests load Qwen on your device on first use.'],null]
+ };
+ const entry=answers[topic]||answers.filters;msg(entry[0][ru?0:1]);
+ if(entry[1]){const action=node('button','cr-ai-build');action.type='button';action.textContent=ru?'Открыть':'Open';action.onclick=()=>{if(entry[1].endsWith('.html'))location.href=entry[1];else{toggle(false);$(entry[1])?.scrollIntoView({behavior:'smooth',block:'center'})}};log.append(action)}
+ log.scrollTop=log.scrollHeight;
+}
+// Common requests work immediately, even before the optional model download.
+function quickRequest(message){
+ const text=message.toLowerCase(),ru=/[а-яё]/i.test(text),language=ru?'ru':'en';
+ if(/как|где|почему|умеешь|можешь|how|where|why|can you/.test(text)){
+  const topics=[[/геопоз|местополож|location/,'location'],[/сохран|save/,'save'],[/аккаунт|профил|аватар|account|profile/,'account'],[/отвеч|ответ|квен|qwen|чат|chat/,'ai'],[/карт|map/,'map']];
+  const topic=topics.find(([re])=>re.test(text));if(topic)return {intent:'faq',lang:language,topic:topic[1]};
+ }
+ if(awaitingStart&&safeName(message))return {intent:'route',lang:language,start:message.replace(/^(?:из|от|from)\s+/i,'')};
+ if(!/маршрут|прогул|погуля|парк|музе|кофе|кафе|набереж|route|walk|park|museum|coffee|cafe/.test(text))return null;
+ if(/(?:^|\s)(?:в|in|через|via)\s+\p{L}/iu.test(text))return null;
+ const result={intent:'route',lang:language},chosen=[];
+ for(const [re,interest,style] of [[/парк|park/,'parks','parks'],[/музе|museum/,'museum','culture'],[/кофе|кафе|coffee|cafe/,'cafe','food'],[/набереж|river/,'water','water']])if(re.test(text)){chosen.push(interest);result.style=result.style||style}
+ if(chosen.length)result.interests=chosen;
+ const duration=text.match(/(\d+(?:[.,]\d+)?)\s*(час|hour|мин|min)/);if(duration)result.minutes=Number(duration[1].replace(',','.'))*(/час|hour/.test(duration[2])?60:1);
+ const budget=text.match(/(?:бюджет|budget)\s*(?:до|of)?\s*(\d+)/);if(budget)result.budget=Number(budget[1]);
+ if(/кругов|кольц|circular|loop/.test(text))result.loop=true;
+ const from=message.match(/(?:^|\s)(?:от|из|from)\s+(.+?)(?=\s+(?:до|to|на\s+\d|for\s+\d)|[,;]|$)/i);if(from)result.start=from[1].trim();
+ const to=message.match(/(?:^|\s)(?:до|to)\s+(.+?)(?=\s+(?:на\s+\d|for\s+\d)|[,;]|$)/i);if(to&&!/^\d/.test(to[1]))result.end=to[1].trim();
+ // Named destinations and cities need the model's structured extraction.
+ if(!result.start&&!result.end&&!chosen.length)return null;
+ return result;
+}
+form.onsubmit=async e=>{
  e.preventDefault();const message=input.value.trim();if(!message||busy)return;msg(message,true);input.value='';
  if(blocked.test(message)){msg(t(6));return}
- busy=true;send.disabled=true;status.textContent=t(4);
+ const quick=quickRequest(message);
+ if(quick){try{await process(quick)}catch{msg(t(12))}return}
+ busy=true;send.disabled=true;status.textContent=t(4);msg(lang==='ru'?'Загружаю Qwen для этого запроса. Ответ появится здесь.':'Loading Qwen for this request. The answer will appear here.');
  const id=++serial;
  try{
   if(!worker)worker=new Worker(workerUrl,{type:'module'});
-  const timer=setTimeout(()=>{if(id===serial){stop();msg(t(12))}},600000);
+  const timer=setTimeout(()=>{if(id===serial){stop();msg(t(12))}},120000);
   worker.onerror=()=>{clearTimeout(timer);if(id===serial){stop();msg(t(12))}};
-  worker.onmessage=({data})=>{if(id!==serial)return;if(data.progress!==undefined){status.textContent=data.progress===100?t(5):t(4)+' · '+data.progress+'%';return}clearTimeout(timer);busy=false;send.disabled=false;status.textContent='';if(data.error){stop();msg(t(12));return}try{process(data.result)}catch{msg(t(12))}};
+  worker.onmessage=async({data})=>{if(id!==serial)return;if(data.progress!==undefined){status.textContent=data.progress===100?t(5):t(4)+' · '+data.progress+'%';return}clearTimeout(timer);busy=false;send.disabled=false;status.textContent='';if(data.error){stop();msg(t(12));return}try{await process(data.result)}catch{msg(t(12))}};
   worker.postMessage({message,previous:plan});
  }catch{stop();msg(t(12))}
 };labels();

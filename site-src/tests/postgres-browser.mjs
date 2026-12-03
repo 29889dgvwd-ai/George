@@ -18,7 +18,7 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));
 const origin='http://127.0.0.1:'+server.address().port;
 const fakeUserId='123e4567-e89b-42d3-a456-426614174000';
 const fakeUser={id:fakeUserId,email:'example@example.invalid'};
-let publicProfile=[];
+let publicProfile=[],posts=[],videoPath;
 let browser;let remoteSaved=[],settingsSaved=[],errors=[],authCalls=0;
 function answer(route,data,status=200){
  return route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)})
@@ -39,6 +39,9 @@ try{
    return answer(route,{access_token:'test-jwt-for-browser-qa',refresh_token:'fake-refresh-token',token_type:'bearer',expires_in:3600,user:{...fakeUser,user_metadata:{login:'example@example.invalid'}}});
   }
   if(url.includes('/rest/v1/cityroute_public_profiles')){if(request.method()==='POST')publicProfile=[JSON.parse(request.postData())];return answer(route,publicProfile)}
+  if(url.includes('/storage/v1/object/cityroute-videos/') && request.method()==='POST'){videoPath=new URL(url).pathname.split('/cityroute-videos/')[1];return answer(route,{Key:videoPath})}
+  if(url.includes('/rest/v1/cityroute_moderators'))return answer(route,[]);
+  if(url.includes('/rest/v1/cityroute_news')){if(request.method()==='POST')posts.push({...JSON.parse(request.postData()),id:fakeUserId,created_at:new Date().toISOString()});return answer(route,posts)}
   if(url.endsWith('/auth/v1/logout'))return answer(route,{});
   if(url.includes('/rest/v1/routes')){
    if(request.method()==='GET')return answer(route,remoteSaved);
@@ -76,12 +79,21 @@ try{
  assert.equal(authCalls,1,'Should authenticate once against Supabase Auth');
  assert(await page.locator('#pgAuthForm').isHidden(),'Login form hidden after authentication');
  assert((await page.locator('#accountButton').innerText()).includes('Аккаунт'),'Header reflects signed-in account');
+ const png=await page.evaluate(()=>document.createElement('canvas').toDataURL());
+ const img={name:'avatar.png',mimeType:'image/png',buffer:Buffer.from(png.split(',')[1],'base64')};
+ const chooser=page.waitForEvent('filechooser');await page.locator('#profileAvatar').click();await (await chooser).setFiles(img);await page.locator('#avatarPreview').waitFor({state:'visible'});
  await page.locator('#profileName').fill('Георгий');
  await page.locator('#profileForm button.primary').click();
  await page.waitForFunction(()=>document.getElementById('profileStatus').textContent.includes('сохранён'));
  assert.equal(publicProfile[0].username,'Георгий');
  await page.reload();
  await page.waitForFunction(()=>document.getElementById('profileName').value==='Георгий');
+ assert(publicProfile[0].avatar.startsWith('data:image/jpeg'));
+ await page.goto(origin+'/news.html');await page.locator('#postPhoto').setInputFiles(img);await page.locator('#mediaPreview img').waitFor();await page.locator('#removeMedia').click();assert(await page.locator('#mediaPreview').isHidden());
+ await page.locator('#postPhoto').setInputFiles({name:'walk.webm',mimeType:'video/webm',buffer:Buffer.from('test-video')});await page.locator('#mediaPreview video').waitFor();
+ await page.locator('#postBody').fill('Прогулка');await page.locator('#postForm button[type=submit]').click();await page.locator('.news-post video').waitFor();assert(videoPath.startsWith(fakeUserId+'/'));assert.equal(posts[0].video_path,videoPath);
+ for(const path of ['about','news','account']){await page.goto(origin+'/'+path+'.html');assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+path)}
+ console.log('PASS mobile profile, native picker, saved avatar, photo/video previews and mocked video publication');
  await page.goto(origin+'/');
  await page.locator('#routeStyle').selectOption('direct');
  await page.locator('#startPoint').fill('Красная площадь');

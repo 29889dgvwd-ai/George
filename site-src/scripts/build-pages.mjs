@@ -46,7 +46,7 @@ for(const name of ['about','news','account']){
  let body=readFileSync(join(root,'pages/'+name+'.html'),'utf8');
  if(name==='account')body=body.replace('<!-- ACCOUNT -->',accountModal.replace('<dialog','<section').replace('</dialog>','</section>')); 
  const header=home.match(/<header>[\s\S]*?<\/header>/)[0];
- const page='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="community.css"></head><body>'+header+body+(name==='account'?'':accountModal)+'<script defer src="static-shell.js"></script><script defer src="postgres-client.js"></script><script defer src="postgres-ui.js"></script><script defer src="profile.js"></script><script defer src="community.js"></script></body></html>';
+ const page='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="community.css"></head><body class="community-page" data-page="'+name+'">'+header+body+(name==='account'?'':accountModal)+'<script defer src="static-shell.js"></script><script defer src="postgres-client.js"></script><script defer src="postgres-ui.js"></script><script defer src="profile.js"></script><script defer src="community.js"></script></body></html>';
  writeFileSync(join(out,name+'.html'),page);
 }
 // Refresh asset URLs on every page together, including the generated friends page.
@@ -54,7 +54,7 @@ for(const page of ['index.html','walks.html','friends.html','about.html','news.h
  const file=join(out,page);
  let content=readFileSync(file,'utf8').replace('<script defer src="static-shell.js"></script>','<script defer src="site-menu.js"></script><script defer src="static-shell.js"></script>');
  content=content.replace(/(<iframe id="yandexWidget"[^>]*?) src=/,'$1 data-consent-src=');
- writeFileSync(file,content.replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261202-2"'));
+ writeFileSync(file,content.replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261202-3"'));
 }
 writeFileSync(join(out,'.nojekyll'),'');
 console.log('Built static CityRoute based on latest full source, ready for GitHub Pages or a static host');

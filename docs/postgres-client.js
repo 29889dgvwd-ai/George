@@ -39,6 +39,17 @@ async function request(path,{method='GET',body,auth=false,prefer,signal}={}){
  if(!r.ok)throw errorText(r,value);
  return value
 }
+// Video uploads use the signed-in user's Storage permissions; never an admin key.
+async function uploadVideo(file){
+ const s=await current();if(!s?.access_token)throw Error('Сначала войди в аккаунт.');
+ const ext={'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'}[file.type];
+ if(!ext||file.size>20*1024*1024)throw Error('Выбери MP4, MOV или WebM до 20 МБ.');
+ const path=s.user.id+'/'+crypto.randomUUID()+'.'+ext;
+ const response=await fetch(BASE+'/storage/v1/object/cityroute-videos/'+path,{method:'POST',headers:{apikey:KEY,authorization:'Bearer '+s.access_token,'content-type':file.type,'cache-control':'max-age=3600'},body:file,signal:AbortSignal.timeout(120000)});
+ if(!response.ok){let detail;try{detail=await response.json()}catch{}throw errorText(response,detail)}
+ return path;
+}
+const removeVideo=path=>request('/storage/v1/object/cityroute-videos',{method:'DELETE',auth:true,body:{prefixes:[path]}});
 async function current(){
  if(!session)session=stored();
  if(!session)return null;
@@ -173,7 +184,7 @@ async function saveSettings(value){
   preferences:value.preferences&&typeof value.preferences==='object'?value.preferences:{}};
  return request('/rest/v1/cityroute_settings?on_conflict=owner_id',{method:'POST',auth:true,body:[body],prefer:'resolution=merge-duplicates,return=minimal'})
 }
-window.CityRouteCloud={request,BASE,checkConnection,catalogStatus:()=>catalogOrigin,current,signIn,signUp,signOut,saveRoute,listRoutes,removeRoute,
+window.CityRouteCloud={request,BASE,uploadVideo,removeVideo,checkConnection,catalogStatus:()=>catalogOrigin,current,signIn,signUp,signOut,saveRoute,listRoutes,removeRoute,
  listPlaces,listFavorites,saveFavorite,readSettings,saveSettings,
  isSignedIn:()=>Boolean(session?.access_token),getUser:()=>session?.user||null};
 void current();

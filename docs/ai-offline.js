@@ -68,11 +68,12 @@ async function build(p,button){ if(busy)return;
   const result=await window.CityRouteAssistantRoute(p.stops||[]);
   if(snapshot!==serial)return;
   if(result.ok){
+   input.blur();$('mapSection').scrollIntoView({behavior:'smooth',block:'start'});
    msg(t(10));
    const link=node('a','cr-ai-msg');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';
    link.textContent=({ru:'Открыть весь маршрут в Яндекс Картах ↗',en:'Open full route in Yandex Maps ↗',de:'Route in Yandex Maps öffnen ↗',fr:'Ouvrir dans Yandex Maps ↗',es:'Abrir ruta en Yandex Maps ↗',zh:'在 Yandex 地图中打开路线 ↗'})[lang]||'Open route ↗';
    log.append(link);
-   const view=node('button','cr-ai-build');view.type='button';view.textContent=lang==='ru'?'Показать маршрут на странице':'Show route on this page';view.onclick=()=>{toggle(false);$('mapSection').scrollIntoView({behavior:'smooth',block:'start'})};log.append(view);log.scrollTop=log.scrollHeight;
+   const view=node('button','cr-ai-build');view.type='button';view.textContent=lang==='ru'?'Показать маршрут на странице':'Show route on this page';view.onclick=()=>{toggle(false);$('mapSection').scrollIntoView({behavior:'smooth',block:'start'})};log.append(view);log.scrollTop=log.scrollHeight;panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.textContent=lang==='ru'?'✓ Маршрут готов · чат':'✓ Route ready · chat';
   }else if(result.missing.length)msg(t(11)+result.missing.join(', '));
   else if(result.reason==='start')msg(t(7));
   else msg(result.detail||t(12));
@@ -103,27 +104,39 @@ function answerFAQ(topic){
 // Common requests work immediately, even before the optional model download.
 function quickRequest(message){
  const text=message.toLowerCase(),ru=/[а-яё]/i.test(text),language=ru?'ru':'en';
- if(/как|где|почему|умеешь|можешь|how|where|why|can you/.test(text)){
-  const topics=[[/геопоз|местополож|location/,'location'],[/сохран|save/,'save'],[/аккаунт|профил|аватар|account|profile/,'account'],[/отвеч|ответ|квен|qwen|чат|chat/,'ai'],[/карт|map/,'map']];
-  const topic=topics.find(([re])=>re.test(text));if(topic)return {intent:'faq',lang:language,topic:topic[1]};
- }
- if(awaitingStart&&safeName(message))return {intent:'route',lang:language,start:message.replace(/^(?:из|от|from)\s+/i,'')};
- if(!/маршрут|прогул|погуля|парк|музе|кофе|кафе|набереж|route|walk|park|museum|coffee|cafe/.test(text))return null;
- if(/(?:^|\s)(?:в|in|через|via)\s+\p{L}/iu.test(text))return null;
+ if(awaitingStart&&safeName(message)&&!/(?:маршрут|прогул|route|walk)/i.test(message))return {intent:'route',lang:language,start:message.replace(/^(?:из|от|from)\s+/i,'')};
  const result={intent:'route',lang:language},chosen=[];
+ const boundary='(?=\\s+(?:до|to|через|via|на\\s+\\d|for\\s+\\d|с\\s+(?:кофе|кафе)|хочу|затем|потом)|[,;.!]|$)';
+ const from=message.match(new RegExp('(?:^|\\s)(?:от|из|from)\\s+(.+?)'+boundary,'i'));
+ const to=message.match(new RegExp('(?:^|\\s)(?:до|to)\\s+(.+?)'+boundary,'i'));
+ if(from)result.start=from[1].trim();if(to&&!/^\d/.test(to[1]))result.end=to[1].trim();
+ for(const [key,re] of [['start',/(?:начало|старт|start)\s*[:—-]\s*([^;\n]+)/i],['end',/(?:конец|финиш|end)\s*[:—-]\s*([^;\n]+)/i],['city',/(?:город|city)\s*[:—-]\s*([^;\n,]+)/i]]){const match=message.match(re);if(match)result[key]=match[1].trim()}
+ const cityAliases=[[/в москве|москва|in moscow/i,'Москва'],[/в питере|в петербурге|санкт-петербург|in saint petersburg/i,'Санкт-Петербург'],[/в казани|казань|in kazan/i,'Казань'],[/в амстердаме|амстердам|in amsterdam/i,'Amsterdam'],[/в париже|париж|in paris/i,'Paris']];
+ for(const [re,city] of cityAliases)if(re.test(text)){result.city=result.city||city;break}
  for(const [re,interest,style] of [[/парк|park/,'parks','parks'],[/музе|museum/,'museum','culture'],[/кофе|кафе|coffee|cafe/,'cafe','food'],[/набереж|river/,'water','water']])if(re.test(text)){chosen.push(interest);result.style=result.style||style}
  if(chosen.length)result.interests=chosen;
  const duration=text.match(/(\d+(?:[.,]\d+)?)\s*(час|hour|мин|min)/);if(duration)result.minutes=Number(duration[1].replace(',','.'))*(/час|hour/.test(duration[2])?60:1);
  const budget=text.match(/(?:бюджет|budget)\s*(?:до|of)?\s*(\d+)/);if(budget)result.budget=Number(budget[1]);
  if(/кругов|кольц|circular|loop/.test(text))result.loop=true;
- const from=message.match(/(?:^|\s)(?:от|из|from)\s+(.+?)(?=\s+(?:до|to|на\s+\d|for\s+\d)|[,;]|$)/i);if(from)result.start=from[1].trim();
- const to=message.match(/(?:^|\s)(?:до|to)\s+(.+?)(?=\s+(?:на\s+\d|for\s+\d)|[,;]|$)/i);if(to&&!/^\d/.test(to[1]))result.end=to[1].trim();
- // Named destinations and cities need the model's structured extraction.
- if(!result.start&&!result.end&&!chosen.length)return null;
- return result;
+ if(/(?:^|\s)(?:через|via)\s+/iu.test(text))return null;
+ if(result.start||result.end)return result;
+ if(/как|где|почему|умеешь|можешь|how|where|why|can you/.test(text)){
+  const topics=[[/геопоз|местополож|location/,'location'],[/сохран|save/,'save'],[/аккаунт|профил|аватар|account|profile/,'account'],[/отвеч|ответ|квен|qwen|чат|chat/,'ai'],[/карт|map/,'map']];
+  const topic=topics.find(([re])=>re.test(text));if(topic)return {intent:'faq',lang:language,topic:topic[1]};
+ }
+ // Let Qwen resolve unrecognized place names rather than discard part of a request.
+ if(/(?:^|\s)(?:через|via)\s+/iu.test(text))return null;
+ if(/(?:^|\s)(?:в|in)\s+\p{L}/iu.test(text)&&!result.city)return null;
+ return chosen.length?result:null;
 }
+window.CityRouteAssistant={async send(message){
+ if(busy){toggle(true);return;}
+ input.value=message;toggle(true);await form.onsubmit({preventDefault(){}});
+}};
+const notes=$('gptNotes');
+if(notes){const fromNotes=node('button','cr-ai-notes-build');fromNotes.type='button';fromNotes.textContent=lang==='ru'?'Построить из этого текста':'Build from this text';fromNotes.onclick=()=>window.CityRouteAssistant.send(notes.value);notes.insertAdjacentElement('afterend',fromNotes);}
 form.onsubmit=async e=>{
- e.preventDefault();const message=input.value.trim();if(!message||busy)return;msg(message,true);input.value='';
+ e.preventDefault();const message=input.value.trim();if(!message||busy)return;if(window.CityRouteModeration?.test(message)){msg(lang==='ru'?'Убери нецензурные слова из запроса.':'Please remove profanity from the request.');return}msg(message,true);input.value='';
  if(blocked.test(message)){msg(t(6));return}
  const quick=quickRequest(message);
  if(quick){try{await process(quick)}catch{msg(t(12))}return}

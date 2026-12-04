@@ -3,54 +3,211 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>City Route — 3D preview</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
 <style>
 *{box-sizing:border-box}html,body,#map{margin:0;width:100%;height:100%;overflow:hidden}body{font:15px system-ui,sans-serif;background:#e6e9e4;color:#17221e}.panel{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));left:14px;max-width:min(360px,calc(100% - 78px));padding:16px;border:1px solid #fff9;border-radius:20px;background:#fffffff0;box-shadow:0 10px 36px #15251a20;backdrop-filter:blur(16px)}.panel.dark{background:#162321ed;color:#f3f6f2;border-color:#ffffff20}.brand{font-weight:750;font-size:21px;letter-spacing:-.7px}.sub{opacity:.7;font-size:12px;margin:4px 0 13px}.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}button,a{font:inherit;border:0;border-radius:11px;padding:9px 12px;background:#e9ede8;color:#18251e;cursor:pointer;text-decoration:none;font-size:13px}button[aria-pressed=true]{background:#1d4434;color:#fff}.dark button,.dark a{background:#30433a;color:#fff}.dark button[aria-pressed=true]{background:#a6e2b7;color:#15271b}#status{font-size:12px;margin-top:10px;opacity:.8}.note{font-size:11px;margin-top:9px;opacity:.65}.maplibregl-ctrl-top-right{top:max(8px,env(safe-area-inset-top))}button:focus-visible,a:focus-visible{outline:2px solid #378b64;outline-offset:2px}
+ .panel{border-radius:16px;background:#fff;box-shadow:0 4px 24px #15251a22}.brand{color:#222}.dark .brand{color:#fff}button,a{background:#f1f3f5;color:#20242a;border-radius:8px}button[aria-pressed=true]{background:#e8efff;color:#2054bd}.dark button[aria-pressed=true]{background:#334e80;color:#fff}.maplibregl-ctrl-group{border-radius:12px!important;overflow:hidden;box-shadow:0 3px 14px #0002!important}.maplibregl-ctrl-attrib{font-size:10px}.note{line-height:1.35} @media(max-width:600px){.panel{padding:10px;max-width:calc(100% - 78px)}.row{gap:4px;margin-top:5px}.row button,.row a{padding:7px 8px;font-size:12px}.brand{font-size:19px}}
 </style>
 </head>
 <body>
 <div id="map" aria-label="Интерактивная карта"></div>
 <section class="panel" id="panel">
 <div class="brand">City Route <span style="font-size:12px;letter-spacing:0;opacity:.55">3D LAB</span></div>
-<div class="sub">Экспериментальная карта · Москва</div>
+<div class="sub">City Route · Детальная 3D-карта</div>
 <div class="row"><button id="mode3" aria-pressed="true">3D</button><button id="mode2" aria-pressed="false">2D</button><button id="theme" aria-pressed="false">Ночная тема</button></div>
 <div class="row"><button id="center">Центр</button><button id="city">Москва-Сити</button><a href="./index.html">На главную</a></div>
-<div id="status" role="status">Загрузка карты…</div>
-<div class="note">Предпросмотр объёмных зданий. Высоты зависят от исходных данных; фасады и маршруты пока не моделируются.</div>
+<div class="row"><button id="detail" aria-pressed="true">Фасады: вкл.</button><button id="refresh">Детали этой области</button></div><div id="status" role="status">Загрузка карты…</div>
+<div class="note">Цвета из открытых данных, где указаны. Остальные — приближённые; окна моделируются, а не копируются с фотографий. Детализация вблизи, от масштаба 16.8.</div>
 </section>
 <script type="module">
-const status = document.getElementById('status');
+
+const status=document.getElementById('status');
+const detailButton=document.getElementById('detail'),refreshButton=document.getElementById('refresh');
 try {
- const {Map,NavigationControl,GeolocateControl,ScaleControl} = await import('https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs');
- let night=false, mode3=true, ready=false;
- const map = new Map({container:'map',style:'https://tiles.openfreemap.org/styles/bright',center:[37.6176,55.7521],zoom:16.2,pitch:58,bearing:-28,maxPitch:75,canvasContextAttributes:{antialias:true}});
- map.addControl(new NavigationControl({visualizePitch:true}),'top-right');
- map.addControl(new GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false}),'top-right');
- map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
- const layerId='cityroute-buildings';
- function addBuildings(){
-  const layers=map.getStyle().layers||[];
-  const before=layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])?.id;
-  for(const l of layers){if(l.type==='fill-extrusion'&&l.id!==layerId)map.setLayoutProperty(l.id,'visibility','none');}
-  const sources=map.getStyle().sources;
+ const M=await import('https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.mjs');
+ let T=null;
+ let night=false,mode3=true,details=true,ready=false,loading=false,lastRequest=0,lastBatch=null;
+ const cache=new globalThis.Map();
+ const map=new M.Map({container:'map',style:'https://tiles.openfreemap.org/styles/bright',center:[37.6202,55.7573],zoom:17.3,pitch:57,bearing:-18,maxPitch:70,renderWorldCopies:false,canvasContextAttributes:{antialias:true}});
+ map.addControl(new M.NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new M.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false}),'top-right');
+ map.addControl(new M.ScaleControl({unit:'metric'}),'bottom-left');
+ const baseId='cityroute-buildings',detailId='cityroute-facades';
+ let meshLayer=null;
+ function message(s){status.textContent=s;}
+ function restyle(){
+  if(night)return;
+  for(const l of map.getStyle().layers||[]){
+   try{
+    if(l.type==='background')map.setPaintProperty(l.id,'background-color','#f3f2ee');
+    if(l.type==='fill'&&l['source-layer']==='water')map.setPaintProperty(l.id,'fill-color','#a9d8f6');
+    if(l.type==='fill'&&l['source-layer']==='park')map.setPaintProperty(l.id,'fill-color','#cce6b8');
+    if(l.type==='fill'&&l['source-layer']==='landcover'&&/grass|park|wood|forest/i.test(l.id))map.setPaintProperty(l.id,'fill-color','#d5e9c4');
+    if(l.type==='line'&&l['source-layer']==='transportation'&&!/case|casing|rail|tunnel|path|bridge/i.test(l.id)&&/road|street|highway|motorway|trunk/i.test(l.id))map.setPaintProperty(l.id,'line-color','#ffffff');
+   }catch(e){console.debug('style',l.id,e);}
+  }
+ }
+ function addBase(){
+  const layers=map.getStyle().layers||[],sources=map.getStyle().sources;
+  const before=layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])?.id;
+  for(const l of layers)if(l.type==='fill-extrusion'&&l.id!==baseId)map.setLayoutProperty(l.id,'visibility','none');
   let source=layers.find(l=>l['source-layer']==='building'&&sources[l.source]?.type==='vector')?.source;
   if(!source){source='cityroute-vector';if(!map.getSource(source))map.addSource(source,{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenMapTiles © OpenStreetMap contributors'});}
-  if(!map.getLayer(layerId))map.addLayer({id:layerId,type:'fill-extrusion',source,'source-layer':'building',minzoom:14.5,filter:['!=',['get','hide_3d'],true],layout:{visibility:mode3?'visible':'none'},paint:{
-   'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],0],0,night?'#35463e':'#d6d3ca',40,night?'#52675d':'#e9e4d7',150,night?'#789487':'#b8c8c0',350,night?'#8aa9a5':'#a0b7bc'],
+  if(!map.getLayer(baseId))map.addLayer({id:baseId,type:'fill-extrusion',source,'source-layer':'building',minzoom:14.5,filter:['!=',['get','hide_3d'],true],layout:{visibility:mode3?'visible':'none'},paint:{
+   'fill-extrusion-color':night?'#555b62':'#e3dbcf',
    'fill-extrusion-height':['coalesce',['get','render_height'],0],
    'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
-   'fill-extrusion-opacity':0.97,'fill-extrusion-vertical-gradient':true
+   'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true
   }},before);
  }
- map.on('style.load',()=>{try{addBuildings();status.textContent='Карта загружена · приблизьте для деталей';ready=true;}catch(e){status.textContent='Карта открыта, но 3D-слой не загрузился.';console.error(e);}});
- map.on('error',e=>{if(!ready)status.textContent='Не удалось загрузить часть данных карты. Проверьте подключение.';console.warn(e.error);});
- function setMode(value){mode3=value;document.getElementById('mode3').setAttribute('aria-pressed',String(value));document.getElementById('mode2').setAttribute('aria-pressed',String(!value));if(map.getLayer(layerId))map.setLayoutProperty(layerId,'visibility',value?'visible':'none');map.easeTo({pitch:value?58:0,bearing:value?map.getBearing():0,duration:650});}
+ function numeric(v){if(v===undefined||v===null||v==='')return null;const m=String(v).trim().match(/^([0-9]+(?:[.,][0-9]+)?)\s*(m|ft|')?$/i);if(!m)return null;return Number(m[1].replace(',','.'))*(/ft|'/i.test(m[2]||'')?0.3048:1);}
+ function taggedColor(v){
+  if(typeof v!=='string')return null;
+  let s=v.trim().toLowerCase().split(';')[0].trim();
+  if(/^[0-9a-f]{6}$/.test(s))s='#'+s;
+  if(!/^#[0-9a-f]{3}([0-9a-f]{3})?$/.test(s)&&!( /^[a-z]+$/.test(s)&&CSS.supports('color',s)&&!['transparent','currentcolor','inherit','initial','unset','revert'].includes(s)))return null;
+  return s;
+ }
+ function footprintData(batch){
+  const origin=M.MercatorCoordinate.fromLngLat(batch.center),scale=origin.meterInMercatorCoordinateUnits();
+  const positions=[],colors=[];
+  let buildings=0,known=0,roofKnown=0,windows=0;
+  const matColors={brick:'#bc927c',concrete:'#c7c4be',plaster:'#e5d8c6',stone:'#c8c0af',wood:'#b89e81',glass:'#9eb8c6',metal:'#afb8bf',sandstone:'#d9c4a4'};
+  const shade=(c,f)=>c.clone().multiplyScalar(f);
+  function tri(a,b,c,col){positions.push(...a,...b,...c);for(let i=0;i<3;i++)colors.push(col.r,col.g,col.b);}
+  function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col);}
+  const elements=batch.elements.filter(e=>e.type==='way'&&e.geometry?.length>=4&&e.tags);
+  elements.sort((a,b)=>{
+   const dist=e=>{const p=e.geometry[0];return (p.lat-batch.center[1])**2+(p.lon-batch.center[0])**2*Math.cos(batch.center[1]*Math.PI/180)**2;};
+   return dist(a)-dist(b);
+  });
+  for(const e of elements.slice(0,320)){
+   if(positions.length>1900000)break;
+   const t=e.tags;
+   if(t.building==='no'||t.building==='construction'||t['building:part']==='no')continue;
+   const raw=e.geometry;
+   if(raw[0].lat!==raw.at(-1).lat||raw[0].lon!==raw.at(-1).lon)continue;
+   let ring=raw.slice(0,-1).map(p=>{const m=M.MercatorCoordinate.fromLngLat([p.lon,p.lat]);return [(m.x-origin.x)/scale,(m.y-origin.y)/scale];});
+   ring=ring.filter((p,i)=>!i||Math.hypot(p[0]-ring[i-1][0],p[1]-ring[i-1][1])>.06);
+   if(ring.length<3||ring.length>300)continue;
+   let area=0;for(let i=0;i<ring.length;i++){const a=ring[i],b=ring[(i+1)%ring.length];area+=a[0]*b[1]-a[1]*b[0];}
+   if(Math.abs(area)<12)continue;
+   const levels=numeric(t['building:levels']),minLevel=numeric(t['building:min_level'])||0;
+   const base=Math.min(250,numeric(t.min_height)??minLevel*3);
+   const height=Math.min(550,numeric(t.height)??numeric(t['building:height'])??(levels?levels*3+(numeric(t['roof:height'])||0):10));
+   if(height<base+1)continue;
+   const roof=height+.12,low=base+.05;
+   const wallTag=taggedColor(t['building:colour']||t['building:color']||t['facade:colour']||t['facade:color']||t.colour||t.color);
+   const roofTag=taggedColor(t['roof:colour']||t['roof:color']);
+   const wallColor=new T.Color(wallTag||matColors[t['building:material']]||'#ded5c9');
+   const roofColor=new T.Color(roofTag||matColors[t['roof:material']]||'#a9a5a0');
+   const glass=t['building:material']==='glass';
+   const roofTris=T.ShapeUtils.triangulateShape(ring.map(p=>new T.Vector2(p[0],p[1])),[]);
+   if(!roofTris.length)continue;
+   for(const [a,b,c] of roofTris)tri([...ring[a],roof],[...ring[b],roof],[...ring[c],roof],shade(roofColor,night?.55:1));
+   const noWindows=/^(garage|garages|shed|roof|transformer_tower|bunker|greenhouse|service|warehouse|church|cathedral|mosque|chapel)$/.test(t.building||'');
+   const floors=Math.max(1,Math.min(65,Math.round(levels?levels-minLevel:(height-base)/3.2)));
+   const floorH=(roof-low)/floors;
+   for(let i=0;i<ring.length;i++){
+    const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    if(len<.1)continue;
+    const nx=(area>0?dy:-dy)/len,ny=(area>0?-dx:dx)/len;
+    const brightness=(.82+.18*(nx*.65-ny*.76+1)/2)*(night?.53:1);
+    const c=shade(wallColor,brightness);
+    const p=(u,z,off=.16)=>[a[0]+dx*u+nx*off,a[1]+dy*u+ny*off,z];
+    quad(p(0,low),p(1,low),p(1,roof),p(0,roof),c);
+    if(noWindows||len<2.6||floorH<1.6)continue;
+    const columns=Math.max(1,Math.min(35,Math.round(len/(glass?2.3:3.3))));
+    const glassColor=new T.Color(night?'#243849':'#7994a5');
+    const frameColor=new T.Color(glass?'#bec9d0':'#ede7dd');
+    for(let fl=0;fl<floors;fl++){
+     const z=low+fl*floorH, bottom=z+floorH*.20,top=z+floorH*.76;
+     for(let k=0;k<columns;k++){
+      if(windows>24000)break;
+      const left=(k+.21)/columns,right=(k+.79)/columns,mid=(left+right)/2;
+      const border=Math.min(.11/len,(right-left)*.13),zb=Math.min(.12,floorH*.05);
+      quad(p(left,bottom,.22),p(right,bottom,.22),p(right,top,.22),p(left,top,.22),shade(frameColor,brightness));
+      const gc=night&&((e.id+fl*17+k*13)%13===0)?new T.Color('#d7b16b'):shade(glassColor,brightness);
+      quad(p(left+border,bottom+zb,.25),p(right-border,bottom+zb,.25),p(right-border,top-zb,.25),p(left+border,top-zb,.25),gc);
+      if(!glass)quad(p(mid-border*.35,bottom+zb,.27),p(mid+border*.35,bottom+zb,.27),p(mid+border*.35,top-zb,.27),p(mid-border*.35,top-zb,.27),shade(frameColor,brightness));
+      windows++;
+     }
+    }
+   }
+   buildings++;if(wallTag)known++;if(roofTag)roofKnown++;
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  return {geo,origin,scale,buildings,known,roofKnown,windows};
+ }
+ function removeDetails(){
+  if(map.getLayer(detailId))map.removeLayer(detailId);
+  meshLayer=null;
+ }
+ function drawBatch(batch){
+  if(!T||!map.isStyleLoaded()||!mode3||!details)return;
+  removeDetails();
+  const d=footprintData(batch);
+  if(!d.buildings){d.geo.dispose();message('Нет детальных контуров в этой области.');return;}
+  const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  const mesh=new T.Mesh(d.geo,material);mesh.frustumCulled=false;
+  const scene=new T.Scene();scene.add(mesh);
+  const camera=new T.Camera();
+  const world=new T.Matrix4().makeTranslation(d.origin.x,d.origin.y,0).scale(new T.Vector3(d.scale,d.scale,d.scale));
+  meshLayer={id:detailId,type:'custom',renderingMode:'3d',
+   onAdd(m,gl){this.renderer=new T.WebGLRenderer({canvas:m.getCanvas(),context:gl,antialias:true});this.renderer.autoClear=false;},
+   render(gl,args){if(!mode3||!details||map.getZoom()<16.8)return;const matrix=args.defaultProjectionData?.mainMatrix||args.modelViewProjectionMatrix||args;
+    camera.projectionMatrix.fromArray(matrix).multiply(world);
+    this.renderer.resetState();this.renderer.render(scene,camera);this.renderer.resetState();
+   },
+   onRemove(){d.geo.dispose();material.dispose();this.renderer?.dispose();}
+  };
+  const before=map.getStyle().layers.find(l=>l.type==='symbol'&&l.layout?.['text-field'])?.id;
+  map.addLayer(meshLayer,before);map.triggerRepaint();
+  message('Детальные здания: '+d.buildings+' · окна: '+d.windows+' · цвет фасада в данных: '+d.known+' · цвет крыши: '+d.roofKnown);
+ }
+ async function loadDetails(){
+  if(!mode3||!details||!map.isStyleLoaded()||loading)return;
+  if(map.getZoom()<16.8){message('Приблизьте карту для загрузки фасадов.');return;}
+  const c=map.getCenter(),lat=c.lat,lon=c.lng;
+  if(lastBatch&&Math.hypot((lat-lastBatch.center[1])*111000,(lon-lastBatch.center[0])*111000*Math.cos(lat*Math.PI/180))<190){drawBatch(lastBatch);return;}
+  const key=lat.toFixed(3)+','+lon.toFixed(3);
+  if(cache.has(key)){lastBatch=cache.get(key);drawBatch(lastBatch);return;}
+  if(Date.now()-lastRequest<30000){message('Данные фасадов: повторная загрузка доступна через 30 секунд после предыдущего запроса.');return;}
+  loading=true;lastRequest=Date.now();refreshButton.disabled=true;message('Загружаем контуры, этажность и известные цвета зданий…');
+  try{
+   if(!T)T=await import('https://unpkg.com/three@0.180.0/build/three.module.js');
+   const dLat=400/111000,dLon=400/(111000*Math.max(.2,Math.cos(lat*Math.PI/180)));
+   const bbox=[lat-dLat,lon-dLon,lat+dLat,lon+dLon].map(x=>x.toFixed(6)).join(',');
+   const q='[out:json][timeout:18];way["building"]('+bbox+');out geom 800;';
+   const url='https://overpass-api.de/api/interpreter?data='+encodeURIComponent(q);
+   const res=await fetch(url,{signal:AbortSignal.timeout(24000)});
+   if(!res.ok)throw Error('HTTP '+res.status);
+   const data=await res.json();
+   if(!Array.isArray(data.elements)||data.remark)throw Error('Incomplete source response');
+   const batch={center:[lon,lat],elements:data.elements};
+   cache.set(key,batch);if(cache.size>8)cache.delete(cache.keys().next().value);
+   lastBatch=batch;
+   if(map.isStyleLoaded()&&mode3&&details)drawBatch(batch);
+  }catch(e){console.warn(e);message('Данные фасадов временно недоступны. Обычная 3D-карта сохранена.');}
+  finally{loading=false;refreshButton.disabled=false;}
+ }
+ let first=true;
+ map.on('style.load',()=>{try{restyle();addBase();ready=true;message('3D-карта загружена.');if(lastBatch&&T&&details&&mode3)drawBatch(lastBatch);if(first){first=false;map.once('idle',()=>loadDetails());}}catch(e){message('Не удалось подготовить 3D-слой.');console.error(e);}});
+ map.on('error',e=>{if(!ready)message('Не удалось загрузить часть карты. Проверьте подключение.');console.warn(e.error);});
+ map.on('zoomend',()=>{if(mode3&&details&&!loading&&map.getZoom()<16.8)message('Приблизьте карту для детальных фасадов.');});
+ map.on('moveend',()=>{if(!mode3||!details||loading||map.getZoom()<16.8)return;const c=map.getCenter();if(!lastBatch||Math.hypot((c.lat-lastBatch.center[1])*111000,(c.lng-lastBatch.center[0])*111000*Math.cos(c.lat*Math.PI/180))>250)message('Новая область. Нажмите «Детали этой области».');});
+ function setMode(v){mode3=v;document.getElementById('mode3').setAttribute('aria-pressed',String(v));document.getElementById('mode2').setAttribute('aria-pressed',String(!v));if(map.getLayer(baseId))map.setLayoutProperty(baseId,'visibility',v?'visible':'none');if(v&&details&&lastBatch&&T)drawBatch(lastBatch);if(!v)removeDetails();map.easeTo({pitch:v?57:0,bearing:v?map.getBearing():0,duration:600});}
  document.getElementById('mode3').onclick=()=>setMode(true);
  document.getElementById('mode2').onclick=()=>setMode(false);
- document.getElementById('theme').onclick=()=>{night=!night;ready=false;document.getElementById('panel').classList.toggle('dark',night);document.getElementById('theme').setAttribute('aria-pressed',String(night));document.getElementById('theme').textContent=night?'Дневная тема':'Ночная тема';status.textContent='Загрузка темы…';map.setStyle('https://tiles.openfreemap.org/styles/'+(night?'dark':'bright'),{diff:false});};
- function fly(center,zoom,bearing){map.flyTo({center,zoom,bearing:mode3?bearing:0,pitch:mode3?62:0,duration:1400});}
- document.getElementById('center').onclick=()=>fly([37.6176,55.7521],16.2,-28);
- document.getElementById('city').onclick=()=>fly([37.537,55.7495],16.5,35);
-} catch(e){status.textContent='3D-карта недоступна: проверьте интернет и поддержку WebGL.';console.error(e);}
+ detailButton.onclick=()=>{details=!details;detailButton.setAttribute('aria-pressed',String(details));detailButton.textContent=details?'Фасады: вкл.':'Фасады: выкл.';if(details){if(mode3)loadDetails();}else{removeDetails();message('Обычные объёмные здания.');}};
+ refreshButton.onclick=loadDetails;
+ document.getElementById('theme').onclick=()=>{night=!night;ready=false;document.getElementById('panel').classList.toggle('dark',night);document.getElementById('theme').setAttribute('aria-pressed',String(night));document.getElementById('theme').textContent=night?'Дневная тема':'Ночная тема';message('Загрузка темы…');map.setStyle('https://tiles.openfreemap.org/styles/'+(night?'dark':'bright'),{diff:false});};
+ function fly(center,zoom,bearing){map.flyTo({center,zoom,bearing:mode3?bearing:0,pitch:mode3?60:0,duration:1100});}
+ document.getElementById('center').onclick=()=>fly([37.6202,55.7573],17.3,-18);
+ document.getElementById('city').onclick=()=>fly([37.537,55.7495],17.3,35);
+} catch(e){status.textContent='3D-карта недоступна: проверьте интернет и WebGL.';console.error(e);}
+
 </script>
 </body></html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>City Route — 3D preview</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css">
+<style>
+*{box-sizing:border-box}html,body,#map{margin:0;width:100%;height:100%;overflow:hidden}body{font:15px system-ui,sans-serif;background:#e6e9e4;color:#17221e}.panel{position:absolute;z-index:2;top:max(14px,env(safe-area-inset-top));left:14px;max-width:min(360px,calc(100% - 78px));padding:16px;border:1px solid #fff9;border-radius:20px;background:#fffffff0;box-shadow:0 10px 36px #15251a20;backdrop-filter:blur(16px)}.panel.dark{background:#162321ed;color:#f3f6f2;border-color:#ffffff20}.brand{font-weight:750;font-size:21px;letter-spacing:-.7px}.sub{opacity:.7;font-size:12px;margin:4px 0 13px}.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}button,a{font:inherit;border:0;border-radius:11px;padding:9px 12px;background:#e9ede8;color:#18251e;cursor:pointer;text-decoration:none;font-size:13px}button[aria-pressed=true]{background:#1d4434;color:#fff}.dark button,.dark a{background:#30433a;color:#fff}.dark button[aria-pressed=true]{background:#a6e2b7;color:#15271b}#status{font-size:12px;margin-top:10px;opacity:.8}.note{font-size:11px;margin-top:9px;opacity:.65}.maplibregl-ctrl-top-right{top:max(8px,env(safe-area-inset-top))}button:focus-visible,a:focus-visible{outline:2px solid #378b64;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Интерактивная карта"></div>
+<section class="panel" id="panel">
+<div class="brand">City Route <span style="font-size:12px;letter-spacing:0;opacity:.55">3D LAB</span></div>
+<div class="sub">Экспериментальная карта · Москва</div>
+<div class="row"><button id="mode3" aria-pressed="true">3D</button><button id="mode2" aria-pressed="false">2D</button><button id="theme" aria-pressed="false">Ночная тема</button></div>
+<div class="row"><button id="center">Центр</button><button id="city">Москва-Сити</button><a href="./index.html">На главную</a></div>
+<div id="status" role="status">Загрузка карты…</div>
+<div class="note">Предпросмотр объёмных зданий. Высоты зависят от исходных данных; фасады и маршруты пока не моделируются.</div>
+</section>
+<script type="module">
+const status = document.getElementById('status');
+try {
+ const {Map,NavigationControl,GeolocateControl,ScaleControl} = await import('https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs');
+ let night=false, mode3=true, ready=false;
+ const map = new Map({container:'map',style:'https://tiles.openfreemap.org/styles/bright',center:[37.6176,55.7521],zoom:16.2,pitch:58,bearing:-28,maxPitch:75,canvasContextAttributes:{antialias:true}});
+ map.addControl(new NavigationControl({visualizePitch:true}),'top-right');
+ map.addControl(new GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false}),'top-right');
+ map.addControl(new ScaleControl({unit:'metric'}),'bottom-left');
+ const layerId='cityroute-buildings';
+ function addBuildings(){
+  const layers=map.getStyle().layers||[];
+  const before=layers.find(l=>l.type==='symbol'&&l.layout&&l.layout['text-field'])?.id;
+  for(const l of layers){if(l.type==='fill-extrusion'&&l.id!==layerId)map.setLayoutProperty(l.id,'visibility','none');}
+  const sources=map.getStyle().sources;
+  let source=layers.find(l=>l['source-layer']==='building'&&sources[l.source]?.type==='vector')?.source;
+  if(!source){source='cityroute-vector';if(!map.getSource(source))map.addSource(source,{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenMapTiles © OpenStreetMap contributors'});}
+  if(!map.getLayer(layerId))map.addLayer({id:layerId,type:'fill-extrusion',source,'source-layer':'building',minzoom:14.5,filter:['!=',['get','hide_3d'],true],layout:{visibility:mode3?'visible':'none'},paint:{
+   'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],0],0,night?'#35463e':'#d6d3ca',40,night?'#52675d':'#e9e4d7',150,night?'#789487':'#b8c8c0',350,night?'#8aa9a5':'#a0b7bc'],
+   'fill-extrusion-height':['coalesce',['get','render_height'],0],
+   'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
+   'fill-extrusion-opacity':0.97,'fill-extrusion-vertical-gradient':true
+  }},before);
+ }
+ map.on('style.load',()=>{try{addBuildings();status.textContent='Карта загружена · приблизьте для деталей';ready=true;}catch(e){status.textContent='Карта открыта, но 3D-слой не загрузился.';console.error(e);}});
+ map.on('error',e=>{if(!ready)status.textContent='Не удалось загрузить часть данных карты. Проверьте подключение.';console.warn(e.error);});
+ function setMode(value){mode3=value;document.getElementById('mode3').setAttribute('aria-pressed',String(value));document.getElementById('mode2').setAttribute('aria-pressed',String(!value));if(map.getLayer(layerId))map.setLayoutProperty(layerId,'visibility',value?'visible':'none');map.easeTo({pitch:value?58:0,bearing:value?map.getBearing():0,duration:650});}
+ document.getElementById('mode3').onclick=()=>setMode(true);
+ document.getElementById('mode2').onclick=()=>setMode(false);
+ document.getElementById('theme').onclick=()=>{night=!night;ready=false;document.getElementById('panel').classList.toggle('dark',night);document.getElementById('theme').setAttribute('aria-pressed',String(night));document.getElementById('theme').textContent=night?'Дневная тема':'Ночная тема';status.textContent='Загрузка темы…';map.setStyle('https://tiles.openfreemap.org/styles/'+(night?'dark':'bright'),{diff:false});};
+ function fly(center,zoom,bearing){map.flyTo({center,zoom,bearing:mode3?bearing:0,pitch:mode3?62:0,duration:1400});}
+ document.getElementById('center').onclick=()=>fly([37.6176,55.7521],16.2,-28);
+ document.getElementById('city').onclick=()=>fly([37.537,55.7495],16.5,35);
+} catch(e){status.textContent='3D-карта недоступна: проверьте интернет и поддержку WebGL.';console.error(e);}
+</script>
+</body></html>

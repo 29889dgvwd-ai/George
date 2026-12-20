@@ -44,7 +44,11 @@ function v5Pull(time){
  const im=sports.boyfront;if(!im.complete||!im.naturalWidth)return;
  const x=727,rise=(1-Math.cos(time*3))*19,top=185-rise,h=145,w=im.naturalWidth/im.naturalHeight*h;
  for(let d of [-1,1]){let sx=x+d*14,sy=top+35,hx=x+d*30,hy=150,ex=x+d*(25+rise*.35),ey=(sy+hy)/2+rise*.2;line(sx,sy,ex,ey,'#242529',10);line(ex,ey,hx,hy,'#d5a180',7)}
- ctx.drawImage(im,x-w/2,top,w,h);line(640,150,815,150,'#34383a',8);for(let d of [-1,1])ellipse(x+d*30,150,5,6,'#d5a180');
+ const iw=im.naturalWidth,ih=im.naturalHeight;
+ ctx.drawImage(im,0,0,iw,ih*.22,x-w/2,top,w,h*.22);
+ ctx.drawImage(im,iw*.28,ih*.22,iw*.44,ih*.34,x-w*.22,top+h*.22,w*.44,h*.34);
+ ctx.drawImage(im,0,ih*.56,iw,ih*.44,x-w/2,top+h*.56,w,h*.44);
+ line(640,150,815,150,'#34383a',8);for(let d of [-1,1])ellipse(x+d*30,150,5,6,'#d5a180');
 }
 function v5Person(x,y,kind,step=0,side=1,hanging=false){
  if(kind==='dad')return oldPerson(x,y,kind,step,side,hanging);
@@ -63,7 +67,21 @@ function v5Person(x,y,kind,step=0,side=1,hanging=false){
  ctx.drawImage(im,0,0,iw,cut,-w/2,-h,w,top);
  }ctx.restore();
 }
-gym=v5Gym;street=v5Street;person=v5Person;
+function v6Person(x,y,kind,step=0,side=1,hanging=false){
+ if(kind==='dad')return oldPerson(x,y,kind,step,side,hanging);
+ const sport=sceneName==='gym'||sceneName==='exit',set=sport?sports:sprites;
+ const dir=step||(!sport&&kind==='boy')?'side':'front';
+ let im=set[kind+dir];if(!im||!im.complete||!im.naturalWidth)return oldPerson(x,y,kind,step,side);
+ const h=(kind==='girl'?139:143)*(.86+(y-275)/1150),w=im.naturalWidth/im.naturalHeight*h;
+ ellipse(x,y+1,w*.52,6,'#17152080');ctx.save();ctx.translate(x,y);
+ if(dir==='side'&&((side>0)!==(sport&&kind==='girl')))ctx.scale(-1,1);
+ if(!step){ctx.drawImage(im,-w/2,-h,w,h)}else{
+ const iw=im.naturalWidth,ih=im.naturalHeight,cut=Math.round(ih*.58),mid=Math.floor(iw/2),top=h*cut/ih,leg=h-top;
+ for(let d of [-1,1]){let sx=d<0?0:mid,sw=d<0?mid:iw-mid,ww=w*sw/iw,phase=d*Math.sin(step);ctx.save();ctx.translate(d*w*.25,-leg);ctx.rotate(phase*.12);ctx.drawImage(im,sx,cut,sw,ih-cut,-ww/2,0,ww,leg-Math.max(0,phase)*2);ctx.restore()}
+ ctx.drawImage(im,0,0,iw,cut,-w/2,-h,w,top);
+ }ctx.restore();
+}
+gym=v5Gym;street=v5Street;person=v6Person;
 `;
  html=html.replace("function marker(",extra+"\nfunction marker(");
  html=html.replace("person(727,330,'boy',time*2.7,1,true)","v5Pull(time)").replace("person(727,330,'boy',0,1,true)","v5Pull(time)");

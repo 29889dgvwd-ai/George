@@ -25,9 +25,11 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
  }
  </style>`);
  rep("target:[715,330]","target:[652,350]");
- rep("if(d>75){dest={x:t.target[0],y:t.target[1]};return}act()","if(d>65){dest={x:t.target[0],y:t.target[1]};return}act()");
+ rep("if(d>75){dest={x:t.target[0],y:t.target[1]};return}act()","if(d<=65)act()");
  rep("for(let i=0;i<9;i++){let x=190+i*60,y=240+i*20;poly", "rect(0,240,460,20,'#a49791');line(0,240,460,240,'#d0b4a1',3);for(let i=0;i<9;i++){let x=190+i*60,y=240+i*20;poly");
  rep("target:[775,420]","target:[833,410]");
+ rep("if(Math.hypot(x-t.target[0],y-t.target[1])<105)interact();","if(Math.hypot(x-t.target[0],y-t.target[1])<105){if(Math.hypot(pos.x-t.target[0],pos.y-t.target[1])<=65)interact();else dest={x:t.target[0],y:t.target[1],free:true}}");
+ rep("if(!free)act();","");
  rep("target:[350,340]","target:[429,337]");
  rep("target:[750,340]","target:[669,330]");
  rep("sceneName=t.scene;if(reset){pos={x:145,y:400};dest=null}", "sceneName=t.scene;walking=false;keys.clear();dest=null;if(reset){face=1;cam=0;pos={x:145,y:sceneName==='stairs'?250:400}}");
@@ -46,7 +48,7 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
   const len=Math.hypot(dx,dy),x=pos.x,y=pos.y;
   if(len){
    if(Math.abs(dx)>.01)face=Math.sign(dx);
-   const speed=Math.min(220*dt,dest?len:Infinity);
+   const speed=Math.min(165*dt,dest?len:Infinity);
    pos.x=Math.max(level===1?32:75,Math.min(925,x+dx/len*speed));
    pos.y=stairsMode?stairY(pos.x):Math.max(275,Math.min(510,y+dy/len*speed));
   }
@@ -57,9 +59,10 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
  if($('game').classList.contains('active')){
   const t=current(),near=Math.hypot(pos.x-t.target[0],pos.y-t.target[1])<=65;
   const button=$('interact');
-  button.disabled=modalOpen||encounter;
+  button.disabled=!near||modalOpen||encounter;
+  button.style.visibility=button.disabled?'hidden':'visible';
   button.classList.toggle('primary',near);
-  button.textContent=near?t.action:'Идти к цели';
+  button.textContent=t.action;
  }
  `+html.slice(end);
  const start=html.indexOf("function person(x,y,kind,"),stop=html.indexOf("function marker(",start);
@@ -105,8 +108,8 @@ function frame(id,paint){
 }
 // Contact, recoil, passing and high point for each foot.
 const gait=[
- [-24,-21,0],[-18,-14,2],[-10,-6,4],[0,2,5],[9,11,4],[17,20,2],
- [24,26,0],[17,39,2],[5,46,4],[-12,35,5],[-25,12,4],[-29,-11,2]
+ [-16,-15,0],[-13,-9,1],[-9,-5,2],[-4,0,2],[3,6,1],[10,12,0],
+ [16,18,0],[12,26,1],[4,29,2],[-6,21,2],[-13,7,1],[-17,-7,0]
 ];
 function walkPose(g,im,sport,girl,i){
  const w=220*im.naturalWidth/im.naturalHeight;
@@ -116,22 +119,32 @@ function walkPose(g,im,sport,girl,i){
  // Side views have one visible trouser leg. Isolate that leg before posing.
  function leg(far){
   const [thigh,shin]=gait[(i+(far?6:0))%12];
-  const split=girl?31:34;
+  const split=girl?32:34;
   const start=sport?(far?0:split):0,end=sport?(far?split:w):w;
   const center=sport?(far?split-10:split+11):w*.57;
   g.save();
   if(far)g.filter='brightness(78%)';
-  g.translate(far?-4:4,hip+bob);
+  g.translate(far?-5:5,hip+bob-2);
   g.rotate(thigh*rad);
   function slice(y,h){
    const scale=im.naturalHeight/220;
    g.save();if(!sport)g.scale(-1,1);
    g.drawImage(im,start*scale,y*scale,(end-start)*scale,h*scale,start-center,0,end-start,h);g.restore();
   }
-  slice(hip-4,49);
-  g.translate(0,42);
+  slice(hip,46);
+  g.translate(0,44);
   g.rotate((shin-thigh)*rad);
-  slice(knee-2,222-knee);
+  g.translate(0,-2);
+  if(sport&&girl){
+   // Track the gap between the calves instead of cutting through the rear shoe.
+   const scale=im.naturalHeight/220;
+   for(let v=knee-2;v<220;v++){
+    const seam=v<184?30:v<202?29:Math.min(41,29+(v-202)*.95);
+    const left=far?0:seam,right=far?seam:w;
+    const axis=far?19:39;
+    g.drawImage(im,left*scale,v*scale,(right-left)*scale,scale,left-axis,v-knee+2,right-left,1);
+   }
+  }else slice(knee-2,222-knee);
   g.restore();
  }
  leg(true);leg(false);
@@ -144,17 +157,17 @@ function walkPose(g,im,sport,girl,i){
 function person(x,y,kind,step=0,side=1){
  if(kind==='dad')return oldPerson(x,y,kind,step,side);
  const girl=kind==='girl',sport=sceneName==='gym'||sceneName==='exit';
- const im=(sport?sports:sprites)[kind+'side'];
+ const im=(sport?sports:sprites)[kind+(!sport&&girl&&!walking?'front':'side')];
  if(!im.naturalWidth)return;
  const h=(girl?139:146)*(.86+(y-275)/1150);
  ellipse(x,y+1,19,5,'#17152080');
  ctx.save();ctx.translate(x,y);ctx.scale(side*h/220,h/220);
  if(!walking){
-  if(!sport||!girl)ctx.scale(-1,1);
+  if(!girl)ctx.scale(-1,1);
   const w=220*im.naturalWidth/im.naturalHeight;
   ctx.drawImage(im,-w/2,-220,w,220);
  }else{
-  const i=(Math.floor(stride/10)+(girl?2:0))%12;
+  const i=(Math.floor(stride/6)+(girl?2:0))%12;
   const pose=frame(kind+sport+i,g=>walkPose(g,im,sport,girl,i));
   ctx.drawImage(pose,-80,-300,160,320);
  }

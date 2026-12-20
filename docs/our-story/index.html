@@ -25,10 +25,10 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
  }
  </style>`);
  rep("target:[715,330]","target:[652,350]");
- rep("if(d>75){dest={x:t.target[0],y:t.target[1]};return}act()","if(d<=65)act()");
+ rep("if(d>75){dest={x:t.target[0],y:t.target[1]};return}act()","if(inReach(t))act()");
  rep("for(let i=0;i<9;i++){let x=190+i*60,y=240+i*20;poly", "rect(0,240,460,20,'#a49791');line(0,240,460,240,'#d0b4a1',3);for(let i=0;i<9;i++){let x=190+i*60,y=240+i*20;poly");
  rep("target:[775,420]","target:[833,410]");
- rep("if(Math.hypot(x-t.target[0],y-t.target[1])<105)interact();","if(Math.hypot(x-t.target[0],y-t.target[1])<105){if(Math.hypot(pos.x-t.target[0],pos.y-t.target[1])<=65)interact();else dest={x:t.target[0],y:t.target[1],free:true}}");
+ rep("if(Math.hypot(x-t.target[0],y-t.target[1])<105)interact();","if(Math.hypot(x-t.target[0],y-t.target[1])<105){if(inReach(t))interact();else dest={x:t.target[0],y:t.target[1],free:true}}");
  rep("if(!free)act();","");
  rep("target:[350,340]","target:[429,337]");
  rep("target:[750,340]","target:[669,330]");
@@ -37,7 +37,9 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
  rep("richDetails(sceneName);","if(sceneName!=='stairs')richDetails(sceneName);");
  rep("if(sceneName==='gym'&&gymwall.complete&&gymwall.naturalWidth)","if(false)");
  rep("if(stage===1){rect(421,317,42,27,'#40343e');}","");
- rep("if(!encounter)marker(t.target[0],t.target[1],time,t.label);","if(!encounter&&Math.hypot(pos.x-t.target[0],pos.y-t.target[1])>65)marker(t.target[0],t.target[1],time,t.label);");
+ rep("if(!encounter)marker(t.target[0],t.target[1],time,t.label);","");
+ rep("let t=current();if(sceneName==='gym'){","let t=current();if(!encounter&&!inReach(t))marker(t.target[0],t.target[1],time,t.label);if(sceneName==='gym'){");
+ rep("if(Math.hypot(pos.x-current().target[0],pos.y-current().target[1])>75)return;","if(!inReach(current()))return;");
  rep("text('!',730,242","text('!',730,184");
  rep("memory(2)},850)","memory(2)},3000)");
  rep("person(727,330,'boy',0,1,true)","pull(time)");
@@ -61,7 +63,7 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
   if(!walking)dest=null;
  }
  if($('game').classList.contains('active')){
-  const t=current(),near=Math.hypot(pos.x-t.target[0],pos.y-t.target[1])<=65;
+  const t=current(),near=inReach(t);
   const button=$('interact');
   button.disabled=!near||modalOpen||encounter;
   button.style.visibility=button.disabled?'hidden':'visible';
@@ -72,6 +74,12 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
  const start=html.indexOf("function person(x,y,kind,"),stop=html.indexOf("function marker(",start);
  if(start<0||stop<0)throw Error('Sprite mismatch');
  return html.slice(0,start)+`
+function inReach(t){
+ const [x,y]=t.target;
+ if(sceneName!=='exit')return Math.hypot(pos.x-x,pos.y-y)<=65;
+ // The card is at hand height. Either walker may be beside it.
+ return [0,51].some(offset=>Math.hypot(pos.x-offset-x,Math.max(0,Math.abs(pos.y-y-24)-30))<=65);
+}
 function desk(){
  rect(88,263,383,101,grad(0,263,0,364,[[0,'#241e2a'],[.4,'#423342'],[1,'#302636']]));
  for(let i=94;i<470;i+=9)line(i,267,i,360,'#251d2b88',2);
@@ -170,7 +178,7 @@ function walkPose(g,im,sport,girl,i){
  function leg(far){
   const [upper,lower]=gait[(i+(far?6:0))%12];
   const length=220-hip;
-  const lift=Math.max(0,lower-upper)*.27;
+  const lift=[0,0,0,0,0,0,1,7,13,16,10,4][(i+(far?6:0))%12];
   const end=220-lift;
   const axis=sport?(girl?40:44):w*.5;
   g.save();
@@ -186,7 +194,12 @@ function walkPose(g,im,sport,girl,i){
    const bend=Math.max(0,Math.min(1,(t-.32)/.34));
    const knee=bend*bend*(3-2*bend);
    const dx=length*(upper*t+(lower-upper)*(t-.43)*knee)*Math.PI/220;
-   const shift=((far?-6:6)-dx)*(sport?1:Math.min(1,t*3));
+   const spread=sport?6:5;
+   const startX=far?-spread:spread;
+   const toe=[23,19,12,5,-4,-12,-23,-19,-12,-5,4,12][(i+(far?6:0))%12];
+   const offset=(startX-dx)*(sport?1:Math.min(1,t*3));
+   const blend=Math.min(1,t*t*1.12);
+   const shift=offset+(toe-(startX-length*(upper+(lower-upper)*.57)*Math.PI/220))*blend;
    g.drawImage(im,start*scale,v*scale,(w-start)*scale,scale*.5,
      start-axis+(sport?shift:-shift),hip+bob+row*.5,w-start,.5);
   }

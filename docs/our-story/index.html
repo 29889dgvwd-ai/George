@@ -16,4 +16,60 @@ const salt64 = "afhbXqU2PrcB13FIRsG/3g==", iv64 = "6mmwnm2fHeuayPw4", data64 = n
  rep("person(727,330,'boy',0,1,true)","person(727,330,'boy',time*2.7,1,true)");
  return html;
 }
-const html=patchV4(new TextDecoder().decode(plain));document.open();document.write(html);document.close();}catch(err){msg.textContent=err.message==='HTTPS_REQUIRED'?'Открой сайт по защищённой ссылке HTTPS.':'Не удалось открыть. Проверь пароль.';go.disabled=false;}});</script></body></html>
+function patchV5(html){
+ const extra=`
+function v5Gym(){
+ rect(0,0,W,H,'#777a7b');rect(0,0,W,105,'#d7d8d6');
+ for(let i=0;i<8;i++){let x=i*140;line(x,0,x+55,105,'#8a8b89',8);rect(x+15,35,85,7,'#fffdf3');}
+ rect(0,105,W,190,'#b5bfc2');
+ for(let x=0;x<W;x+=105){rect(x+3,110,99,180,'#77888f');line(x+8,280,x+90,120,'#a6b4b8',3);rect(x,105,4,190,'#dce0df')}
+ for(let x of [100,440,900]){rect(x,70,30,225,'#e1e1dc');rect(x+24,70,6,225,'#a9aaa8')}
+ rect(0,295,W,245,'#505355');for(let i=0;i<2500;i++){let x=noise(i+900)*W,y=295+noise(i+3000)*245;rect(x,y,1.5,1.5,i%2?'#737779':'#393c3e')}
+ poly([[575,295],[920,295],[960,405],[550,405]],'#527449');
+ for(let i=0;i<5;i++){let x=30+i*104,y=270+i%2*35;line(x,y,x+72,y,'#202326',13);for(let j=0;j<4;j++){ellipse(x+j*21,y-10,12,10,'#202225');ellipse(x+j*21,y-10,5,5,'#606468')}line(x+10,y,x+2,y+55,'#25272a',7);line(x+60,y,x+70,y+55,'#25272a',7);rect(x+10,y+65,75,12,'#17191b');line(x+20,y+77,x+8,y+108,'#282a2b',7);line(x+70,y+77,x+85,y+108,'#282a2b',7)}
+ for(let x of [640,815]){line(x,150,x,390,'#24272a',12);line(x-22,390,x+22,390,'#24272a',9);for(let y=175;y<380;y+=14)ellipse(x,y,2,2,'#777b7b')}
+ line(640,150,815,150,'#25282a',10);line(640,150,815,150,'#b4b8b8',3);
+ text('SPIRIT FITNESS',260,92,24,'#25282a');
+}
+function v5Building(x,y,w,h,red){
+ rect(x,y,w,h,red?'#e1dfd9':'#c3c8c8');let cols=Math.floor(w/46),rows=Math.floor(h/31);
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let xx=x+i*46,yy=y+j*31;rect(xx+3,yy+3,40,25,red?'#80505a':'#a9b5b8');rect(xx+8,yy+7,30,15,'#d9e0df');rect(xx+10,yy+9,26,11,(i+j)%5===0?'#d8b27e':'#647b8a');line(xx+23,yy+9,xx+23,yy+20,'#dce0df',1);if(red&&i%4===2){rect(xx+2,yy+21,42,8,'#eeece7');rect(xx+2,yy+19,42,3,'#c7c7c3')}}
+}
+function v5Street(door=false){
+ sky();rect(0,275,W,265,'#4e6050');
+ if(!door){v5Building(30,95,555,225,false);v5Building(700,20,260,300,true)}else{v5Building(280,-70,680,405,true);rect(584,190,152,145,'#dedbd5');rect(610,216,101,119,'#424b51');rect(622,230,77,42,'#879ca4');rect(570,180,180,12,'#e5e2dc');text('ПОДЪЕЗД',660,208,15,'#343b40');for(let i=0;i<3;i++)rect(580-i*8,335+i*9,160+i*16,9,'#92928e')}
+ poly([[0,350],[960,325],[960,540],[0,540]],'#77777a');for(let y=365;y<540;y+=35)line(0,y,960,y-20,'#969699',1);tree(75,345,.9);if(!door)tree(560,335,.7);lamp(240,350);lamp(850,350);
+}
+function v5Pull(time){
+ const im=sports.boyfront;if(!im.complete||!im.naturalWidth)return;
+ const x=727,rise=(1-Math.cos(time*3))*19,top=185-rise,h=145,w=im.naturalWidth/im.naturalHeight*h;
+ for(let d of [-1,1]){let sx=x+d*14,sy=top+35,hx=x+d*30,hy=150,ex=x+d*(25+rise*.35),ey=(sy+hy)/2+rise*.2;line(sx,sy,ex,ey,'#242529',10);line(ex,ey,hx,hy,'#d5a180',7)}
+ ctx.drawImage(im,x-w/2,top,w,h);line(640,150,815,150,'#34383a',8);for(let d of [-1,1])ellipse(x+d*30,150,5,6,'#d5a180');
+}
+function v5Person(x,y,kind,step=0,side=1,hanging=false){
+ if(kind==='dad')return oldPerson(x,y,kind,step,side,hanging);
+ const sport=sceneName==='gym'||sceneName==='exit',dir=step?'side':'front',set=sport?sports:sprites;
+ let im=set[kind+dir];if(!im||!im.complete||!im.naturalWidth)return oldPerson(x,y,kind,step,side);
+ let h=(kind==='girl'?139:143)*(.86+(y-275)/1150),w=im.naturalWidth/im.naturalHeight*h;
+ if(kind==='boy'&&!sport&&dir==='front'){im=sprites.boyside;w=im.naturalWidth/im.naturalHeight*h}
+ ellipse(x,y+1,w*.52,6,'#17152080');ctx.save();ctx.translate(x,y);
+ if(dir==='side'||(kind==='boy'&&!sport)){let nativeRight=sport&&kind==='girl';if((side>0)!==nativeRight)ctx.scale(-1,1)}
+ if(kind==='boy'&&!sport){
+ const sw=Math.sin(step||0);for(let d of [-1,1]){ctx.save();ctx.translate(d*8,-h*.48);ctx.rotate(d*sw*.23);let l=h*.45;poly([[-8,0],[8,0],[7,l*.55],[9,l],[-8,l],[-7,l*.55]],d<0?'#35445b':'#465772');ellipse(3,l+2,11,4,'#e4ded6');ctx.restore()}
+ const head=sports.boyfront,top=sprites.boyfront;if(top.complete&&top.naturalWidth){let sy=Math.round(top.naturalHeight*.29);ctx.drawImage(top,0,sy,top.naturalWidth,top.naturalHeight-sy,-h*.18,-h*.76,h*.36,h*.30)}if(head.complete&&head.naturalWidth)ctx.drawImage(head,0,0,head.naturalWidth,Math.round(head.naturalHeight*.21),-h*.16,-h,h*.32,h*.25);
+ }else if(!step){ctx.drawImage(im,-w/2,-h,w,h)}else{
+ let iw=im.naturalWidth,ih=im.naturalHeight,cut=Math.round(ih*(sport?.51:.56)),top=h*cut/ih,leg=h-top;
+ for(let d of [-1,1]){let phase=d*Math.sin(step);ctx.save();ctx.translate(d*2,-leg);ctx.rotate(phase*.22);ctx.translate(0,-Math.max(0,phase)*3);ctx.drawImage(im,0,cut,iw,ih-cut,-w/2,0,w,leg);ctx.restore()}
+ ctx.drawImage(im,0,0,iw,cut,-w/2,-h,w,top);
+ }ctx.restore();
+}
+gym=v5Gym;street=v5Street;person=v5Person;
+`;
+ html=html.replace("function marker(",extra+"\nfunction marker(");
+ html=html.replace("person(727,330,'boy',time*2.7,1,true)","v5Pull(time)").replace("person(727,330,'boy',0,1,true)","v5Pull(time)");
+ html=html.replace("if(sceneName==='gym'&&gymwall.complete&&gymwall.naturalWidth)","if(false&&gymwall.complete&&gymwall.naturalWidth)").replace("if(stage===1){rect(421,317,42,27,'#40343e');}","");
+ html=html.replace("if(sceneName==='stairs'){for(let i=0;i<9;i++)","if(false){for(let i=0;i<9;i++)");
+ html=html.replace("pos.y=Math.max(275,Math.min(510,pos.y+dy/len*250*dt))","pos.y=sceneName==='stairs'?Math.max(275,Math.min(420,275+(pos.x-145)*.23)):Math.max(275,Math.min(510,pos.y+dy/len*250*dt))");
+ return html;
+}
+const html=patchV5(patchV4(new TextDecoder().decode(plain)));document.open();document.write(html);document.close();}catch(err){msg.textContent=err.message==='HTTPS_REQUIRED'?'Открой сайт по защищённой ссылке HTTPS.':'Не удалось открыть. Проверь пароль.';go.disabled=false;}});</script></body></html>

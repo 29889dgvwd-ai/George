@@ -446,7 +446,7 @@ let html=patchStory(source).replace('DIALOG_LINES',story);const storyPart=async 
  const r=await fetch(name+'.enc');if(!r.ok)throw Error('section');
  return decode((await r.text()).trim())
 };
-const [extra,...scenes]=await Promise.all(['chapters-v2','scenes-v2-1','scenes-v2-2','scenes-v2-3'].map(storyPart));
+const [extra,...scenes]=await Promise.all(['chapters-yas','scenes-v2-1','scenes-v2-2','scenes-v2-3','yasclub','yasdoor'].map(storyPart));
 const paint=await Promise.all(scenes.map(async block=>{
  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:block.slice(0,12)},key,block.slice(12));
  const im=new Image();im.src=URL.createObjectURL(new Blob([data],{type:'image/webp'}));await im.decode();URL.revokeObjectURL(im.src);return im
@@ -477,6 +477,11 @@ const cut=html.lastIndexOf('</scr'+'ipt>');
 html=html.slice(0,cut)+'\n' +august.replace('ART25',()=>art25).replace('VIEWS25',()=>views).replace('SCHOOLART',()=>schoolPics).replace('AFTERART',()=>rooms).replace('RYART',()=>JSON.stringify(ryUrls.flat()))+'\n'+html.slice(cut);
 html=html.replace('t0=ms;if(', 't0=ms;if(level===3){trip.update(ms,dt);requestAnimationFrame(tick);return}if(').replace('Глава 1 • первые два уровня','Глава 1 • три уровня');
 html=html.replace("drawBG();ctx.setTransform(1,0,0,1,-cam,0);ctx.drawImage(backgrounds[sceneName+':'+(sceneName==='exit'?stage:0)],0,0);","trip.backdropV2();ctx.setTransform(1,0,0,1,-cam,0);").replace('Math.floor(stride/6)','Math.floor(stride/9.3)');
+html=html.replaceAll('Spirit Fitness · 14 августа','Spirit Fitness · Ясенево · 14 августа').replaceAll('Spirit Fitness →','Spirit Fitness · Ясенево →')
+ .replace('1000-221*walk,470-16*walk-67*inside','1000-331*walk,470-10*walk-81*inside')
+ .replace('611+Math.min(161,away*100),469-Math.min(80,away*46)','611+Math.min(58,away*56),469-Math.min(90,away*56)');
+html=html.replace('Math.max(275,Math.min(510,y+dy/len*speed))', "Math.max(sceneName==='exit'?425:sceneName==='gym'?410:275,Math.min(510,y+dy/len*speed))")
+ .replace("if(Math.hypot(x-t.target[0],y-t.target[1])<105)", "if(sceneName==='exit'&&Math.abs(x-t.target[0])<80&&y>210&&y<470||Math.hypot(x-t.target[0],y-t.target[1])<105)");
 document.open();
 window.storyPaint=paint;
 let gymClip;

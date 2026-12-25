@@ -60,6 +60,7 @@ $('pgAuthForm').addEventListener('submit',ev=>{
   await cloud.signIn(email,password);
   $('pgPassword').value='';
   await updateUser();
+  if(location.search==='?return=chat'){location.replace('news.html');return}
   message('Вход выполнен.','Signed in.');
   await fetchSaved()
  })
@@ -77,6 +78,7 @@ $('pgSignup').addEventListener('click',()=>wrap(async()=>{
  const signed=await updateUser();
  message(signed?'Аккаунт создан, вход выполнен.':'Проверь почту: нужно подтвердить регистрацию. После подтверждения войди сюда.',
    signed?'Account created and signed in.':'Check your inbox and confirm your address, then sign in here.');
+ if(signed&&location.search==='?return=chat'){location.replace('news.html');return}
  if(signed)await fetchSaved()
 }));
 $('pgLogout').addEventListener('click',()=>wrap(async()=>{

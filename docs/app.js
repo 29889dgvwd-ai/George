@@ -9,7 +9,56 @@ let skipFoodStop=false;
 let yandexFallbackStops=null,lastLocated=null,locationPending=false,cancelLocationRequest=null;
 const english=()=>document.body.classList.contains('english');
 const tr=(ru,en)=>english()?en:ru;
-function status(ru,en,error=false){for(const el of [$('formStatus'),$('routeStatus')]){el.textContent=tr(ru,en||ru);el.setAttribute('role',error?'alert':'status')}}
+function status(ru,en,error=false){
+ $('pointRecovery').hidden=true;
+ if(!error){
+  start.removeAttribute('aria-invalid');
+  end.removeAttribute('aria-invalid');
+ }
+ for(const el of [$('formStatus'),$('routeStatus')]){el.textContent=tr(ru,en||ru);el.setAttribute('role',error?'alert':'status')}}
+// Keep address suggestions usable without a geocoding service.
+const addresses=document.createElement('datalist');
+addresses.id='cityAddresses';
+form.append(addresses);
+for(const field of [start,end])field.setAttribute('list',addresses.id);
+function refreshAddresses(){
+ const items=world.region(city.value)?.items||[];
+ addresses.replaceChildren(...items.map(place=>new Option('',place.name)));
+}
+refreshAddresses();
+function correctPoint(field){
+ const isStart=field===start;
+ status(isStart?'Уточни, откуда начнём прогулку.':'Уточни, где закончим прогулку.',
+        isStart?'Check the starting point.':'Check the destination.',true);
+ field.setAttribute('aria-invalid','true');
+ const edit=$('editPoint');
+ edit.textContent=isStart?tr('Изменить старт','Edit start'):tr('Изменить финиш','Edit finish');
+ edit.onclick=()=>{
+  field.scrollIntoView({block:'center'});
+  field.focus({preventScroll:true});
+  field.select();
+ };
+ $('useLocation').hidden=!isStart;
+ $('pointRecovery').hidden=false;
+ if(!document.querySelector('.cr-ai-panel:not([hidden])'))$('pointRecovery').scrollIntoView({block:'nearest'});
+}
+$('useLocation').onclick=()=>$('locateReal').click();
+for(const example of form.querySelectorAll('.note-examples button')){
+ example.onclick=()=>{
+  const notes=$('gptNotes');
+  const phrase=example.querySelector(english()?'.en':'.ru').textContent;
+  const current=notes.value.trim();
+  if(!current.toLowerCase().includes(phrase.toLowerCase())){
+   const value=current?current+', '+phrase:phrase;
+   if(value.length<=notes.maxLength){
+    notes.value=value;
+    notes.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+  }
+  notes.focus();
+  notes.setSelectionRange(notes.value.length,notes.value.length);
+ };
+}
 function locationMessage(message){if(!message)locationRecovery(false);$('locationStatus').textContent=message;const note=$('mapLocationStatus');if(note)note.textContent=message;}
 function locationRecovery(show){
  for(const id of ['locationStatus','mapLocationStatus']){
@@ -164,6 +213,7 @@ function invalidateSearch(){
  placesRequestId++;searchController?.abort();clearTimeout(placeSearchTimer);
 }
 function changeArea(){
+ refreshAddresses();
  clearTimeout(areaTimer);requestedArea=null;areaRevision++;areaController?.abort();areaCenter=null;invalidateSearch();
  if(points[0]&&start.value===points[0].label)start.value='';
  if(points[1]&&end.value===points[1].label)end.value='';
@@ -342,8 +392,7 @@ function showTransport(data,places,loop){
 async function buildOnYandex(surprise=false,readyRoute=null,fixedWaypoints=null){
  const source=start.value.trim();
  if(!source){
-  status('Введи адрес начала или нажми «Моё положение».','Enter a starting address or select My location.',true);
-  start.setAttribute('aria-invalid','true');start.focus();return true;
+  correctPoint(start);return true;
  }
  cancel();const buildId=generation;resetRoute();busy(true);
  const distanceEngine=window.CityRouteDistance,local=window.CityRoutePlaces;
@@ -440,14 +489,13 @@ async function buildOnYandex(surprise=false,readyRoute=null,fixedWaypoints=null)
   }else if(rawFinish){
    // Never claim a distance-calibrated walking route when endpoints are unknown.
    if(localRegion===world.moscow){
-    status('Не удалось определить точные координаты '+(!a?'начала':'финиша')+'. Выбери место из списка или нажми «Моё положение».','Could not geocode the starting point or destination. Select a known place or use GPS.',true);
+    correctPoint(!a?start:end);
     return true;
    }
    // In other cities, pass user-entered address to Yandex without a false km claim.
    waypoints=[a||source,...picked,b||rawFinish];extras=picked;
   }else{
-   status('Не удалось определить старт. Разреши геолокацию или введи точный адрес с городом.','Could not locate the start. Allow GPS or enter a precise address and city.',true);
-   $('mapSection').scrollIntoView({behavior:'smooth',block:'start'});
+   correctPoint(start);
    return true;
   }
   let meal=skipFoodStop;
@@ -719,7 +767,8 @@ function locateActual(){
   locationMessage(msg);locationRecovery(true);status(msg,msg,true);return;
  }
  locationPending=true;
- const controls=[$('locateReal'),$('mapGPS')];
+ if(!$('pointRecovery').hidden)status('Определяем местоположение…','Finding your location…');
+ const controls=[$('locateReal'),$('mapGPS'),$('useLocation')];
  controls.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true')});
  locationMessage(tr('Определяем местоположение… Разреши доступ, если браузер спросит.','Finding your location… Allow access if your browser asks.'));
  let done=false,stop=null;
@@ -745,6 +794,7 @@ function locateActual(){
   }else{
    invalidateSearch();chosen=[];drawChosen();drawPlaces([]);cancel();resetRoute();
   }
+  start.removeAttribute('aria-invalid');refreshAddresses();
   areaCenter=p;mark(0,p,tr('Моё местоположение','My location'));lastLocated=p;
   const accuracy=Number.isFinite(pos.coords.accuracy)?Math.round(pos.coords.accuracy):null;
   locationMessage(tr('✓ Местоположение определено'+(accuracy!==null?' · точность '+accuracy+' м.':''),'✓ Location found'+(accuracy!==null?' · accuracy '+accuracy+' m.':'')));

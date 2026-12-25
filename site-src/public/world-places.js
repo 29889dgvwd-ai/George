@@ -18,6 +18,8 @@ async function json(url,signal,ms=5200){
  const timeout=AbortSignal.timeout(ms);
  const response=await fetch(url,{signal:signal?AbortSignal.any([signal,timeout]):timeout});
  if(!response.ok)throw Error('HTTP '+response.status);
+ if(['photon.komoot.io','nominatim.openstreetmap.org','overpass-api.de'].includes(new URL(url).hostname))
+  globalThis.document?.getElementById?.('osmCredit')?.removeAttribute('hidden');
  return response.json();
 }
 function point(text){

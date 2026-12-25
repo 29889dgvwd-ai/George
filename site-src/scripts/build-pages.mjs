@@ -30,9 +30,8 @@ walks=walks
 writeFileSync(join(out,'walks.html'),walks);
 const friends=`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute — друзья</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="social.css"></head>
 <body data-page="friends"><header><a class="logo" href="index.html">City<span>Route</span></a><nav class="project-nav"><a href="index.html">Маршрут</a><a href="walks.html">Мои прогулки</a><a href="friends.html" aria-current="page">Друзья</a></nav><div class="header-actions"><button id="language" type="button">EN</button><button id="theme" type="button">◐</button></div></header>
-<main><div class="page-title"><h1><span class="ru">Поделиться прогулкой</span><span class="en">Share a walk</span></h1></div>
-<section class="card social-card"><p><span class="ru">Открой прогулку и нажми «Поделиться маршрутом».</span><span class="en">Open a walk and select “Share route”.</span></p><div class="friend-links"><a class="primary inline-link" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span></a><a class="secondary inline-link" href="index.html"><span class="ru">Построить маршрут</span><span class="en">Plan a walk</span></a></div></section></main><script defer src="static-shell.js"></script></body></html>`;
-writeFileSync(join(out,'friends.html'),friends);
+${readFileSync(join(root,'pages/meetups.html'),'utf8')}<script defer src="static-shell.js"></script></body></html>`;
+writeFileSync(join(out,'friends.html'),friends.replace('</head>','<link rel="stylesheet" href="meetups.css"></head>'));
 // Reuse the same Supabase account controls on every static page.
 const accountModal=home.match(/<dialog id="cloudAccountDialog"[\s\S]*?<\/dialog>/)[0];
 for(const page of ['walks.html','friends.html']){
@@ -40,6 +39,7 @@ for(const page of ['walks.html','friends.html']){
  html=html.replace(/<button id="accountButton"[\s\S]*?<\/button>/,'');
  html=html.replace('</nav>',accountButton+'</nav>');
  html=html.replace('</body>',accountModal+'<script defer src="postgres-client.js"></script><script defer src="postgres-ui.js"></script></body>');
+ if(page==='friends.html')html=html.replace('</body>','<script defer src="profile.js"></script><script defer src="meetups.js"></script></body>');
  writeFileSync(file,html);
 }
 for(const name of ['about','news','account']){
@@ -52,9 +52,22 @@ for(const name of ['about','news','account']){
 // Refresh asset URLs on every page together, including the generated friends page.
 for(const page of ['index.html','walks.html','friends.html','about.html','news.html','account.html']){
  const file=join(out,page);
- let content=readFileSync(file,'utf8').replace('<script defer src="static-shell.js"></script>','<script defer src="moderation.js"></script><script defer src="site-menu.js"></script><script defer src="static-shell.js"></script>');
+ let content=readFileSync(file,'utf8').replace('<script defer src="static-shell.js"></script>','<script defer src="moderation.js"></script><script defer src="site-menu.js"></script><script defer src="static-shell.js"></script><script defer src="winter.js"></script>');
  content=content.replace(/(<iframe id="yandexWidget"[^>]*?) src=/,'$1 data-consent-src=');
- writeFileSync(file,content.replace(/((?:src|href)="[^"?]+\.(?:js|css))(?:\?[^" ]*)?"/g,'$1?v=20261203-request-fix"'));
+ // Ship the interface in the document so slow or blocked subrequests
+ // cannot leave an unstyled bilingual shell. Preserve deferred script order.
+ content=content.replace(/<link rel="stylesheet" href="([\w./-]+\.css)(?:\?[^"]*)?">/g,(_,name)=>{
+  const css=readFileSync(join(out,name),'utf8').replace(/[ \t]*\r?\n/g,'\n');
+  return '<style>'+(name==='vendor/leaflet.css'?css.replaceAll('url(images/','url(vendor/images/'):css)+'</style>';
+ });
+ const scripts=[];
+ content=content.replace(/<script defer src="([\w.-]+\.js)(?:\?[^"]*)?"><\/script>/g,(_,name)=>{
+  const code=readFileSync(join(out,name),'utf8');
+  if(/<\/script/i.test(code))throw Error('Unsafe inline script ending in '+name);
+  scripts.push('<script data-source="'+name+'">\n'+code+'\n</script>');
+  return '';
+ });
+ writeFileSync(file,content.replace('</body>',()=>scripts.join('\n')+'</body>'));
 }
 writeFileSync(join(out,'.nojekyll'),'');
 console.log('Built static CityRoute based on latest full source, ready for GitHub Pages or a static host');

@@ -9,7 +9,15 @@ list.before(search);search.addEventListener('input',render);
 function render(){
  search.placeholder=tr('Найти прогулку или место…','Find a walk or place…');search.setAttribute('aria-label',search.placeholder);
  list.replaceChildren();
- if(!saved.length){list.append(node('p',tr('Сохранённых прогулок пока нет.','No saved walks yet.'),'field-note'));return;}
+ search.hidden=!saved.length;
+ if(!saved.length){
+  const empty=node('div',undefined,'walks-empty');
+  const explore=node('a',tr('Выбрать прогулку','Browse walks'),'primary inline-link');
+  explore.href='index.html#readyTitle';
+  empty.append(node('strong',tr('Здесь будут твои прогулки','Your walks will appear here')),
+   node('p',tr('Выбери маршрут и сохрани его, чтобы вернуться к нему позже.','Choose a walk and save it to find it here later.')),explore);
+  list.append(empty);return;
+ }
  const query=search.value.trim().toLocaleLowerCase();
  for(const [i,item] of saved.entries()){
   const searchable=[item.start,item.finish,item.city,...(item.stops||item.places||[]).map(p=>p.name||p.label||'')].join(' ').toLocaleLowerCase();
@@ -25,7 +33,13 @@ function render(){
   open.type=remove.type='button';
   open.onclick=()=>{try{sessionStorage.setItem('cityroute-open-walk',JSON.stringify(item));location.href='index.html'}catch{alert(tr('Не удалось открыть маршрут.','Cannot open route.'))}};
   remove.onclick=()=>{if(!confirm(tr('Удалить эту прогулку?','Delete this walk?')))return;saved.splice(i,1);try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}render()};
-  actions.append(open,remove);article.append(body,actions);list.append(article)
+  actions.append(open);
+  if(isNew){
+   const invite=node('a',tr('Позвать друзей','Invite friends'),'secondary inline-link');
+   invite.href='friends.html?route='+encodeURIComponent(item.id);
+   actions.append(invite);
+  }
+  actions.append(remove);article.append(body,actions);list.append(article)
  }
  if(!list.children.length)list.append(node('p',tr('Ничего не найдено. Попробуй другое название.','No matches. Try another name.'),'field-note'));
 }

@@ -32,6 +32,9 @@ const raw=[
 ];
 // Compact alternatives use the same catalogue and retain every original walk.
 const alternatives=[
+ ['north-pier',['Два парка и Северный речной вокзал','Two parks and the Northern River Station'],'north',[0,1,2],40,[400,900]],
+ ['east-boulevards',['С Чистых прудов на кофе','Coffee walk from Chistye Prudy'],'east',[0,1,2,3],45,[600,1600]],
+ ['october-bridge',['Через мост к «Красному Октябрю»','Across the bridge to Red October'],'heritage',[1,2,3,4],35,[400,900]],
  ['zaryadye-short',['Зарядье за 40 минут','Zaryadye in about 40 minutes'],'heart',[2,3,4,5],25,[400,900]],
  ['centre-hour',['Центр и перекус за час','City centre and a quick bite'],'heart',[0,1,2,6,7],30,[500,1200]],
  ['river-hour',['Час у воды: Музеон и Горький','An hour by the river'],'river',[0,1,2,3,4],20,[500,1200]],
@@ -120,8 +123,18 @@ function cityPlans(city,anchor,pool){
  }
  return plans.slice(0,7);
 }
-root.CityRouteReady={routes,resolve,estimate,matchesDuration,suggest,cityPlans};
-if(typeof module!=='undefined')module.exports={routes,resolve,estimate,matchesDuration,suggest,cityPlans};
+const normalizeSearch=value=>value.toLowerCase().replaceAll('ё','е').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function matchesSearch(plan,query){
+ const words=normalizeSearch(query).split(' ');
+ const text=normalizeSearch([...plan.title,...plan.names,...plan.englishNames].join(' '));
+ return words.every(word=>text.includes(word));
+}
+// Nearby routes reuse area-0, area-1, etc. Identify them by their actual stops.
+function favoriteKey(plan){
+ return plan.id.startsWith('area-')?JSON.stringify([plan.city,...plan.points.map(p=>[p.lat,p.lng])]):plan.id;
+}
+root.CityRouteReady={routes,resolve,estimate,matchesDuration,suggest,cityPlans,matchesSearch,favoriteKey};
+if(typeof module!=='undefined')module.exports=root.CityRouteReady;
 if(typeof document==='undefined')return;
 const host=document.getElementById('readyRoutes');if(!host)return;
 const tr=(ru,en)=>document.body.classList.contains('english')?en:ru;
@@ -130,26 +143,61 @@ const bilingual=(el,values)=>{
  return el;
 };
 const node=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el;};
-const moscowPlans=routes.slice().sort((a,b)=>{const order=['zaryadye-short','centre-hour','vdnh-two','boulevards','art-four','river'];return (order.includes(a.id)?order.indexOf(a.id):99)-(order.includes(b.id)?order.indexOf(b.id):99)}).map(route=>resolve(route.id,root.CityRoutePlaces?.items||[])).filter(Boolean);
+const moscowPlans=routes.slice().sort((a,b)=>{const order=['zaryadye-short','east-boulevards','centre-hour','vdnh-two','boulevards','art-four','river'];return (order.includes(a.id)?order.indexOf(a.id):99)-(order.includes(b.id)?order.indexOf(b.id):99)}).map(route=>resolve(route.id,root.CityRoutePlaces?.items||[])).filter(Boolean);
 let plans=moscowPlans,areaState='',areaName='Москва';
 const state={filter:'all',more:false};
+const favoriteStore='cityroute-favorite-walks-v1';
+const favorites=new Set();
+try{
+ const saved=JSON.parse(localStorage.getItem(favoriteStore));
+ if(Array.isArray(saved))for(const key of saved)if(typeof key==='string')favorites.add(key);
+}catch{}
 const home=host.parentElement;
-const filters=node('div','ready-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Продолжительность / Duration');
-const options=[['all',['Все маршруты','All routes']],['quick',['40–60 минут','40–60 minutes']],['short',['1–2 часа','1–2 hours']],['medium',['2–3 часа','2–3 hours']],['extended',['3–4 часа','3–4 hours']],['long',['Больше 4 часов','Over 4 hours']],['food',['С кафе','With cafés']]];
+const filters=node('div','ready-filters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Фильтры прогулок / Walk filters');
+const options=[['all',['Все','All']],['favorites',['Избранное','Favorites']],['quick',['40–60 мин','40–60 minutes']],['short',['1–2 часа','1–2 hours']],['medium',['2–3 часа','2–3 hours']],['extended',['3–4 часа','3–4 hours']],['long',['Больше 4 часов','Over 4 hours']],['food',['С кафе','With cafés']]];
 const controls=new Map();
 for(const [key,label] of options){
  const button=bilingual(node('button','ready-filter'),label);button.type='button';button.dataset.filter=key;
- button.addEventListener('click',()=>{state.filter=key;state.more=false;renderCards();});
+ button.addEventListener('click',()=>{state.filter=key;renderCards();host.scrollLeft=0;});
  controls.set(key,button);filters.append(button);
 }
 const more=bilingual(node('button','ready-more'),['Все прогулки','All walks']);more.type='button';
 const dialog=node('dialog','walks-dialog');dialog.id='walksCatalogue';
 const bar=node('div','walks-dialog-bar'),title=bilingual(node('h2'),['Прогулки по Москве','Moscow walks']);title.id='walksCatalogueTitle';dialog.setAttribute('aria-labelledby',title.id);
 const close=bilingual(node('button','secondary'),['Закрыть','Close']);close.type='button';close.onclick=()=>dialog.close();
-bar.append(title,close);dialog.append(bar);document.body.append(dialog);
-home.querySelector('.ready-heading').append(more);
-more.onclick=()=>{state.more=true;dialog.append(filters,host);dialog.showModal();document.body.classList.add('walks-dialog-open');renderCards();};
-dialog.addEventListener('close',()=>{state.more=false;state.filter='all';home.append(host);filters.remove();document.body.classList.remove('walks-dialog-open');renderCards();more.focus();});
+const search=node('input','walk-search');
+search.type='search';
+search.addEventListener('input',renderCards);
+bar.append(title,close);dialog.append(bar,search);document.body.append(dialog);
+const heading=home.querySelector('.ready-heading');
+heading.append(more);
+host.before(filters);
+for(const direction of [-1,1]){
+ const scroll=node('button','scroll-cards');
+ scroll.type='button';
+ scroll.setAttribute('aria-label',direction===1?'Вперёд / Next':'Назад / Previous');
+ scroll.textContent=direction===1?'→':'←';
+ scroll.onclick=()=>host.scrollBy({left:direction*((host.querySelector('article')?.offsetWidth||0)+16),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ heading.append(scroll);
+}
+const [previous,next]=heading.querySelectorAll('.scroll-cards');
+function updateArrows(){
+ const limit=host.scrollWidth-host.clientWidth;
+ previous.hidden=next.hidden=limit<=1;
+ previous.disabled=host.scrollLeft<1;
+ next.disabled=host.scrollLeft>=limit-1;
+}
+host.addEventListener('scroll',updateArrows,{passive:true});
+if('ResizeObserver' in window)new ResizeObserver(updateArrows).observe(host);
+more.onclick=()=>{
+ state.filter='all';state.more=true;
+ search.value='';
+ search.placeholder=tr('Название или остановка','Walk name or stop');
+ search.setAttribute('aria-label',search.placeholder);
+ dialog.append(filters,host);dialog.showModal();dialog.scrollTop=0;filters.scrollLeft=0;
+ document.body.classList.add('walks-dialog-open');renderCards();
+};
+dialog.addEventListener('close',()=>{state.more=false;home.append(filters,host);document.body.classList.remove('walks-dialog-open');renderCards();more.focus();});
 dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
 const photos=root.CityRoutePhotos;
 const photoObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
@@ -166,7 +214,22 @@ function makeCard(plan){
  arrowPrev.setAttribute('aria-label',tr('Предыдущее фото','Previous photo'));arrowNext.setAttribute('aria-label',tr('Следующее фото','Next photo'));
  arrowPrev.hidden=arrowNext.hidden=true;
  const credit=node('a','ready-photo-credit');credit.target='_blank';credit.rel='noopener noreferrer';credit.hidden=true;
- media.append(fallback,pic,arrowPrev,arrowNext,counter,credit);
+ const heart=node('button','favorite-walk'),key=favoriteKey(plan);
+ heart.type='button';
+ heart.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 21C9 18.5 2 13.8 2 8.5a5.5 5.5 0 0 1 10-3.2 5.5 5.5 0 0 1 10 3.2C22 13.8 15 18.5 12 21Z"/></svg>';
+ function updateHeart(){
+  heart.setAttribute('aria-pressed',String(favorites.has(key)));
+  heart.title=favorites.has(key)?tr('Убрать из избранного','Remove from favorites'):tr('В избранное на этом устройстве','Add to favorites on this device');
+  heart.setAttribute('aria-label',tr('Избранное · '+plan.title[0],'Favorite · '+plan.title[1]));
+ }
+ updateHeart();
+ heart.onclick=()=>{
+  if(favorites.has(key))favorites.delete(key);else favorites.add(key);
+  try{localStorage.setItem(favoriteStore,JSON.stringify([...favorites]))}catch{}
+  updateHeart();
+  if(state.filter==='favorites')renderCards();
+ };
+ media.append(fallback,pic,arrowPrev,arrowNext,counter,credit,heart);
  const body=node('div','ready-route-body');
  const title=bilingual(node('h3'),plan.title);
  const durRu=info.minutes>=120?Math.floor(info.minutes/60)+' ч '+(info.minutes%60?info.minutes%60+' мин':''):info.minutes+' мин';
@@ -194,7 +257,7 @@ function makeCard(plan){
  }
  details.append(summary,stops);
  const split=bilingual(node('p','ready-route-timing'),['Пешком ≈ '+info.walkingMinutes+' мин · на остановки '+info.stopMinutes+' мин','Walking ≈ '+info.walkingMinutes+' min · stops '+info.stopMinutes+' min']);
- const actions=node('div','ready-route-actions'),open=bilingual(node('button','primary'),['Открыть прогулку','Open walk']);
+ const actions=node('div','ready-route-actions'),open=bilingual(node('button','primary'),['Открыть','Open']);
  open.type='button';open.dataset.readyRoute=plan.id;
  open.onclick=()=>{if(dialog.open)dialog.close();document.dispatchEvent(new CustomEvent('cityroute:ready-route',{detail:plan.id}));};
  actions.append(open);
@@ -203,8 +266,12 @@ function makeCard(plan){
  const extra=node('div','ready-extra');extra.append(split,details);
  const toggle=bilingual(node('button','ready-details-toggle'),['Подробнее','Details']);toggle.type='button';toggle.setAttribute('aria-expanded','false');
  extra.id='walk-details-'+plan.id;toggle.setAttribute('aria-controls',extra.id);extra.hidden=true;
- toggle.onclick=()=>{extra.hidden=!extra.hidden;toggle.setAttribute('aria-expanded',String(!extra.hidden));};
- body.append(meta,title,spend,toggle);
+ toggle.onclick=()=>{extra.hidden=!extra.hidden;toggle.setAttribute('aria-expanded',String(!extra.hidden));toggle.replaceChildren();bilingual(toggle,extra.hidden?['Подробнее','Details']:['Свернуть','Less']);};
+ time.replaceChildren();bilingual(time,[durRu,durEn]);
+ time.title=tr('С остановками','Including stops');
+ media.append(meta);
+ extra.prepend(spend);
+ body.append(title,toggle);
 
  body.append(extra,actions);card.append(media,body);
  let urls=[],idx=0,loaded=false;
@@ -229,11 +296,16 @@ function makeCard(plan){
 }
 let cards=new Map();
 function renderCards(){
+ requestAnimationFrame(updateArrows);
+ filters.hidden=!plans.length;
+ const query=state.more?search.value.trim():'';
  const filtered=plans.filter(plan=>{
+  if(query&&!matchesSearch(plan,query))return false;
+  if(state.filter==='favorites')return favorites.has(favoriteKey(plan));
   const i=estimate(plan);
   return state.filter==='food'?i.food.length>0:matchesDuration(i.minutes,state.filter);
  });
- const displayed=state.more?filtered:filtered.slice(0,7);
+ const displayed=state.more||state.filter==='favorites'?filtered:filtered.slice(0,7);
  for(const p of displayed)if(!cards.has(p.id))cards.set(p.id,makeCard(p));
  host.replaceChildren(...displayed.map(p=>cards.get(p.id)));
  const label=areaName||tr('рядом','nearby');const cityLabel=document.getElementById('collectionCity');if(cityLabel)cityLabel.textContent=label;
@@ -245,9 +317,14 @@ function renderCards(){
  }
  more.hidden=plans.length===0;
  for(const card of host.querySelectorAll('.ready-route')){if(photoObserver)photoObserver.observe(card);else card.__loadReadyPhoto?.();}
- more.querySelector('.ru').textContent='Все прогулки · '+plans.length;more.querySelector('.en').textContent='All walks · '+plans.length;
+ more.querySelector('.ru').textContent='Все '+plans.length;more.querySelector('.en').textContent='All '+plans.length;
  for(const [key,button] of controls){const active=key===state.filter;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));}
- if(plans.length&&!displayed.length){const empty=bilingual(node('p','ready-empty'),['Пока нет прогулок такой длительности. Выбери другой фильтр.','No walks match this filter. Try another.']);host.append(empty);}
+ if(plans.length&&!displayed.length){
+  const message=query?['Ничего не нашли. Попробуй другое название или фильтр.','No results. Try another name or filter.']
+   :state.filter==='favorites'?['Нажми на сердечко на фото, чтобы добавить прогулку в избранное на этом устройстве.','Tap a heart on a photo to save a favorite on this device.']
+   :['Нет подходящих прогулок. Выбери другой фильтр.','No walks match this filter. Try another.'];
+  host.append(bilingual(node('p','ready-empty'),message));
+ }
 }
 root.CityRouteReady.getPlan=id=>plans.find(p=>p.id===id);
 root.CityRouteReady.suggestNearby=(anchor,options)=>suggest(plans,anchor,options);

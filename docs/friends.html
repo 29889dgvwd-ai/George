@@ -1,7 +1,851 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute — друзья</title><link rel="stylesheet" href="app.css?v=20261203-request-fix"><link rel="stylesheet" href="social.css?v=20261203-request-fix"></head>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute — друзья</title><style>:root{--bg:#f1f4fa;--card:#fff;--text:#1b2540;--muted:#68748d;--line:#e3e8f2;--accent:#4361ed;--soft:#edf1ff;--shadow:0 12px 44px #263b6c09;color-scheme:light}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-size:16px;line-height:1.5}body.dark{--bg:#101522;--card:#1a2234;--text:#eef2ff;--muted:#a6b2c9;--line:#303b51;--soft:#283457;color-scheme:dark}.en{display:none}body.english .ru{display:none}body.english .en{display:initial}button,input,textarea,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #90a7ff;outline-offset:3px}header{height:74px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1100px)/2));position:sticky;top:0;z-index:1000}.logo{font-size:25px;font-weight:850;color:var(--text);text-decoration:none;letter-spacing:-1px}.logo span{color:var(--accent)}.header-actions{display:flex;gap:8px}.header-actions button{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:12px;min-width:44px;height:40px;font-size:14px;font-weight:700}main{max-width:1144px;padding:30px 22px;margin:auto}.page-title{margin-bottom:24px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2px}h1{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-1px;margin:10px 0}p{margin:8px 0}.page-title p{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);margin-bottom:24px}.planner{padding:28px}.section-heading{display:flex;align-items:center;gap:12px}h2{font-size:20px;margin:0;letter-spacing:-.4px}.step{background:var(--soft);color:var(--accent);font-size:12px;font-weight:800;border-radius:9px;padding:6px 9px}.fields{display:grid;grid-template-columns:.65fr 1.25fr 1.25fr;gap:22px;margin:24px 0}.field label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:750;min-height:28px;margin-bottom:9px}.field small{font-size:12px;color:var(--muted);font-weight:450;margin-left:auto}.point-dot{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;color:#fff;font-size:12px}.start-dot{background:var(--accent)}.end-dot{background:#189e87}input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:13px 14px;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #4361ed15}input[aria-invalid=true]{border-color:#d65164!important}.field-actions{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:9px}.field-actions button{font-size:13px;color:var(--accent);border:0;background:none;padding:0}.field-note{font-size:13px;color:var(--muted);line-height:1.45}.extra{border-top:1px solid var(--line);padding:17px 0}summary{cursor:pointer;font-size:15px;font-weight:700;list-style-position:inside}summary small{font-size:12px;font-weight:450;color:var(--muted);margin-left:12px}.extras-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}.wide{grid-column:1/-1}h3{font-size:14px;margin:0 0 10px}.choices{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.pick{cursor:pointer;position:relative}.pick input{position:absolute;opacity:0;width:1px;height:1px}.pick span{display:block;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px}.pick b{font-weight:500}.pick input:checked+span{border-color:var(--accent);color:var(--accent);background:var(--soft)}.pick input:focus-visible+span{outline:3px solid #90a7ff}.budget-row{display:flex;align-items:center;gap:10px}#budgetRange{width:100%;accent-color:var(--accent);margin:12px 0;height:26px}.capability-note{padding:12px 14px;background:var(--bg);font-size:13px;border-radius:12px;color:var(--muted)}textarea{resize:vertical;min-height:100px;margin-top:15px}.submit-row{display:flex;gap:20px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}.submit-row p{font-size:14px;color:var(--muted);max-width:570px}.primary,.secondary{border:0;border-radius:12px;padding:14px 22px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:18px}.primary{background:var(--accent);color:white;box-shadow:0 5px 12px #4361ed26;white-space:nowrap}.primary:hover{background:#3552d9}.secondary{background:var(--soft);color:var(--accent)}button:disabled{opacity:.6;cursor:wait}.map-heading{padding:22px 26px;display:flex;justify-content:space-between;align-items:center}.walking-badge{font-size:12px;font-weight:700;color:#168975;background:#e4f5ef;padding:6px 12px;border-radius:20px}.map-shell{margin:0 12px;overflow:hidden;border-radius:16px;isolation:isolate}#liveMap{height:520px;background:#e7edf3;z-index:0}.leaflet-tile-pane{filter:saturate(.7) contrast(.96)}body.dark .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) saturate(.65) brightness(.85)}.leaflet-container{font-family:inherit}.leaflet-control-zoom{border:1px solid #d8dfeb!important;border-radius:12px!important;overflow:hidden;box-shadow:0 3px 14px #23385c14!important}.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;color:#25324d!important}.point-marker{border:3px solid white;border-radius:50%;color:white;font-weight:800;text-align:center;line-height:30px;box-shadow:0 3px 12px #263b6c50;background:#4361ed;font-size:14px}.point-marker.finish{background:#13977f}.map-footer{padding:20px 26px;display:flex;justify-content:space-between;gap:20px;align-items:center}#routeStatus{font-size:14px;color:var(--muted);margin:0}#routeDetail{font-size:22px;font-weight:750;letter-spacing:-.6px;margin-top:7px}.map-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.map-actions button{border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--card);color:var(--muted);font-size:12px}.map-actions button.active{background:var(--soft);color:var(--accent);border-color:var(--accent)}#buildMap{margin:0 26px 24px;font-size:14px}[role=alert]{color:#c84258!important}footer{display:flex;justify-content:space-between;padding:4px 5px 12px;font-size:12px;color:var(--muted)}@media(max-width:760px){main{padding:24px 14px}.planner{padding:20px}.fields{grid-template-columns:1fr;gap:20px}.extras-grid{grid-template-columns:1fr}.wide{grid-column:auto}.submit-row{flex-direction:column;align-items:stretch;gap:8px}.submit-row p{margin:0 0 6px}.map-heading{padding:18px}.map-footer{padding:18px;flex-direction:column;align-items:flex-start}.map-actions{justify-content:flex-start}#liveMap{height:430px}#buildMap{margin:0 18px 20px;max-width:calc(100% - 36px)}.map-shell{margin:0 8px}.card{border-radius:20px}h2{font-size:18px}summary small{margin-left:5px}header{padding:0 18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.submit-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}.submit-actions .secondary{white-space:nowrap}@media(max-width:1000px){.submit-row{flex-wrap:wrap}.submit-actions{width:100%}}@media(max-width:760px){.submit-actions{flex-direction:column}.submit-actions button{width:100%}}
+/* Clear map labels in both page themes: no inversion or dimming. */
+.leaflet-tile-pane,body.dark .leaflet-tile-pane{filter:none}
+#liveMap{height:620px;background:#e8efe6}
+.map-card{overflow:hidden}.map-heading{padding-bottom:14px}
+.map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 26px 18px;flex-wrap:wrap}
+.map-legend,.map-tools{display:flex;align-items:center;gap:16px}.map-legend>span{display:flex;align-items:center;gap:6px;font-size:14px}.map-legend b{font-weight:500}
+.map-legend i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-style:normal;color:#fff}.legend-start{background:#315bea}.legend-end{background:#138871}.route-key i{width:24px;height:4px;background:#315bea;border-radius:4px}
+.map-tools{gap:8px}.map-tools button{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--card);color:var(--text);font-size:14px;font-weight:600;min-height:42px}
+.point-marker{line-height:36px;font-size:16px;box-shadow:0 3px 14px #182b5550}.point-marker.finish{background:#138871}
+.endpoint-label{background:#fff;border:1px solid #d7dfeb;color:#1b2540;border-radius:7px;font-size:13px;font-weight:700;box-shadow:0 2px 8px #182b551c;padding:3px 9px}
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;font-size:25px!important}.leaflet-control-attribution{background:#fffffff0!important;color:#334155!important}.leaflet-control-attribution a{color:#214dcc!important}
+.expanded-map{position:fixed;inset:12px;z-index:2000;margin:0;display:flex;flex-direction:column;overflow:auto}.expanded-map .map-shell{flex:1;min-height:200px}.expanded-map #liveMap{height:100%;min-height:200px}.expanded-map .map-footer{padding:12px 26px}.expanded-map #buildMap{display:none}
+@media(max-width:760px){#liveMap{height:560px;height:72svh;min-height:440px}.map-toolbar{padding:0 18px 16px;gap:12px}.map-legend{gap:12px}.map-tools{width:100%}.map-tools button{flex:1}.expanded-map{inset:5px}.expanded-map #liveMap{min-height:200px;height:100%}.expanded-map .map-footer{padding:10px 18px}.expanded-map .map-actions{display:none}}
+.scenic-settings{padding:18px;background:var(--soft);border-radius:14px;margin:0 0 22px}.scenic-settings label{display:block;margin-bottom:9px;font-size:15px}.scenic-settings select{background:var(--card)}.scenic-result{margin:0 26px 22px;padding:18px;background:var(--soft);border-radius:14px}.scenic-place{font-weight:650;font-size:16px}.scenic-pin{background:#fff;color:#2447b9;border:2px solid #315bea;border-radius:50%;font-size:13px;font-weight:800;line-height:24px;text-align:center;box-shadow:0 2px 8px #0002}.expanded-map .scenic-result{max-height:100px;overflow:auto;margin-bottom:10px}@media(max-width:760px){.scenic-result{margin:0 18px 18px}}
+.pick input:checked+span{background:#17191e;border-color:#17191e;color:#fff}.pick input:disabled+span{opacity:.35;cursor:not-allowed}.pick input:disabled:checked+span{opacity:1}.nearby-toolbar{padding:0 26px 18px}.nearby-toolbar .secondary{font-size:14px}#chosenStops{display:flex;gap:8px;flex-wrap:wrap}#chosenStops button,.poi-choice{padding:8px 12px;border:0;border-radius:9px;background:#17191e;color:#fff;font-size:14px;margin-top:8px}#peopleNote{grid-column:1/-1;margin:0}.map-shell{position:relative}#googleMap{position:absolute;inset:0;z-index:1}body.google-active #liveMap{visibility:hidden}body.dark .pick input:checked+span{background:#050608;border-color:#718099}@media(max-width:760px){.nearby-toolbar{padding:0 18px 16px}}
+.route-mode{border:0;padding:0;margin:22px 0;display:flex;gap:10px;flex-wrap:wrap}.route-mode legend{font-size:15px;font-weight:700;margin-bottom:9px}.company-settings{padding:18px;border:1px solid var(--line);border-radius:14px;margin-bottom:18px}.company-settings h3{margin-top:6px}.company-settings .choices{margin-bottom:12px}.places-filter{display:flex;align-items:center;gap:12px;max-width:400px;margin:14px 0}.places-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:240px;overflow:auto}.places-list>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;background:var(--bg);border-radius:10px;font-size:14px}.places-list button{white-space:nowrap;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--text)}.places-list button[aria-pressed=true]{background:#17191e;color:#fff}#findPlacesTop{margin-bottom:18px}.expanded-map .places-list{max-height:110px}input:disabled{opacity:.6}@media(max-width:760px){.places-list{grid-template-columns:1fr}.route-mode .pick{flex:1}.route-mode .pick span{height:100%}}
+.transport-result{margin:18px 0;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}.transport-result[hidden]{display:none}.transport-result h3{margin:0 0 8px}.transport-leg{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}.transport-leg span{overflow-wrap:anywhere}.transport-leg a{flex-shrink:0;color:var(--text);background:var(--card);padding:10px 14px;border-radius:10px;border:1px solid var(--line);font-weight:700;text-decoration:none}.transport-leg a:hover{border-color:var(--accent)}@media(max-width:540px){.transport-leg{align-items:flex-start;flex-direction:column}.transport-leg a{width:100%;text-align:center}}
+/* Route overview and stop-by-stop itinerary */
+.project-nav{display:flex;gap:22px;margin-left:auto;margin-right:24px}.project-nav a{color:var(--muted);font-size:14px;font-weight:650;text-decoration:none}.project-nav a:hover{color:var(--text)}
+.journey-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:0;align-items:start;margin:0 16px;border:1px solid var(--line);border-radius:18px;overflow:hidden}.journey-layout .map-shell{margin:0;border-radius:0;position:sticky;top:0}.journey-layout #liveMap{height:660px;min-height:400px}.itinerary-panel{min-width:0;height:660px;overflow:auto;background:var(--card);border-left:1px solid var(--line);overscroll-behavior:contain}.itinerary-empty{padding:60px 28px;color:var(--muted)}.itinerary-empty h3{font-size:22px;color:var(--text);line-height:1.2;margin-top:22px}.empty-symbol{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--soft);color:var(--accent);font-size:32px}.journey-tabs{display:flex;gap:7px;padding:16px 20px;background:var(--card);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}.journey-tab{border:0;background:var(--bg);color:var(--muted);padding:9px 17px;border-radius:24px;font-size:14px;font-weight:700}.journey-tab[aria-selected=true]{color:white;background:#17191e}.journey-content{padding:20px}.journey-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.7px;color:var(--accent)}.journey-title{font-size:23px;line-height:1.2;margin:10px 0 20px;letter-spacing:-.6px}.journey-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.journey-stats strong{display:block;font-size:20px}.journey-stats span{font-size:11px;color:var(--muted)}.route-outline{margin:22px 0;padding-left:17px;border-left:2px solid var(--accent)}.route-outline p{font-weight:600;font-size:14px;margin:0 0 16px;overflow-wrap:anywhere}.route-notice{background:var(--soft);padding:12px;border-radius:12px;font-size:12px;color:var(--muted)}.journey-button{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 12px;font-size:13px;font-weight:650}.journey-primary{background:#17191e;color:white;border-color:#17191e}.journey-bottom{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.journey-timeline{list-style:none;padding:0;margin:20px 0}.journey-stop{position:relative;padding:12px 12px 15px 42px;border:1px solid var(--line);border-radius:13px;margin-bottom:12px;overflow-wrap:anywhere}.journey-stop h4{margin:0 0 8px;font-size:16px}.stop-number{position:absolute;left:10px;top:12px;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:12px;font-weight:800}.journey-transfer{font-size:12px;color:var(--muted);margin:-12px -12px 12px -42px;padding:10px 12px;background:var(--bg);border-radius:12px 12px 0 0}.journey-transfer+.stop-number{top:53px}.stop-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}.journey-link{font-size:12px;color:var(--accent);text-decoration:none;padding:5px 0}.place-detail{font-size:12px;color:var(--muted)}.selected-stop{border-color:var(--accent);background:var(--soft)}.nearby-disclosure{margin:0 26px 22px;border-top:1px solid var(--line);padding-top:16px}.nearby-disclosure .nearby-toolbar{padding:18px 0 0}.scenic-result,.transport-result{display:none}.saved-section{padding:26px}.saved-route{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--bg);border-radius:14px;padding:18px;margin-top:12px}.saved-route h3{margin:0;font-size:16px}.saved-actions{display:flex;gap:8px}.saved-empty{padding:20px 0 4px;color:var(--muted);font-size:14px}.muted-button{color:var(--muted)}#saveStatus{font-size:13px;color:var(--muted)}.expanded-map .journey-layout{flex:1;min-height:350px}.expanded-map .itinerary-panel{height:100%}.expanded-map .nearby-disclosure{display:none}
+@media(max-width:900px){.journey-layout{grid-template-columns:1fr;margin:0 10px}.journey-layout .map-shell{position:relative}.journey-layout #liveMap{height:440px;min-height:350px}.itinerary-panel{height:auto;max-height:none;border-left:0;border-top:1px solid var(--line);overflow:visible}.itinerary-empty{padding:24px}.itinerary-empty .empty-symbol{display:none}.itinerary-empty h3{margin-top:0}.journey-tabs{position:relative}.journey-content{padding:20px}.expanded-map .itinerary-panel{display:none}.expanded-map .journey-layout{display:block;overflow:auto}.expanded-map .map-shell,.expanded-map #liveMap{height:100%}.project-nav{gap:10px;margin-right:12px}.project-nav a{font-size:12px}}
+@media(max-width:540px){header{flex-wrap:wrap;height:auto;min-height:74px;padding-top:12px;padding-bottom:10px;gap:8px}.project-nav{order:3;width:100%;margin:0;gap:20px}.project-nav a{font-size:13px}.header-actions{margin-left:auto}.saved-route{align-items:flex-start;flex-direction:column}.saved-section{padding:20px}.journey-layout #liveMap{height:380px}.journey-stats strong{font-size:19px}.nearby-disclosure{margin:0 18px 18px}}
+.map-provider{padding:0 26px 12px;font-size:12px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+#yandexWidget{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:700;background:#eef0ec}body:not(.yandex-widget-active) #yandexWidget{display:none}.map-toolbar{flex-wrap:wrap;gap:10px}#yandexNav{font-size:13px;color:inherit}#aiStatus{white-space:pre-line}
+.return-card{margin:18px 0;padding:20px;border:1px solid var(--line,#d9dfd8);border-radius:18px;background:var(--surface,#f4f7f1)}.return-card h3{margin:0 0 6px}.return-card .field-note{margin:8px 0 12px}.return-card [hidden]{display:none!important}.dark .return-card{background:#202820;border-color:#3b453b}
+/* CityRoute November refresh — route visible first, cards visually complete. */
+body:not(.yandex-widget-active) #liveMap{visibility:visible}
+.map-shell{position:relative;min-width:0}
+#liveMap{height:620px;min-height:410px}
+.scenic-result:not([hidden]),.transport-result:not([hidden]){display:block;margin:18px 26px 22px}
+.scenic-result>h3{font-size:19px;margin:8px 0 14px}
+.scenic-result>p.scenic-place{font-size:14px;margin:6px 0}
+.scenic-result>.field-note{margin:14px 0 18px}
+.place-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin:20px 0}
+.place-photo-card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 28px #12263b0b;min-width:0}
+.place-photo-media{height:204px;position:relative;background:linear-gradient(140deg,#e7f2eb,#dbe8f2);overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.dark .place-photo-media{background:linear-gradient(140deg,#273c3c,#2b3b4e)}
+.place-photo-placeholder{font-size:38px;opacity:.6}
+.place-photo-caption{font-size:12px;color:#51677a;text-align:center;padding:0 12px}
+.dark .place-photo-caption{color:#cedae4}
+.place-photo-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.place-photo-thumbs{position:absolute;bottom:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;justify-content:center;max-width:100%}
+.place-photo-thumb{width:42px;height:34px;border:2px solid #fff9;background:#fff;border-radius:7px;overflow:hidden;padding:0;box-shadow:0 2px 8px #1117}
+.place-photo-thumb.active{border:3px solid #222}
+.place-photo-thumb img{width:100%;height:100%;object-fit:cover}
+.place-photo-info{position:relative;padding:18px}
+.place-photo-index{display:inline-block;padding:4px 7px;background:var(--soft);color:var(--accent);border-radius:8px;font-size:12px;font-weight:800;margin-bottom:9px}
+.place-photo-info h4{font-size:17px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.place-photo-info p{font-size:13px;color:var(--muted);margin:8px 0 16px}
+.place-photo-actions{display:flex;flex-wrap:wrap;gap:8px}
+.place-photo-link{font-size:12px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;text-decoration:none;padding:8px 10px;border:1px solid var(--line);color:var(--text);background:var(--card);white-space:normal}
+.place-photo-link:hover{border-color:var(--accent)}
+#rerollRoute:not([hidden]){background:#15243a;color:#fff;border-color:#15243a;font-weight:700}
+.pick input:checked+span{background:#151b24;color:white;border-color:#151b24}
+.dark .pick input:checked+span{background:#050608;border-color:#718099;color:white}
+.map-toolbar button,.map-actions button{transition:background .15s ease}
+.map-tools button:hover,.map-actions button:hover{border-color:var(--accent)}
+@media(max-width:900px){.journey-layout #liveMap{height:520px}}
+@media(max-width:540px){
+ .map-shell{margin:0 6px;border-radius:12px}
+ .journey-layout #liveMap{height:58svh;min-height:390px}
+ .map-footer{padding:16px;flex-wrap:wrap}
+ .map-actions{justify-content:flex-start}
+ .map-toolbar{padding:0 16px 14px}
+ .scenic-result:not([hidden]),.transport-result:not([hidden]){margin:16px}
+ .place-photo-grid{grid-template-columns:1fr;gap:12px}
+ .place-photo-media{height:232px}
+}
+/* Yandex-only presentation: no OSM tiles, map markers or internal pin editor. */
+body.yandex-widget-active .map-shell{display:block;position:relative;height:620px;min-height:390px;margin:0 14px 0;overflow:hidden;background:#e9f0f6;border-radius:18px}
+body.yandex-widget-active #yandexWidget{display:block;position:absolute;inset:0;height:100%;width:100%;border:none;z-index:2;background:#e9f0f6}
+body.yandex-widget-active #liveMap,body.yandex-widget-active #googleMap{display:none!important}
+.yandex-help{margin:0 26px;padding:12px 16px;border-radius:0 0 14px 14px;background:var(--soft);font-size:12px;color:var(--muted)}
+.yandex-help .en{display:none}
+body.english .yandex-help .en{display:inline}
+body.english .yandex-help .ru{display:none}
+body.yandex-widget-active .map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 26px 16px}
+body.yandex-widget-active .map-toolbar>a#yandexNav{background:#141b25;border-radius:10px;color:white;text-decoration:none;font-size:13px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center}
+body.yandex-widget-active .map-legend{gap:14px;flex-wrap:wrap}
+body.yandex-widget-active .map-shell iframe:focus-visible{outline:3px solid #6484ed;outline-offset:-3px}
+body.yandex-widget-active .map-card.expanded-map .map-shell{height:75vh;min-height:460px}
+body.yandex-widget-active .map-card.expanded-map .journey-layout{min-height:0}
+@media(max-width:900px){body.yandex-widget-active .map-shell{height:480px}}
+@media(max-width:540px){
+ body.yandex-widget-active .map-shell{height:57svh;min-height:380px;margin:0 7px;border-radius:14px}
+ body.yandex-widget-active .map-toolbar{padding:0 16px 12px}
+ .yandex-help{margin:0 9px;padding:10px 12px}
+ body.yandex-widget-active .map-card.expanded-map .map-shell{height:75svh;min-height:380px}
+ body.yandex-widget-active .map-legend{display:none}
+ body.yandex-widget-active .map-tools{margin-left:auto}
+ body.yandex-widget-active .map-toolbar>a#yandexNav{font-size:12px;padding:8px 10px}
+}
+/* Yandex-only map improvements, live GPS state, searchable places, quick routes */
+.location-state{min-height:22px;line-height:1.5;max-width:580px;overflow-wrap:anywhere;padding-top:4px}
+.location-action{display:inline-flex;align-items:center;min-height:30px;text-decoration:none;font-size:12px;font-weight:700;color:var(--accent)}
+.location-action:hover{text-decoration:underline}
+.map-gps-button{background:#ecf4ff!important;color:#154eb8!important;border-color:#c9dcfc!important;font-size:13px!important;font-weight:750!important}
+.map-gps-button[aria-busy="true"],#locateReal[aria-busy="true"]{opacity:.6;cursor:progress}
+.place-query-label{display:block;margin:12px 0 7px;font-size:13px;font-weight:750}
+#placeQuery{width:100%;min-height:42px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+#placeQuery:focus{outline:2px solid #557ee4;outline-offset:2px}
+.map-search-link{display:inline-flex;font-size:12px;font-weight:750;text-decoration:none;color:var(--accent);padding:10px 0 14px}
+.cityroute-quick-stops{display:flex;flex-direction:column;gap:9px;margin:15px 0;padding-left:29px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.cityroute-quick-stops li{padding-left:5px}
+.cityroute-map-cta{display:inline-flex!important;align-items:center;justify-content:center;width:100%;max-width:none!important;margin:14px 0 5px;text-align:center;text-decoration:none;font-weight:800;font-size:14px}
+.cityroute-save-route{display:inline-flex;width:100%;justify-content:center;margin:10px 0;padding:11px}
+.cityroute-save-route[disabled]{opacity:.7}
+.quick-saved-panel{padding:24px}
+.quick-saved-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;padding:18px 0 0}
+.quick-saved-list button{width:100%;text-align:left;min-height:48px;overflow-wrap:anywhere}
+body.yandex-widget-active .map-shell{background:#e9eef7}
+body.yandex-widget-active .map-shell iframe{width:100%;height:100%;touch-action:auto}
+body.yandex-widget-active .map-shell iframe:focus-visible{outline:3px solid #4f7aea}
+@media(max-width:680px){
+ body.yandex-widget-active .map-toolbar{flex-wrap:wrap;gap:9px}
+ body.yandex-widget-active .map-tools{display:flex;justify-content:flex-end;flex:1}
+ body.yandex-widget-active .map-tools button{white-space:nowrap}
+ .map-gps-button{padding:8px 9px!important;font-size:12px!important}
+ .quick-saved-panel{padding:16px}
+}
+/* PostgreSQL cloud: optional account, private routes and predictable mobile layout. */
+.postgres-panel{margin:20px auto;padding:24px 26px;border:1px solid var(--line);max-width:1100px}
+.postgres-panel h2{font-size:22px;margin:0 0 8px}
+.postgres-panel>.field-note{max-width:780px;font-size:13px;line-height:1.65;margin:8px 0 18px}
+.postgres-auth{display:grid;grid-template-columns:minmax(150px,1fr) minmax(150px,1fr);gap:8px 14px;align-items:end;max-width:760px}
+.postgres-auth label{font-size:13px;font-weight:700;color:var(--text)}
+.postgres-auth input{width:100%;min-width:0;height:43px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:var(--card);font:inherit}
+.postgres-auth input:focus{outline:2px solid #557be9;outline-offset:2px}
+.postgres-auth .postgres-actions{grid-column:1/-1;display:flex;gap:10px;margin:7px 0 0}
+.postgres-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.postgres-actions button{min-height:41px;padding:10px 14px;max-width:100%;white-space:normal;text-align:center}
+.postgres-actions button:disabled{opacity:.55;cursor:progress}
+.postgres-member-line{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between;margin:15px 0;font-weight:700}
+.postgres-member-line span{font-size:13px;overflow-wrap:anywhere}
+.postgres-routes{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.postgres-route{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:flex;gap:16px;justify-content:space-between;align-items:center}
+.postgres-route-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.postgres-route strong{font-size:13px;overflow-wrap:anywhere}
+.postgres-route small{color:var(--muted);font-size:11px}
+.postgres-route-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.postgres-route-actions button{padding:8px 11px;font-size:12px}
+#pgStatus{margin:15px 0 0;min-height:18px;overflow-wrap:anywhere}
+#pgStatus[role="alert"]{color:#a84545}
+#pgAuthForm[hidden],#pgMember[hidden],#pgRoutes[hidden]{display:none!important}
+@media(max-width:700px){
+ .postgres-panel{margin:18px 10px;padding:18px 14px}
+ .postgres-panel h2{font-size:19px}
+ .postgres-auth{grid-template-columns:1fr}
+ .postgres-auth .postgres-actions{grid-column:auto}
+ .postgres-actions{align-items:stretch}
+ .postgres-actions button{flex:1}
+ .postgres-route{align-items:stretch;flex-direction:column}
+ .postgres-route-actions button{flex:1}
+}
+/* CityRoute: readable step-by-step route and nearby places gallery (November 2026). */
+.cityroute-quick-stops.cityroute-step-plan{list-style:none;margin:18px 0 22px;padding:0 8px 0 2px;gap:0;display:flex;flex-direction:column}
+.cityroute-step{display:grid;grid-template-columns:42px minmax(0,1fr);gap:9px;align-items:start;position:relative;padding:0 0 17px!important;margin:0}
+.cityroute-step:not(:last-child)::before{content:"";position:absolute;left:18px;top:37px;bottom:-1px;border-left:2px dashed var(--accent);opacity:.45}
+.cityroute-step-marker{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#17191e;color:#fff;font-weight:900;font-size:14px;z-index:1}
+.cityroute-step:first-child .cityroute-step-marker{background:#178267}
+.cityroute-step:last-child .cityroute-step-marker{background:#4361ed}
+.cityroute-step-body{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere}
+.cityroute-step-body>strong{display:block;font-size:14px;line-height:1.4}
+.cityroute-step-body>small{display:block;color:var(--muted);font-size:12px;margin:3px 0}
+.cityroute-step-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.cityroute-step-leg>a{font-size:12px;font-weight:750;text-decoration:none;color:var(--accent);border-bottom:1px solid currentColor}
+.cityroute-step-leg>span{font-size:11px;color:var(--muted)}
+.quick-journey-title{padding:19px 20px 0;margin:0;font-size:22px;line-height:1.2}
+.itinerary-panel>.field-note{padding:0 20px}
+.itinerary-panel>.cityroute-step-plan{padding-left:20px;padding-right:20px}
+.itinerary-panel>.cityroute-map-cta,.itinerary-panel>.cityroute-save-route{width:calc(100% - 40px);margin-left:20px;margin-right:20px}
+.places-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:460px;gap:10px;padding:3px 2px 10px}
+.places-list>.place-list-card{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:stretch;gap:12px;padding:0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:112px}
+.place-list-media{height:100%;min-height:112px;width:94px;display:flex;align-items:center;justify-content:center;position:relative;background:var(--soft);color:var(--muted);overflow:hidden}
+.place-list-media>span{font-size:28px}
+.place-list-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.place-list-copy{padding:10px 10px 10px 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.place-list-copy>strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.place-list-copy>small{color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.place-list-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.places-list .place-list-actions button{font-size:11px;padding:6px 8px;font-weight:750}
+.place-list-actions>a{font-size:11px;font-weight:650;text-decoration:none;color:var(--accent)}
+.places-list>.place-list-more{grid-column:1/-1;text-align:center;min-height:46px;margin-bottom:4px}
+@media(max-width:900px){.places-list{grid-template-columns:1fr}.places-list>.place-list-card{grid-template-columns:90px minmax(0,1fr)}.place-list-media{width:90px}}
+@media(max-width:760px){.places-list{max-height:420px}.quick-journey-title{font-size:20px}}
+/* Keep the real Yandex iframe visible without a drawn route masking it. */
+.map-shell{position:relative;background:#e7eef7;min-height:380px}
+.cityroute-step-media{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:11px 0 6px}
+.cityroute-step-media img{display:block;width:100%;max-width:450px;height:150px;object-fit:cover;object-position:center;border-radius:12px;background:var(--soft)}
+.cityroute-step-media>a{font-size:12px;line-height:1.45;font-weight:750;text-decoration:none;color:var(--accent)}
+.cityroute-step-media>a.cityroute-step-credit{font-size:10px;color:var(--muted)}
+/* Source attribution and visually honest distance-matching status. */
+.route-distance-summary{margin:12px 20px;padding:13px 15px;border-radius:13px;background:#e5f4ee;color:#145b47;font-weight:800;font-size:14px;line-height:1.5}
+.dark .route-distance-summary{background:#1c473b;color:#c6f3e0}
+.place-photo-license{position:absolute;left:9px;bottom:8px;z-index:3;font-size:10px;line-height:1.3;text-decoration:none;background:#111a27d9;color:#fff!important;padding:5px 8px;border-radius:7px;max-width:calc(100% - 18px)}
+.place-photo-thumbs~.place-photo-license{bottom:56px}
+.place-photo-license:focus-visible{outline:2px solid white}
+/* CityRoute November 13: clear detour warnings, verified bills and embedded stop photos */
+.route-distance-alert{border:1px solid #f2c578;border-radius:16px;background:#fff6e7;margin:14px 20px;padding:16px;color:#6a4308}
+.route-distance-alert strong{font-size:15px;font-weight:850}
+.route-distance-alert p{margin:7px 0 14px;font-size:13px;line-height:1.55}
+.route-distance-alert button{width:100%;border:0;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:800;white-space:normal}
+.dark .route-distance-alert{background:#3d2b17;border-color:#a47734;color:#ffdda6}
+.cityroute-stop-price{font-size:13px;font-weight:750;color:var(--text);margin:8px 0 2px}
+.cityroute-price-source{font-size:11px;color:var(--accent);text-decoration:none;display:inline-flex;align-self:start}
+.place-list-price{font-size:11px;color:var(--text);font-weight:750}
+.place-photo-info .place-photo-bill{color:var(--text);font-size:12px;font-weight:800;margin:4px 0}
+.place-photo-info .place-photo-bill-source{font-size:11px;font-weight:700;color:var(--accent);display:inline-flex;text-decoration:none;margin:3px 0 8px}
+@media(max-width:760px){.route-distance-alert{margin:10px 12px;padding:13px}}
+/* Photos belong to the stop itself; swipe to see the remaining pictures. */
+.cityroute-stop-gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;border-radius:12px}
+.cityroute-stop-photo{margin:0;flex:0 0 88%;min-width:0;scroll-snap-align:start}
+.cityroute-stop-photo:only-child{flex-basis:100%}
+.cityroute-stop-photo a{display:block}
+.cityroute-stop-gallery img{width:100%;max-width:none;height:180px;object-fit:cover;border-radius:12px}
+.cityroute-stop-photo figcaption{font-size:10px;color:var(--muted);padding:4px 0}
+@media(max-width:480px){.cityroute-step{gap:10px}.cityroute-step-marker{width:34px;height:34px;flex-basis:34px;font-size:14px}.cityroute-step-body{padding:14px;min-width:0}.cityroute-stop-gallery img{height:155px}}
+/* Ready walks: compact cards, swipe on phones, existing theme tokens. */
+.ready-walks{margin:0 0 30px}.ready-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.ready-heading h2{margin:6px 0 0}.ready-heading>a{font-size:14px;white-space:nowrap}.ready-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.ready-route{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.ready-route-media{height:180px;position:relative;background:var(--soft,#edf0ff);overflow:hidden}.ready-route-media img{width:100%;height:100%;object-fit:cover}.ready-route-tag{position:absolute;left:12px;top:12px;background:#fff;color:#202943;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}.ready-photo-credit{position:absolute;bottom:5px;right:7px;max-width:90%;background:#ffffffdf;color:#202943;border-radius:5px;padding:2px 5px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ready-photo-fallback{display:block;padding:80px 18px 0;color:var(--muted)}.ready-route-body{padding:18px;display:flex;flex:1;flex-direction:column;gap:10px}.ready-route-body h3,.ready-route-body p{margin:0}.ready-route-body h3{font-size:21px;line-height:1.2}.ready-route-body p,.ready-route-body small{color:var(--muted);font-size:14px}.ready-route-body details{font-size:13px;margin-bottom:8px}.ready-route-body summary{cursor:pointer;font-weight:600;min-height:28px}.ready-route-body ol{padding-left:20px;line-height:1.7}.ready-route-body button{margin-top:auto;min-height:44px;width:100%;font-size:14px;padding:12px}.ready-route [hidden]{display:none!important}@media(max-width:720px){.ready-routes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}.ready-route{flex:0 0 84%;scroll-snap-align:start}.ready-route-media{height:170px}.ready-heading h2{font-size:22px}.ready-heading{align-items:end}.ready-heading>a{font-size:12px}}
+/* Curated walks: clean cards, clear durations and lightweight photo gallery. */
+.ready-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.ready-filter{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;min-height:38px;padding:8px 15px;font-weight:600;font-size:13px;cursor:pointer}
+.ready-filter.active{background:#171b27;color:#fff;border-color:#171b27}
+.ready-estimate-note{color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 16px;max-width:950px}
+.ready-routes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ready-route{box-shadow:0 10px 32px rgba(20,25,40,.045);transition:transform .18s ease,box-shadow .18s ease}
+.ready-route:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(20,25,40,.1)}
+.ready-route-media{height:205px;background:linear-gradient(135deg,#e6e7dc,#b2c4c8)}
+.ready-photo-fallback{padding:76px 24px 0;letter-spacing:.18em;font-size:12px;font-weight:800;color:#3b4c54}
+.ready-yandex-photos{position:absolute;bottom:8px;left:8px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.92);color:#222b36;font-size:11px;text-decoration:none;z-index:2}
+.ready-photo-arrow{position:absolute;top:48%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.93);color:#222;border-radius:50%;width:32px;height:32px;line-height:1;font-size:25px;cursor:pointer;z-index:2}
+.ready-photo-prev{left:8px}.ready-photo-next{right:8px}.ready-photo-count{position:absolute;top:12px;right:10px;background:#fff;color:#252525;border-radius:18px;padding:5px 8px;font-size:11px}
+.ready-route-metrics{display:flex;flex-wrap:wrap;gap:6px}.ready-route-metrics>span{font-size:12px;color:var(--text);background:var(--soft,#f3f5f5);padding:6px 9px;border-radius:20px;font-weight:700}
+.ready-route-spend{font-size:13px!important;line-height:1.45;color:var(--text)!important}
+.ready-route-details ol{max-height:215px;overflow:auto}.ready-route-details li{padding-bottom:5px}.ready-food-stop{font-weight:700}
+.ready-check-source{font-size:12px;color:var(--muted);text-decoration:underline}
+.ready-route-actions{display:grid;gap:8px;margin-top:auto}.ready-route-actions .primary{width:100%;margin:0}
+.ready-food-link{font-size:12px;text-align:center;color:var(--muted);min-height:29px;padding:5px;text-decoration:underline}
+.ready-more{display:block;margin:18px auto 0;border:1px solid var(--line);border-radius:12px;padding:12px 18px;color:var(--text);background:var(--card);cursor:pointer}
+.ready-more[hidden],.ready-route [hidden]{display:none!important}
+@media(max-width:900px){.ready-routes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.ready-routes{display:grid;overflow:visible;grid-template-columns:1fr;padding-bottom:0}.ready-route{width:100%;min-width:0;flex:initial}.ready-route-media{height:192px}.ready-filters{flex-wrap:nowrap;overflow-x:auto;padding:0 0 8px;scrollbar-width:none}.ready-filter{white-space:nowrap;flex:none}.ready-route-body h3{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.ready-route{transition:none}.ready-route:hover{transform:none}}
+/* Compact, named route outline; detailed stops stay expandable on phones. */
+.ready-route-outline{border-left:2px solid var(--accent);padding-left:14px;display:grid;gap:8px;margin:4px 0;font-size:14px}.ready-route-outline>span{font-weight:650}.ready-route-details ol{list-style:decimal;padding-left:24px;max-height:300px}.ready-route-details li{border-left:1px solid var(--line);padding:0 0 12px 10px}.ready-route-details a{color:var(--text);text-underline-offset:3px}.ready-route-details small{display:block;font-weight:400}.ready-route-timing{font-size:13px!important}.ready-route-outline small{font-size:13px}
+/* Photo-first collections and compact itinerary cards. */
+.ready-walks>.ready-routes{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding:0 0 12px;overscroll-behavior-x:contain}
+.ready-walks>.ready-routes>.ready-route{flex:0 0 310px;scroll-snap-align:start;transform:none}
+.ready-heading{flex-wrap:wrap}.ready-heading>a{display:none}.ready-heading .ready-more{width:auto;margin:0;padding:8px 12px;min-height:44px;font-size:14px}
+.ready-route-media{height:220px}.ready-route-body{padding:16px;gap:9px}.ready-route-body h3{font-size:19px}.ready-route-metrics>span{font-size:13px}
+.ready-details-toggle{background:none;border:0;color:var(--accent);text-align:left!important;justify-content:start;padding:4px 0!important;min-height:36px!important;width:auto!important;align-self:start}
+.ready-extra{display:grid;gap:10px}.ready-extra[hidden]{display:none}.ready-route-actions .ready-food-link{display:none}.ready-extra:not([hidden])~.ready-route-actions .ready-food-link{display:block}
+.walks-dialog{width:min(1080px,96vw);max-width:1080px;max-height:90dvh;padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--text);overscroll-behavior:contain}
+.walks-dialog::backdrop{background:#11182780;backdrop-filter:blur(5px)}.walks-dialog-open{overflow:hidden}
+.walks-dialog-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-24px;z-index:3;background:var(--bg);padding:12px 0;margin-bottom:16px}.walks-dialog-bar button{min-height:44px}
+.walks-dialog .ready-routes{align-items:start}.walks-dialog .ready-route{transform:none}.walks-dialog .ready-filters{display:flex;flex-wrap:wrap}.ready-route-body .ready-route-spend{font-size:13px!important}
+.cityroute-step-body{width:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 16px #17243b06}
+.cityroute-step-body>strong{font-size:18px;line-height:1.3;margin:10px 0 6px}.cityroute-step-media{margin:0 0 12px}.cityroute-stop-gallery img{height:210px;border-radius:14px}.cityroute-stop-photo{flex-basis:92%}
+.cityroute-step-media>a{display:inline-block;font-size:13px;margin-top:5px}.cityroute-stop-facts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.cityroute-stop-facts small{font-size:14px;color:var(--muted)}
+.cityroute-step-leg{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:5px;margin-top:12px}.cityroute-step-leg span{font-size:14px;color:var(--text)}.cityroute-step-leg a{font-size:13px}.cityroute-stop-price{font-size:15px}.stop-photo-status{font-size:13px!important;color:var(--muted);margin:4px 0!important}.stop-photo-status[hidden]{display:none}
+@media(max-width:720px){.ready-walks>.ready-routes>.ready-route{flex-basis:82%;max-width:340px}.ready-route-media{height:205px}.walks-dialog{width:100%;max-width:100%;max-height:94dvh;margin:auto 0 0;border-radius:24px 24px 0 0;padding:16px}.walks-dialog-bar{top:-16px}.walks-dialog .ready-routes{grid-template-columns:1fr}.cityroute-step-body{padding:14px}.cityroute-stop-gallery img{height:190px}}
+.stop-photo-fallback-link[hidden]{display:none!important}.remove-food-stop{font-size:13px;padding:8px 12px;margin:8px 0;min-height:40px}
+/* Compact CityRoute visual refresh: shared tokens for all three pages. */
+:root{--bg:#f5f7f6;--card:#fff;--text:#18231f;--muted:#617169;--line:#e0e7e3;--accent:#176c50;--soft:#e8f2ed;--shadow:0 4px 18px #163c2505}
+body.dark{--bg:#111815;--card:#1b2520;--text:#f1f6f3;--muted:#acbdb2;--line:#34463b;--accent:#82d5ae;--soft:#283e32;--shadow:none}
+header{box-shadow:none}.header-actions button{border-radius:50%;background:transparent}.logo{letter-spacing:-1.2px}
+.card{border-radius:18px;box-shadow:none}.page-title{margin:10px 0 26px}.page-title h1{letter-spacing:-1.3px}.eyebrow{font-size:10px;letter-spacing:1.6px}.page-title p{max-width:580px;font-size:15px}
+.primary{background:var(--accent);box-shadow:none;border-radius:12px;color:var(--card)}.secondary{border-radius:12px;box-shadow:none}.dark .primary{color:#111815}
+input,select,textarea{border-radius:12px!important}.pick span{border-radius:12px}.section-heading .step{width:30px;height:30px;font-size:12px;border-radius:9px}
+.ready-route{box-shadow:none;border-radius:16px}.ready-route-media{border-radius:16px 16px 0 0}.ready-route h3{letter-spacing:-.4px}.ready-route:hover{box-shadow:0 8px 24px #163c2510}
+.cityroute-step-body{border-radius:16px;box-shadow:none;border-color:var(--line);padding:16px}.cityroute-step-body>strong{font-size:18px;letter-spacing:-.3px}.cityroute-step-marker{border-radius:50%}.cityroute-step:before{background:var(--line)}
+.cityroute-stop-gallery img{height:210px;border-radius:12px}.cityroute-stop-facts small{font-size:13px}.cityroute-step-leg span{color:var(--muted);font-size:13px}.cityroute-map-cta,.cityroute-save-route,.cityroute-share-route{font-size:15px;padding:14px 16px;min-height:48px}.cityroute-share-route{width:100%;margin-top:10px}
+.saved-search{width:100%;margin:8px 0 18px;padding:13px 15px;background:var(--bg);border:1px solid var(--line);color:var(--text)}.saved-route{box-shadow:none;border-radius:14px}.saved-actions{gap:8px}
+@media(max-width:760px){body{font-size:15px}header{padding:10px 16px;gap:8px}.header-actions button{min-width:38px;height:38px}.project-nav a{font-size:12px;padding:7px 9px}main{padding:20px 14px}.planner{padding:18px}.card{margin-bottom:18px}.page-title h1{font-size:30px}.cityroute-step{gap:10px}.cityroute-step-body{padding:12px}.cityroute-step-marker{width:30px;height:30px;flex-basis:30px;font-size:12px}.cityroute-stop-gallery img{height:180px}.saved-route{flex-wrap:wrap}.saved-actions{flex-wrap:wrap}}
+/* Paper, ink and brick red, shared by the planner and saved walks. */
+:root{--bg:#f6f5f2;--card:#fff;--text:#242320;--muted:#605d57;--line:#d9d6cf;--soft:#eeeae4;--accent:#a53626;--button:#292824;--on-button:#fff;--accent-wash:#f5e6e1;--shadow:none}
+body.dark{--bg:#1c1c1a;--card:#252523;--text:#f4f1ea;--muted:#bcb7ae;--line:#47443f;--soft:#34332f;--accent:#ffae98;--button:#f1eae0;--on-button:#242320;--accent-wash:#49342e}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{border-color:var(--line)}.logo{font-weight:800}.header-actions button{border-radius:6px}
+.page-title h1,.ready-route h3,.quick-journey-title{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-spacing:-.035em}
+.page-title h1{font-size:clamp(2.6rem,6vw,4.2rem);line-height:1.02;margin:0}
+.city-title{display:flex;align-items:end;justify-content:space-between;gap:20px;padding:12px 0 22px;border-bottom:1px solid var(--text)}
+.city-title .city-field{width:min(230px,42%)}.city-title label{margin-bottom:4px}
+.fields.endpoint-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.ready-route,.cityroute-step-body,.saved-route{border-radius:8px}
+.primary,.primary:hover,.dark .primary{background:var(--button);color:var(--on-button);border-radius:6px;box-shadow:none}
+.primary:hover{filter:brightness(1.12)}.secondary,.pick span,.ready-heading .ready-more,.ready-filter,.map-actions button{border-radius:6px}
+input,select,textarea{border-radius:6px!important}.project-nav a[aria-current=page]{border-radius:4px;background:var(--accent-wash)}
+.ready-heading{align-items:baseline;justify-content:flex-start}.ready-heading>a{display:inline;color:var(--accent);margin-left:auto}.ready-heading .ready-more{margin-left:0}
+#collectionCity{color:var(--muted);font-size:.88em;font-weight:450}.ready-heading h2{margin:0}
+.ready-heading h2>span:last-child::before{content:" / ";color:var(--muted)}
+.ready-route{border-color:var(--line)}.ready-route:hover{box-shadow:none}.ready-route-media{background:var(--soft);border-radius:7px 7px 0 0;height:185px}
+.ready-route-body h3{font-size:1.55rem;line-height:1.1}.ready-route-metrics>span{padding:0;background:none;font-weight:500;color:var(--muted)}
+.ready-route-metrics>span+span::before{content:"·";padding:0 6px}
+.ready-route-spend:empty,.field-note:empty,#formStatus:empty,#routeStatus:empty,#saveStatus:empty,.map-provider:empty{display:none}
+.ready-details-toggle{color:var(--accent);min-height:32px!important}.ready-route-media img{position:absolute;inset:0}
+.place-illustration{display:block;width:100%;height:100%;object-fit:cover}.place-illustration[hidden]{display:none}
+.cityroute-step-media>.place-illustration{height:125px;background:var(--soft);object-fit:contain}
+.ready-photo-credit,.image-credit{position:absolute;bottom:4px;right:4px;left:auto;background:#252525d9;color:white;border-radius:3px;padding:2px 5px;max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;text-decoration:none;z-index:1}
+.place-list-media .image-credit{font-size:9px}.cityroute-stop-photo figcaption{white-space:normal}
+.ready-route-actions .primary,.map-legend i,.cityroute-step-marker,.start-dot,.end-dot,.walking-badge{box-shadow:none}
+.walking-badge,.return-card,.dark .return-card{background:var(--soft);border-color:var(--line);color:var(--text)}
+.start-dot,.cityroute-step:first-child .cityroute-step-marker{background:var(--accent);color:var(--card)}
+.end-dot,.cityroute-step:last-child .cityroute-step-marker{background:var(--button);color:var(--on-button)}
+.map-gps-button{background:var(--soft)!important;color:var(--accent)!important;border-color:var(--line)!important}
+.cityroute-step:not(:last-child)::before{border-color:var(--line);opacity:1}.ready-filter.active{background:var(--button);color:var(--on-button)}
+.cityroute-step-body>strong{font-weight:650}.friend-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.saved-cover{max-width:230px;margin-top:10px}.saved-cover img{width:100%;height:100px;object-fit:cover;border-radius:4px}.saved-cover figure{margin:0}.saved-cover figcaption{font-size:.7rem;color:var(--muted)}footer a{color:var(--muted)}
+@media(max-width:650px){.city-title{align-items:start;flex-direction:column;gap:16px}.city-title .city-field{width:100%}.fields.endpoint-fields{grid-template-columns:1fr}.ready-heading{gap:8px}.ready-heading>a{font-size:.85rem}.ready-heading .ready-more{min-height:40px}.ready-route-media{height:174px}.page-title h1{font-size:2.7rem}.submit-actions{width:100%}.submit-actions button{flex:1}}
+/* Compact navigation and bounded content on phones. */
+html{scroll-padding-top:100px}body{overflow-x:clip}main,.planner,.map-card,.journey-layout,.map-shell,.itinerary-panel,.ready-walks,.ready-routes{min-width:0;max-width:100%;box-sizing:border-box}
+.project-nav #accountButton{font:inherit;color:inherit;background:none;border:0;padding:7px 9px;min-height:40px;white-space:nowrap}.project-nav{align-items:center}
+.account-modal{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);box-sizing:border-box;padding:24px;border:1px solid var(--line);border-radius:16px;color:var(--text);background:var(--card);overflow:auto;overscroll-behavior:contain}
+.account-modal::backdrop{background:#0008}.account-open{overflow:hidden}.account-modal .postgres-panel{padding:0;margin:0;border:0;box-shadow:none}.account-close{float:right;position:sticky;top:0;z-index:2;min-width:44px;min-height:44px;border:0;background:var(--card);color:var(--text);font-size:26px}.account-modal .section-heading{padding-right:44px}.account-modal input{font-size:16px}.account-modal .postgres-routes{max-height:40dvh;overflow:auto}.account-modal [hidden]{display:none!important}
+.itinerary-panel:empty,.itinerary-panel:has(>.itinerary-empty){display:none}.journey-layout:has(>.itinerary-panel:empty),.journey-layout:has(>.itinerary-panel>.itinerary-empty){grid-template-columns:1fr}
+.map-footer p:empty,.field-note:empty,#saveStatus:empty{display:none}.ready-route{content-visibility:auto;contain-intrinsic-size:auto 360px}.ready-route-media img{object-fit:cover}
+@media(max-width:720px){
+ .project-nav{gap:4px;justify-content:space-between;max-width:100%;overflow-x:auto}.project-nav a,.project-nav #accountButton{font-size:14px;flex-shrink:0}.map-shell{height:clamp(300px,50dvh,440px)!important;min-height:0!important}.expanded-map .map-shell{height:100%!important}
+ .journey-layout{display:block}.itinerary-panel{height:auto!important;min-height:0;max-height:none;padding:12px 0;overflow:hidden}.cityroute-quick-stops.cityroute-step-plan{display:flex;flex-direction:row;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 2px 12px!important;margin:12px 0!important;overscroll-behavior-x:contain}.cityroute-step-plan>.cityroute-step{flex:0 0 min(82vw,330px);min-width:0;max-width:100%;box-sizing:border-box;scroll-snap-align:start;align-items:flex-start}.cityroute-step-body{min-width:0;flex:1}.cityroute-step-media{max-width:100%}.map-toolbar{padding:12px}.map-legend{display:none}.map-heading{padding:16px}.account-modal{padding:18px}.account-modal .postgres-actions{flex-wrap:wrap}
+}
+/* Account controls share one geometry, including Safari's native button reset. */
+#cloudAccountDialog #closeCloudAccount{appearance:none;-webkit-appearance:none;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0;padding:0;width:44px;height:44px;line-height:1;margin:0}
+#cloudAccountDialog #closeCloudAccount:focus-visible{text-decoration:underline;text-underline-offset:6px}
+#pgAuthForm .postgres-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+#pgAuthForm #pgLogin,#pgAuthForm #pgSignup{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;width:100%;height:48px;min-height:48px;max-height:48px;margin:0!important;padding:8px 10px!important;border:0;border-radius:8px!important;font-size:14px;line-height:1.2;text-align:center}
+.location-recovery{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.location-recovery button{min-height:44px;padding:8px 12px}.location-recovery[hidden]{display:none}
+#cloudAccountDialog #postgresTitle{outline:none}
+.cookie-banner{position:fixed;inset:auto 12px 12px;max-width:760px;margin:auto;padding:16px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 30px #0002;z-index:2000}.cookie-banner p{font-size:14px;line-height:1.45;margin:0 0 12px}.cookie-actions{display:flex;gap:8px;flex-wrap:wrap}.cookie-actions button{flex:1;min-height:44px;border-radius:8px;padding:8px 12px;border:1px solid var(--line);background:var(--soft);color:var(--text)}.cookie-banner[hidden],.map-consent[hidden],.about-options[hidden],#yandexWidget[hidden]{display:none!important}.map-consent{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;text-align:center}.map-consent button{padding:10px 14px;min-height:44px}.about-menu{position:relative}.about-menu button,footer button{font:inherit;background:none;border:0;color:inherit;min-height:40px;padding:6px 10px}.about-options{position:absolute;top:100%;right:0;min-width:145px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;z-index:1500;box-shadow:0 4px 12px #0002}.about-options button{display:block;width:100%;text-align:left}.info-close{float:right;border:0;background:none;color:inherit;font-size:26px;width:44px;height:44px}.info-modal{font-size:16px;line-height:1.6}footer{flex-wrap:wrap}
+.city-picker{position:relative;display:flex;align-items:stretch;width:100%}.city-picker input{min-width:0;padding-right:48px!important}.city-picker #cityPicker{position:absolute;right:4px;top:4px;bottom:4px;width:40px;border:0;background:transparent;color:var(--text);font-size:24px}.city-options{position:absolute;top:calc(100% + 6px);left:0;right:0;max-height:300px;overflow-y:auto;z-index:1100;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 6px 20px #0002}.city-options[hidden]{display:none}.city-options button{display:block;width:100%;text-align:left;padding:10px 12px;min-height:44px;background:transparent;color:var(--text);border:0;font:inherit}.city-options button:hover,.city-options button:focus-visible{background:var(--soft)}.header-actions #cookieSettings{width:auto;min-width:0;padding:4px 8px;font-size:12px}.cookie-banner{bottom:max(12px,env(safe-area-inset-bottom))}
+/* CityRoute shared palette and controls */
+html body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+html body header{background:var(--card);border-bottom:1px solid var(--line);gap:10px}
+body .header-actions button,body .project-nav [aria-current=page]{border-radius:12px;background:var(--soft);color:var(--accent);border:0}
+body .header-actions button{width:42px;height:42px}
+body .about-options{border-radius:14px;background:var(--card);box-shadow:0 10px 32px #12382c20}
+body .page-title h1,body .page-heading h1,body .ready-route h3,body .quick-journey-title{
+ font-family:inherit;font-weight:750;line-height:1.16;letter-spacing:-.035em;text-wrap:balance
+}
+body .page-title h1,body .page-heading h1{font-size:clamp(26px,5vw,44px)}
+body .ready-route h3{font-size:21px}
+body .ready-heading{border-color:var(--line)}
+#readyTitle{scroll-margin-top:155px}
+body .card,body .ready-route,body .surface{
+ border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 5px 20px #143f3108
+}
+body .primary,body .secondary,body .ready-filter,body input:not([type=checkbox],[type=radio]),body textarea{border-radius:12px}
+body .primary,body .cr-ai-launch,body .cr-ai-row button,body .cr-ai-user,body .cr-ai-build{
+ background:var(--button);color:var(--on-button);border-color:transparent
+}
+body .secondary{background:var(--soft);color:var(--accent)}
+body :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+body .site-footer{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px auto 0;border-top:1px solid var(--line);padding:10px 0 calc(82px + env(safe-area-inset-bottom));color:var(--muted);font-size:13px}
+body .site-footer button{appearance:none;min-height:44px;background:transparent;color:var(--accent);padding:0 6px}
+#osmCredit{font-size:12px;color:var(--muted)}
+main:has(#walksList),body[data-page=friends] main,main.news-page{max-width:780px;margin-inline:auto}
+body .walks-empty,body[data-page=friends] .social-card{text-align:center;padding:24px 12px;grid-column:1/-1}
+.walks-empty p,body[data-page=friends] .social-card p{max-width:35ch;margin:10px auto 20px;color:var(--muted);line-height:1.55}
+.walks-empty::before,body[data-page=friends] .social-card::before{
+ content:"";display:block;width:72px;height:72px;margin:0 auto 18px;border-radius:24px;
+ background:var(--soft) center/38px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%233da582' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M10 31h18a5.5 5.5 0 0 0 0-11H12a5.5 5.5 0 0 1 0-11h13' stroke-dasharray='3 5'/%3E%3Ccircle cx='7' cy='31' r='4'/%3E%3Cpath d='M30 16s-6-6-6-9a6 6 0 1 1 12 0c0 3-6 9-6 9Z'/%3E%3C/svg%3E")
+}
+body .friend-links{display:grid;gap:10px;max-width:360px;margin:auto}
+body .friend-links a,body .walks-empty a{display:flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none}
+body .saved-search[hidden]{display:none}
+body #postForm .media-tile{width:auto;height:48px;flex-direction:row;gap:8px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--soft);color:var(--accent)}
+#postForm .tile-plus{font-size:24px}
+#postForm .attachment-meta:has(#mediaName:empty):has([hidden]){display:none}
+#postForm #postBody{background:var(--bg);border:1px solid var(--line);border-radius:14px;font-size:16px;min-height:120px}
+body .cr-ai-panel,body.dark .cr-ai-panel{background:var(--card);color:var(--text);border-color:var(--line)}
+body .cr-ai-head{padding-bottom:10px;border-bottom:1px solid var(--line);font-size:14px}
+body .cr-ai-head button,body .cr-ai-row button{min-height:44px}
+body .cr-ai-msg{flex:none;padding:11px 14px;line-height:1.5;border-bottom-right-radius:4px}
+body .cr-ai-msg:not(.cr-ai-user){background:var(--soft);border-radius:16px 16px 16px 4px}
+body .cr-ai-log{overscroll-behavior:contain}
+body .cr-ai-note{color:var(--muted);opacity:1}
+@media(max-width:600px){
+ html body header{padding:10px 14px;row-gap:6px}
+ body .project-nav a,body .project-nav #accountButton{font-size:clamp(12px,3.4vw,14px);padding:9px 5px;min-height:40px}
+ body .city-title{gap:16px}
+ body .ready-heading{flex-wrap:wrap;gap:8px}
+ body .ready-route{flex-basis:92%}
+ body .social-card,body #postForm{padding:16px}
+ body .cr-ai-launch{right:12px;padding:12px 16px;min-height:46px}
+ body .cr-ai-panel{inset:auto 8px calc(74px + env(safe-area-inset-bottom)) 8px;width:auto;padding:12px}
+}
+body .cr-ai-examples{display:grid;justify-items:start;gap:8px;margin-top:8px}
+body .cr-ai-examples button{padding:10px 14px;min-height:44px;color:var(--accent);border-color:var(--line);font-size:14px}
+body .cr-ai-examples button:hover{background:var(--soft)}
+html body.community-page .header-actions button{background:var(--soft);border:0;border-radius:12px;color:var(--accent)}
+body .city-title{border-color:var(--line)}
+/* CityRoute navigation and quick actions */
+@font-face{font-family:Manrope;src:url(vendor/manrope.ttf) format("truetype");font-weight:200 800;font-display:swap}
+html body:not(.dark){
+ --bg:#f4f5f2;--card:#fdfefc;--text:#25352f;--muted:#586860;--line:#dce3dd;
+ --soft:#e9efea;--accent:#406452;--button:#496b59;--on-button:#fff;--accent-wash:#deebe1
+}
+html body.dark{
+ --bg:#090c0b;--card:#202422;--text:#edf8f3;--muted:#afc2b9;--line:#343c38;
+ --soft:#2c3a33;--accent:#b4cebe;--button:#a4bfad;--on-button:#15271e;--accent-wash:#35483d
+}
+html body{font-family:Manrope,system-ui,sans-serif;font-weight:500;--gutter:clamp(16px,4vw,60px)}
+body button,body input,body textarea,body select{font-family:inherit}
+body button,body a{touch-action:manipulation}
+html body>header{
+ position:relative;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;
+ width:100%;margin:auto;min-height:0;height:88px;padding:0 max(var(--gutter),calc(50% - 600px));gap:12px;
+ background:var(--bg);border:0;box-shadow:none;z-index:1400;backdrop-filter:none;transform:none
+}
+body header .logo{display:flex;align-items:center;font-size:25px;letter-spacing:-1.45px;color:var(--text);font-weight:800}
+body header .logo span{color:var(--accent)}
+body header .header-actions{margin-left:auto;display:flex}
+body header #accountButton,body header #aboutToggle{display:flex;align-items:center;justify-content:center;min-height:42px;width:auto;padding:0 20px;border-radius:99px;background:var(--text);color:var(--bg);font-size:14px;font-weight:750;border:0}
+body header #aboutToggle{width:42px;padding:0;background:var(--card);color:var(--text);border:1px solid var(--line)}
+body header .about-options{min-width:195px;right:0;top:calc(100% + 10px);padding:8px;border-radius:18px}
+body header .about-options button{border-radius:12px;font-weight:650;font-size:14px;min-height:44px}
+body header .about-options #theme{display:flex;gap:8px;align-items:center}
+body header .project-nav{display:flex;align-items:center;justify-content:center;gap:3px;margin:0 auto;width:auto;order:0}
+body header .project-nav a{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 14px;min-height:44px;border-radius:99px;font-size:14px;font-weight:700;line-height:1.3;color:var(--muted);white-space:nowrap}
+body header .project-nav a svg{width:19px;height:19px}
+body header .project-nav a:is([aria-current],:hover,[aria-expanded=true]){color:var(--accent);background:var(--soft)}
+body header .project-nav a[data-page=chat]{color:var(--accent)}
+body .cr-ai-launch{display:none}
+body .cr-ai-panel{position:fixed;inset:84px max(16px,calc(50vw - 600px)) auto auto;height:min(630px,calc(100dvh - 105px));width:min(420px,95vw);padding:18px;border-radius:26px;box-shadow:0 24px 80px #08271c29;z-index:1501}
+body .cr-ai-head{font-size:15px;line-height:1.3;padding:6px 0 16px}
+body .cr-ai-head strong:before{content:'✦ ';color:var(--accent)}
+body .cr-ai-panel .cr-ai-examples button{background:var(--soft);border:0;text-align:left;border-radius:20px;font-weight:650}
+body .cr-ai-log{padding:18px 0;gap:12px}
+body .cr-ai-log .cr-ai-msg{font-size:15px}
+body .cr-ai-log .cr-ai-msg:not(.cr-ai-user){background:var(--bg)}
+body .cr-ai-row input,body .cr-ai-row button{height:48px;border-radius:16px!important}
+body .cr-ai-note{font-size:12px;margin:10px 0 0}
+html{scroll-padding-top:18px}
+body main{width:calc(100% - var(--gutter)*2);max-width:1200px;padding:0;margin-inline:auto}
+html body .city-title{
+ display:grid;grid-template-columns:1fr minmax(230px,26%) minmax(210px,23%);gap:14px;
+ align-items:center;margin:12px 0 34px;padding:0;border:0
+}
+body .city-title h1{font-size:clamp(34px,4vw,50px);font-weight:750;letter-spacing:-.055em;line-height:1.13}
+body .city-title .city-field{min-width:0;width:100%;margin:0}
+body .city-title .city-field label{position:absolute;clip-path:inset(50%);height:1px;width:1px}
+body .city-picker,body .create-walk{
+ display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+ padding:17px 19px;height:118px;min-width:0;border-radius:24px;
+ font-size:17px;line-height:1.25;font-weight:700;letter-spacing:-.025em;
+ background:var(--card);color:var(--text);border:1px solid var(--line);text-decoration:none
+}
+body .city-picker input#city{
+ width:100%;height:26px;min-height:0;margin:0;padding:0!important;
+ color:inherit;font:inherit;letter-spacing:inherit;text-overflow:ellipsis;background:transparent;
+ border:0;border-radius:0!important;box-shadow:none
+}
+body .city-picker #cityPicker{inset:0;width:100%;display:flex;align-items:flex-end;justify-content:space-between;color:var(--accent);border-radius:inherit;padding:17px 19px}
+body .city-picker #cityPicker svg:last-child{width:18px;color:var(--muted)}
+body .city-picker.editing #cityPicker{top:48px}
+body .city-picker.editing input#city{border-bottom:1px solid var(--accent)}
+body .city-picker:focus-within{box-shadow:0 0 0 2px var(--accent)}
+body .city-picker #city:focus{outline:none}
+body .create-walk svg,body #cityPicker svg{width:26px;height:26px}
+body .create-walk{background:var(--button);color:var(--on-button);border-color:transparent}
+body .create-walk svg{order:2}
+body.dark .create-walk{color:var(--text);background:var(--card);border-color:var(--line)}
+body.dark .create-walk svg{color:var(--accent)}
+body .create-walk:hover{filter:brightness(1.08)}
+@media(max-width:800px){
+ html body .city-title{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+ body .city-title h1{grid-column:1/-1;margin:0 0 6px;font-size:clamp(29px,7vw,36px)}
+ body .city-picker,body .create-walk{height:108px;padding:15px 16px;font-size:16px;border-radius:22px}
+ body .city-picker #cityPicker{padding:15px 16px}
+}
+@media(max-width:365px){
+ body .city-picker,body .create-walk{padding:14px 12px;font-size:15px}
+ body .city-picker #cityPicker{padding:14px 12px}
+}
+body .city-picker .city-options{min-width:220px;color:var(--text);border-radius:16px;max-height:42dvh;overflow:auto;z-index:1100}
+#readyTitle{scroll-margin:10px;font-size:clamp(26px,3vw,34px);line-height:1.18;font-weight:800;letter-spacing:-.05em}
+#collectionCity{display:none}
+body .ready-heading{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+body .ready-heading .ready-more{margin:0 0 0 auto;background:transparent;padding:0 6px;border:0;color:var(--accent);font-weight:750;font-size:15px}
+body .ready-more:after{content:' ↗';font-size:18px}
+.scroll-cards{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:50%;width:42px;height:42px;font-size:23px}
+body .ready-walks .ready-filters{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:0 0 18px;padding:0;scrollbar-width:none}
+body .ready-walks .ready-filters[hidden]{display:none}
+body .ready-filters .ready-filter{flex:none;padding:0 17px;border-radius:30px;font-weight:700;min-height:42px;color:var(--text);font-size:14px;background:var(--card);border:1px solid var(--line)}
+body .ready-filters .ready-filter.active{color:var(--on-button);background:var(--button);border-color:transparent}
+body .ready-filter[data-filter=food]:before{content:"☕︎ ";font-size:16px}
+body .ready-walks>.ready-routes{align-items:flex-start;scrollbar-width:none}
+body .ready-walks>.ready-routes>.ready-route{flex:0 0 calc((100% - 32px)/3);max-width:none}
+body .ready-route{border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:0 4px 14px #0a312109}
+body .ready-route .ready-route-media{height:auto;aspect-ratio:1.7;border-radius:0}
+body .ready-route .ready-photo-credit{right:10px;bottom:8px;padding:2px 6px;border-radius:7px;font-size:10px;background:#111327b3}
+body .ready-route-metrics{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;z-index:1;pointer-events:none}
+body .ready-route-metrics>span{display:flex;align-items:center;gap:5px;font-weight:800;font-size:12px;line-height:18px;letter-spacing:0;border-radius:99px;padding:6px 11px;background:#fffffff5;color:#142f29}
+body .ready-route-metrics>span:first-child{background:#fffffff5}
+body .ready-route-metrics>span:first-child:before{content:"";width:13px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' stroke='%23211d36' fill='none' stroke-width='1.6'%3E%3Ccircle cx='8' cy='8' r='7'/%3E%3Cpath d='M8 3.5V8l3 2'/%3E%3C/svg%3E")}
+body .ready-route-metrics>span+span:before{display:none}
+body .ready-route-body{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px 6px;padding:18px}
+body .ready-route-body h3{grid-column:1/-1;font-size:21px;letter-spacing:-.04em;font-weight:800;line-height:1.24}
+body .ready-route-body .ready-details-toggle{width:fit-content;font-weight:700;font-size:14px;color:var(--muted);padding:0 3px;min-height:44px!important}
+body .ready-details-toggle:after{content:" ﹀";font-size:11px}
+body .ready-details-toggle[aria-expanded=true]:after{content:" ︿"}
+body .ready-route-actions{margin:0;justify-items:end}
+body .ready-route-actions .primary{border-radius:28px;min-height:44px;padding:0 18px;font-size:14px;font-weight:750}
+body .ready-route-actions .primary:after{content:" →";margin-left:7px}
+body .ready-extra{grid-column:1/-1;grid-row:3;min-width:0}
+body .ready-extra:not([hidden])~.ready-route-actions{grid-column:1/-1;grid-row:4;width:100%}
+body .ready-extra:not([hidden])~.ready-route-actions .primary{width:100%}
+body .planner,body .map-card{border-radius:24px}
+body input:not([type=checkbox],[type=radio]),body textarea,body select{border-radius:14px!important}
+body .site-footer{padding-bottom:30px}
+body main:has(#walksList),body[data-page=friends] main,body main.news-page{max-width:760px;padding:0}
+body .social-card .step,body .page-heading .back-link{display:none}
+body .social-card .section-heading h2{font-size:20px;letter-spacing:-.04em}
+body .social-card .section-heading{justify-content:center;text-align:center;margin:0 0 16px}
+body .walks-empty,body[data-page=friends] .social-card{padding:0 0 24px;overflow:hidden}
+body .walks-empty:before,body[data-page=friends] .social-card:before{margin:18px auto;background-color:var(--soft)}
+body[data-page=friends] .social-card:before{margin-top:32px}
+body .friend-links,body .walks-empty a{max-width:330px;width:90%;margin:auto}
+body .walks-empty strong{font-size:19px;font-weight:800;letter-spacing:-.03em}
+body .walks-empty p,body[data-page=friends] .social-card p{padding:0 16px;font-size:15px;margin-bottom:24px}
+body .walks-empty a,body .friend-links a{border-radius:30px}
+body main .page-title:not(.city-title),body .news-page .page-heading{margin:14px 0 24px;padding:0}
+body .news-page #postForm h2{font-size:20px;letter-spacing:-.04em}
+body .news-page #postForm{padding:22px;border-radius:24px}
+body .news-page #postForm #postBody{padding:14px;border:0;background:var(--bg)}
+body .news-page #postForm .primary{border-radius:24px}
+body .news-page .feed-heading{margin-top:30px}
+body .news-page #newsStatus{color:var(--muted);font-size:14px}
+@media(min-width:1001px) and (max-width:1200px){
+ body header .project-nav a{padding:10px;font-size:13px}
+}
+@media(max-width:1000px){
+ html{scroll-padding-bottom:98px}
+ html body>header{height:72px;gap:8px;position:static}
+ body header .about-menu{z-index:1402}
+ body header .project-nav{
+  position:fixed;inset:auto 0 0;z-index:1400;background:var(--card);border-top:1px solid var(--line);display:grid;
+  grid-template-columns:repeat(5,1fr);justify-items:stretch;width:100%;gap:0;max-width:none;
+  padding:7px max(5px,calc(50vw - 325px)) calc(7px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #08271c09
+ }
+ body header .project-nav a{flex-direction:column;gap:4px;padding:7px 0;min-width:0;font-size:clamp(10px,2.7vw,12px);border-radius:16px;letter-spacing:-.02em}
+ body header .project-nav a svg{width:22px;height:22px}
+ body header .project-nav a[data-page=chat]{color:var(--muted)}
+ body header .project-nav a[data-page=chat] svg{color:var(--accent)}
+ body .site-footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+ body .cr-ai-panel{inset:auto 10px calc(82px + env(safe-area-inset-bottom)) auto;width:min(420px,100vw - 20px);height:min(600px,100dvh - 100px - env(safe-area-inset-bottom));padding:14px}
+ body:has(.cr-ai-panel:not([hidden])):before{content:'';position:fixed;inset:0;background:#07191257;z-index:1399}
+ body .ready-walks>.ready-routes>.ready-route{flex-basis:calc((100% - 16px)/2)}
+}
+@media(max-width:650px){
+ html body>header{height:69px}
+ body header .logo{font-size:22px;letter-spacing:-1.3px}
+ body header #accountButton{padding:0 17px;font-size:13px;min-height:38px}
+ body header #aboutToggle{width:38px;min-height:38px}
+ body .ready-heading{gap:6px;margin-bottom:10px}
+ body .ready-heading .ready-more{font-size:14px;padding:0}
+ .scroll-cards{display:none}
+ body .ready-walks .ready-filters,body .ready-walks>.ready-routes{margin-right:calc(-1 * var(--gutter));padding-right:var(--gutter)}
+ body .ready-walks .ready-filters{margin-bottom:14px}
+ body .ready-filters .ready-filter{font-size:13px;padding:0 15px;min-height:38px}
+ body .ready-walks>.ready-routes>.ready-route{flex-basis:90%}
+ body .ready-walks>.ready-routes{gap:12px}
+ body .ready-route-body{padding:16px;gap:10px 4px}
+ body .ready-route-body h3{font-size:20px}
+ body .ready-route-actions .primary{padding:0 14px}
+ body .ready-route .ready-route-media{aspect-ratio:1.75}
+ body .ready-route-metrics{top:12px;left:12px}
+ body .news-page #postForm{padding:16px}
+ body .page-title:not(.city-title) h1,body .page-heading h1{font-size:29px;letter-spacing:-.05em}
+}
+@media(max-width:365px){
+ body .ready-walks>.ready-routes>.ready-route{flex-basis:96%}
+ body .ready-route-body{padding:12px}
+ body .ready-route-actions .primary{padding:0 10px}
+}
+body .ready-more:after{content:"";display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-left:4px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 16 16 4M5 4h11v11'/%3E%3C/svg%3E") center/contain}
+body:has(.cr-ai-panel:not([hidden])){overflow:hidden}
+body .ready-route-media img{transition:scale .35s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .ready-route:hover .ready-route-media img{scale:1.04}
+ .scroll-cards:hover,.ready-filter:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+}
+@media(max-width:1000px){
+ body header .project-nav{display:grid!important}
+ body header .project-nav a{width:100%;font-size:clamp(10px,2.85vw,12px);overflow:visible}
+ body header .project-nav a[data-page=chat][aria-expanded=true]{color:var(--accent);background:var(--soft)}
+ body header .project-nav:has([aria-expanded=true]) a[aria-current]{background:none;color:var(--muted)}
+}
+body .map-consent{background:var(--soft);color:var(--text);font-weight:650}
+body .map-consent button{color:var(--on-button);background:var(--button);border:0;border-radius:22px;padding:12px 20px}
+body .cookie-banner{border-radius:24px;padding:20px;box-shadow:0 12px 70px #05291a30}
+body .cookie-actions button{border-radius:24px;font-weight:700}
+body .cookie-actions button:first-child{background:var(--button);color:var(--on-button)}
+body .news-page .page-heading h1{margin:0}
+body .news-page .page-heading h1:before{content:'✦';color:var(--accent);margin-right:8px}
+body .news-page .composer-footer{gap:12px}
+body .news-page .composer-footer p{font-size:13px}
+body .news-page #postForm .attachment-row{margin-block:0}
+body .news-page #postForm .media-tile{font-size:14px;min-height:44px;border-radius:30px}
+body .news-page .feed-heading h2{margin:0;letter-spacing:-.04em}
+body .news-page .feed-heading{align-items:center}
+body .news-page #newsStatus:empty{display:none}
+body .news-page #newsFeed>p{padding:24px;background:var(--card);border-radius:20px;color:var(--muted)}
+body .ready-walks .ready-route-media img{object-position:center}
+body .ready-walks .ready-route-media .ready-photo-count{top:auto;bottom:10px;left:10px;right:auto}
+body .ready-route-metrics>span+span{background:#fff}
+@media(min-width:1001px){
+ html body>header{position:sticky;top:0}
+ html{scroll-padding-top:104px}
+}
+@media(max-width:650px){
+ body .cookie-banner{bottom:calc(76px + env(safe-area-inset-bottom))}
+ body .cookie-actions button{padding-inline:6px}
+ body .news-page #postForm .composer-footer{display:flex;flex-direction:column;align-items:stretch}
+}
+body .route-distance-summary,body.dark .route-distance-summary{background:var(--soft);color:var(--text)}
+body .planner .pick span{border-radius:16px;min-height:44px}
+body .planner .pick input:checked+span{color:var(--on-button);background:var(--button);border-color:transparent}
+body .profile-shortcuts a>span[aria-hidden=true]{font-size:0}
+body .profile-shortcuts a>span[aria-hidden=true]:after{content:"→";font-size:24px;display:inline-block;transform:rotate(-40deg)}
+body .ready-heading .scroll-cards:disabled{opacity:.42;cursor:default}
+body .ready-heading .scroll-cards[hidden]{display:none}
+
+/* Route preferences and actions */
+.planner details.extra{padding:0 0 16px}
+.planner details.extra:not([open]){padding-bottom:0}
+.planner details.route-notes:not([open]){margin-bottom:10px}
+.planner details.extra summary{
+ display:flex;align-items:center;justify-content:space-between;gap:8px;
+ min-height:58px;list-style:none;font-size:16px;letter-spacing:-.02em
+}
+.planner details.extra summary::-webkit-details-marker{display:none}
+.planner details.extra summary svg{color:var(--muted)}
+.planner details.extra[open] summary svg{transform:rotate(180deg)}
+#routeForm #gptNotes{
+ display:block;width:100%;margin:0;padding:14px 15px;min-height:96px;
+ font-size:16px;line-height:1.45;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line)
+}
+#routeForm #gptNotes::placeholder{color:var(--muted);opacity:1}
+.note-examples,.route-tools,#pointRecovery{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.note-examples{margin-top:10px;gap:6px}
+.note-examples button,#pointRecovery button{
+ appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:38px;
+ font-size:13px;font-weight:650;padding:7px 12px;color:var(--accent);border:1px solid var(--line);
+ background:var(--card);border-radius:24px
+}
+.note-examples button:hover,#pointRecovery button:hover{background:var(--soft)}
+.route-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#routeForm .route-tools button,#routeForm #buildReal{
+ display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+ margin:0;padding:10px 8px;line-height:1.3;font-size:14px;font-weight:700;border-radius:15px;box-shadow:none
+}
+#routeForm .route-tools button{border:0;background:var(--soft);color:var(--accent)}
+#routeForm .submit-row{display:block;padding:0;border:0;margin:0}
+#routeForm .submit-actions{width:100%;margin-top:12px}
+#routeForm #buildReal{width:100%;min-height:54px;font-size:16px;gap:12px}
+#routeForm #buildReal[aria-busy=true] svg{display:none}
+#routeForm #formStatus{margin:0;max-width:none;line-height:1.45;font-weight:600}
+.route-feedback:has(#formStatus:not(:empty)){
+ margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--bg)
+}
+#routeForm #formStatus[role=alert],#mapSection #routeStatus[role=alert]{color:#83552e!important}
+.dark #routeForm #formStatus[role=alert],.dark #mapSection #routeStatus[role=alert]{color:#efcba2!important}
+.route-feedback:has(#formStatus[role=alert]){background:#f8f2e9}
+.dark .route-feedback:has(#formStatus[role=alert]){background:#372f26}
+#pointRecovery[hidden],#pointRecovery button[hidden]{display:none}
+#pointRecovery{margin-top:10px}
+#pointRecovery button{min-height:42px}
+#routeForm .endpoint-fields [aria-invalid=true]{border-color:#b38c60}
+@media(max-width:400px){
+ .note-examples button{padding-inline:10px;font-size:12px}
+ #routeForm .route-tools button{gap:6px;font-size:13px}
+ #routeForm .route-tools svg{width:18px}
+ #pointRecovery button{font-size:12px;padding-inline:10px}
+}
+@media(max-width:350px){
+ #routeForm .route-tools svg{display:none}
+ #pointRecovery button{flex:1}
+}
+
+/* Seasonal accents and controls */
+html body[data-accent=pine]:not(.dark){--soft:#dfede6;--accent:#265a4c;--button:#315e51;--accent-wash:#d9ebe1}
+html body[data-accent=ice]:not(.dark){--soft:#e6eff3;--accent:#3f647a;--button:#45697c;--accent-wash:#d5e5ee}
+html body.dark[data-accent=pine]{--soft:#1d3b31;--accent:#8bd1ae;--button:#9bc9b2;--accent-wash:#254537}
+html body.dark[data-accent=ice]{--soft:#243744;--accent:#afcede;--button:#accadb;--accent-wash:#314a5b}
+#winterSky{position:fixed;inset:0;pointer-events:none;z-index:1450;width:100%;height:100%}
+body header .header-actions #winterToggle{
+ display:grid;place-items:center;min-width:0;width:42px;height:42px;padding:0;
+ background:var(--card);border-radius:50%;border:1px solid var(--line);color:var(--accent)
+}
+body header .header-actions #winterToggle.winter-on{background:var(--soft);border-color:var(--accent)}
+#winterPanel{
+ width:min(430px,100% - 24px);max-height:calc(100dvh - 44px);overflow:auto;
+ margin:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:28px;
+ box-shadow:0 12px 64px #16291f30;padding:20px;overscroll-behavior:contain
+}
+#winterPanel::backdrop{background:#0b211b66;backdrop-filter:blur(4px)}
+.winter-title,#winterPanel label,.winter-actions,.winter-options{display:flex;align-items:center;gap:8px}
+.winter-title svg{color:var(--accent);flex:none}
+#winterPanel h2{margin:0 auto 0 0;font-size:19px;letter-spacing:-.04em}
+#winterPanel button{display:grid;place-items:center;min-height:44px;border:0;cursor:pointer;line-height:1.2}
+#winterPanel .winter-close{width:36px;min-height:36px;background:var(--bg);color:var(--text);border-radius:50%;font-size:24px;padding:0;flex:none}
+#winterPanel fieldset{margin:18px 0 12px;min-width:0;border:0;padding:0}
+#winterPanel legend{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 10px;padding:0}
+.winter-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#winterPanel fieldset:first-of-type .winter-options{grid-template-columns:1fr 1fr}
+#winterPanel .winter-options button{background:var(--bg);border:1px solid var(--line);border-radius:14px;color:var(--text);font-size:14px;font-weight:700;padding:10px 4px}
+#winterPanel button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+#winterPanel label{min-height:44px;justify-content:space-between;font-size:14px;font-weight:650;margin:0}
+#winterPanel label>span{min-width:74px}
+#winterPanel input{accent-color:var(--button);cursor:pointer;margin:0;padding:0;box-shadow:none}
+#winterPanel input[type=range]{flex:1;min-width:0;height:26px}
+#winterPanel output{min-width:30px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+#winterPanel input[type=checkbox]{appearance:none;display:block;width:46px;height:26px;min-height:0;border-radius:20px!important;background:var(--muted);border:0}
+#winterPanel input[type=checkbox]:before{display:block;content:'';margin:3px;width:20px;height:20px;border-radius:50%;background:var(--card)}
+#winterPanel input[type=checkbox]:checked{background:var(--button)}
+#winterPanel input[type=checkbox]:checked:before{transform:translateX(20px)}
+.winter-actions{margin-top:22px}
+#winterPanel .winter-actions button{flex:1;margin:0;padding:12px 8px;border-radius:24px;font-weight:700}
+body:has(#winterPanel[open]){overflow:hidden}
+body header .project-nav a[data-page=news] svg{width:22px;height:22px}
+@media(max-width:650px){
+ body header .header-actions #winterToggle{width:38px;height:38px}
+ body header .header-actions{gap:7px}
+ #winterPanel{padding:18px;max-height:calc(100dvh - 24px)}
+}
+@media(max-width:370px){
+ body header #accountButton{padding:0 10px}
+ body header .logo{font-size:20px}
+ body header .header-actions{gap:5px}
+ #winterPanel h2{font-size:16px}
+}
+
+/* Walk catalogue */
+body .ready-route-media .favorite-walk{
+ position:absolute;z-index:2;right:9px;top:9px;display:grid;place-items:center;
+ width:42px;height:42px;padding:0;border:0;border-radius:50%;
+ color:#294a41;background:#fffffff5;box-shadow:0 2px 10px #132f241c;
+}
+body .favorite-walk[aria-pressed=true] svg{fill:currentColor}
+body .favorite-walk:active{transform:scale(.94)}
+body .ready-route-media .ready-photo-count{inset:auto auto 10px 10px}
+body .ready-filter[data-filter=favorites]::before{content:'♥';margin-right:6px}
+.walks-dialog .walk-search{display:block;width:100%;margin:0 0 14px;padding:12px 16px;font-size:16px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text)}
+.walks-dialog .ready-empty{grid-column:1/-1}
+@media(max-width:720px){
+ body .walks-dialog .ready-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;scrollbar-width:none}
+}
+</style><style>[hidden]{display:none!important}.project-nav a[aria-current=page]{color:var(--accent);background:var(--soft);border-radius:10px}#accountButton{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.social-card{padding:26px}.social-card h2{margin-bottom:14px}.social-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.social-grid>.card{margin-bottom:0}.social-grid+section{margin-top:24px}.social-card label{display:block;margin:12px 0 6px;font-size:14px;font-weight:650}.social-card form .primary{margin-top:16px}.social-card input{margin-bottom:4px}dialog{width:min(480px,calc(100% - 28px));border:1px solid var(--line);border-radius:22px;padding:30px;background:var(--card);color:var(--text);box-shadow:0 20px 90px #0004}dialog::backdrop{background:#17213b88;backdrop-filter:blur(4px)}dialog h2{margin:12px 0}dialog label{display:block;margin:16px 0 8px}dialog .primary{margin:18px 0 12px;text-decoration:none;text-align:center}dialog p{font-size:14px;color:var(--muted)}.dialog-close{position:absolute;right:12px;top:8px;border:0;background:none;color:var(--text);font-size:26px}.code-line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.code-line code{font-size:18px;letter-spacing:1px;background:var(--bg);padding:12px;border-radius:10px;overflow-wrap:anywhere}.inline-link{display:inline-flex;text-decoration:none;margin-top:16px}.friend-card,.walk-card{padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}.friend-card h3,.walk-card h3{font-size:17px}.row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.small-button{border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);padding:8px 12px;font-size:13px}.small-button:hover{border-color:var(--accent)}.danger-button{color:#b83d4b}.notice:not(:empty){padding:14px 18px;border-radius:12px;background:var(--soft);margin-bottom:20px}.request-row,.attendance-row{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.rating-table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}.rating-table th,.rating-table td{padding:14px 10px;border-bottom:1px solid var(--line)}.rating-table th{color:var(--muted);font-weight:500}.rating-table strong{font-size:20px;color:var(--accent)}.table-scroll{overflow-x:auto}.event-card{padding:22px 0;border-top:1px solid var(--line)}.event-card h3{font-size:18px;margin-bottom:6px}.event-meta{font-size:14px;color:var(--muted)}.pill{display:inline-block;border-radius:20px;background:var(--soft);color:var(--accent);padding:4px 10px;font-size:12px}.member-check{display:flex!important;align-items:center;gap:10px;font-weight:400!important}.member-check input{width:18px!important;height:18px}#eventMembers{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:18px}.social-card .section-heading{margin-bottom:12px}.social-card .section-heading h2{margin:0}@media(max-width:760px){.social-grid{grid-template-columns:1fr}.social-card{padding:20px}header{height:auto;min-height:74px;flex-wrap:wrap;gap:10px;padding:12px 16px}.project-nav{order:3;width:100%;display:flex!important;justify-content:space-between}.project-nav a{padding:7px;font-size:13px}.header-actions{margin-left:auto}.logo{font-size:22px}.rating-table th,.rating-table td{padding:12px 6px}.code-line code{font-size:15px}}
+</style><style>#meetups{max-width:730px;padding-top:10px}
+#meetups h1{font-size:clamp(30px,5vw,42px);line-height:1.16;letter-spacing:-.05em;margin:0}
+#meetups h2,#meetups h3{margin:0;line-height:1.25;letter-spacing:-.03em}
+#meetups h2{font-size:21px}
+#meetups h3{font-size:20px;margin-top:8px}
+#meetups .card{padding:20px;margin:14px 0;overflow-wrap:anywhere}
+.meet-line,.meet-person,.meet-choice,#quickGuests,.meet-tabs{display:flex;align-items:center;gap:8px}
+.meet-line{justify-content:space-between}
+#meetups button{cursor:pointer;min-height:44px;font-weight:700;font-size:14px;border:0;border-radius:22px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25}
+#meetups button:disabled{opacity:.55}
+#meetups #meetReload,#meetups #closeMeet,#meetups .meet-person>button{width:42px;height:42px;min-height:42px;background:var(--soft);color:var(--accent);font-size:22px;padding:0}
+.meet-tabs{padding:4px;background:var(--soft);border-radius:26px;margin:20px 0}
+#meetups .meet-tabs button{flex:1;background:none;color:var(--muted)}
+#meetups .meet-tabs [aria-pressed=true]{color:var(--accent);background:var(--card);box-shadow:0 2px 6px #19311b10}
+#meetups #newMeet,#meetups #meetSend{width:100%;min-height:52px;font-size:16px;border-radius:17px}
+#newMeet span:first-child{font-size:24px}
+#meetMessage:empty,#meetError:empty,#quickGuests:empty{display:none}
+#meetMessage,#meetError{color:var(--muted);background:var(--soft);padding:12px;border-radius:14px;font-size:14px}
+.meet-notice{text-align:center}
+.meet-notice strong{display:block;font-size:20px}
+.meet-hint,#meetups small{display:block;font-size:14px;line-height:1.5;color:var(--muted)}
+.meet-link,#meetups button.meet-link,.meet-shortcut,#routePreview{color:var(--accent);display:inline-flex;align-items:center;min-height:42px;background:none;border:0;padding:0;font-size:14px;font-weight:700;text-decoration:none}
+.meet-shortcut{width:100%;justify-content:space-between}
+.meet-date{font-weight:750;color:var(--accent);font-size:15px}
+.meeting-place{margin:6px 0;font-size:16px}
+.meet-person{gap:12px;border-top:1px solid var(--line);padding:16px 0;flex-wrap:wrap}
+.meet-card .meet-person{margin-top:12px}
+.meet-card .meet-person+.meet-person{margin-top:0}
+.meet-copy{flex:1;min-width:90px;overflow-wrap:anywhere}
+.meet-face{width:46px;height:46px;flex:none;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;position:relative;font-size:18px;font-weight:800}
+.meet-face img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.meet-badge{position:absolute;bottom:-6px;right:-5px;font-size:20px;line-height:1.1}
+.meet-badge.crown{bottom:auto;top:-17px;left:-5px;right:auto;transform:rotate(-20deg);font-size:25px}
+.meet-percent{font-size:18px;font-weight:800;color:var(--accent)}
+.meet-choice,#quickGuests{flex-wrap:wrap}
+#meetups .meet-choice button,#quickGuests button{font-size:13px;padding:8px 12px}
+#meetups .meet-choice button[aria-pressed=true]{background:var(--button);color:var(--on-button)}
+.meet-past{margin-top:20px}
+.meet-past summary{padding:12px 0}
+#rankGuide .meet-line{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#meetEditor{width:min(500px,100% - 20px);max-width:100%;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;color:var(--text);background:var(--card);border-radius:26px;border:0;margin:auto;padding:20px}
+#meetEditor::backdrop{background:#071d1566;backdrop-filter:blur(4px)}
+#meetForm label{font-size:14px;display:block;font-weight:700;margin:14px 0 0}
+#meetForm input,#meetForm select{display:block;width:100%;height:48px;min-width:0;margin-top:6px;font-size:16px;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--line)}
+#meetForm small,#quickGuests{margin-top:10px}
+#meetSend{margin-top:16px}
+@media(max-width:420px){
+ #meetups .card,#meetEditor{padding:16px}
+ #meetups .meet-person{gap:8px}
+ #meetups .meet-choice{gap:6px}
+ #meetups .meet-choice button{padding:8px 10px}
+ #meetups .meet-person .meet-choice{width:100%}
+ #meetups .meet-person .meet-choice button{flex:1}
+}
+.meet-face .nose{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffb3a5,#de4540 45%,#ad2727);box-shadow:0 1px 3px #4e28284d}
+</style></head>
 <body data-page="friends"><header><a class="logo" href="index.html">City<span>Route</span></a><nav class="project-nav"><a href="index.html">Маршрут</a><a href="walks.html">Мои прогулки</a><a href="friends.html" aria-current="page">Друзья</a><button id="accountButton" type="button" aria-haspopup="dialog" aria-controls="cloudAccountDialog"><span class="ru">Войти</span><span class="en">Sign in</span></button></nav><div class="header-actions"><button id="language" type="button">EN</button><button id="theme" type="button">◐</button></div></header>
-<main><div class="page-title"><h1><span class="ru">Поделиться прогулкой</span><span class="en">Share a walk</span></h1></div>
-<section class="card social-card"><p><span class="ru">Открой прогулку и нажми «Поделиться маршрутом».</span><span class="en">Open a walk and select “Share route”.</span></p><div class="friend-links"><a class="primary inline-link" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span></a><a class="secondary inline-link" href="index.html"><span class="ru">Построить маршрут</span><span class="en">Plan a walk</span></a></div></section></main><script defer src="moderation.js?v=20261203-request-fix"></script><script defer src="site-menu.js?v=20261203-request-fix"></script><script defer src="static-shell.js?v=20261203-request-fix"></script><dialog id="cloudAccountDialog" class="account-modal" aria-labelledby="postgresTitle"><button type="button" id="closeCloudAccount" class="account-close" aria-label="Закрыть / Close">×</button><section id="postgresPanel" class="card postgres-panel" aria-labelledby="postgresTitle">
+<main id="meetups">
+ <div class="meet-line"><h1><span class="ru">Друзья</span><span class="en">Friends</span></h1>
+ <button id="meetReload" type="button" class="secondary" aria-label="Обновить / Refresh">↻</button></div>
+ <div class="meet-tabs">
+  <button id="planTab" aria-pressed="true"><span class="ru">Встречи</span><span class="en">Meetups</span></button>
+  <button id="rankTab" aria-pressed="false"><span class="ru">Рейтинг</span><span class="en">Ranking</span></button>
+ </div>
+ <p id="meetMessage" role="status"></p>
+ <section id="planPage">
+  <button id="newMeet" class="primary"><span aria-hidden="true">＋</span><span class="ru">Позвать на прогулку</span><span class="en">Plan a meetup</span></button>
+  <div id="meetList"></div>
+  <a class="meet-shortcut" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span><span aria-hidden="true">→</span></a>
+ </section>
+ <section id="rankPage" hidden>
+  <p class="meet-hint"><span class="ru">Твой личный рейтинг. Только ты видишь эти оценки и значки.</span><span class="en">Only you can see these scores and badges.</span></p>
+  <div id="ranking"></div>
+  <section class="card rank-guide">
+   <h2><span class="ru">Как считаются баллы</span><span class="en">How it works</span></h2>
+   <p class="meet-hint"><span class="ru">После старта отмечай, кто пришёл. Считаем долю посещений только среди тех, кто ответил «Иду». Ранг появится после трёх отметок.</span><span class="en">After the start, mark who showed up. Only confirmed plans count. Badges appear after three check-ins.</span></p>
+   <div id="rankGuide"></div>
+  </section>
+ </section>
+ <dialog id="meetEditor" aria-labelledby="meetTitle">
+  <form id="meetForm">
+   <div class="meet-line"><h2 id="meetTitle"><span class="ru">Новая встреча</span><span class="en">New meetup</span></h2><button id="closeMeet" type="button" aria-label="Закрыть / Close">×</button></div>
+   <label><span class="ru">Название</span><span class="en">Title</span><input id="meetName" required maxlength="80" placeholder="Например, вечер в парке"></label>
+   <label><span class="ru">Когда · твоё местное время</span><span class="en">When · your local time</span><input id="meetDate" type="datetime-local" required></label>
+   <label><span class="ru">Где встречаемся</span><span class="en">Meeting point</span><input id="meetPlace" required maxlength="160" placeholder="Город и место встречи"></label>
+   <label><span class="ru">Маршрут</span><span class="en">Route</span><select id="meetRoute"></select></label>
+   <a id="routePreview" target="_blank" rel="noopener noreferrer" hidden><span class="ru">Проверить маршрут в Яндексе</span><span class="en">Check route in Yandex</span></a>
+   <label><span class="ru">Кого зовём</span><span class="en">Guests</span><input id="meetPeople" maxlength="410" autocomplete="off" placeholder="Имена профилей через запятую"></label>
+   <div id="quickGuests"></div>
+   <small class="meet-hint"><span class="ru">До 12 друзей. Укажи имена из CityRoute. Приглашённые увидят место, время и все точки выбранного маршрута.</span><span class="en">Up to 12 CityRoute usernames. Guests can see the meeting point, time and every stop on the selected route.</span></small>
+   <p id="meetError" role="status"></p>
+   <button id="meetSend" class="primary" type="submit"></button>
+  </form>
+ </dialog>
+</main>
+<dialog id="cloudAccountDialog" class="account-modal" aria-labelledby="postgresTitle"><button type="button" id="closeCloudAccount" class="account-close" aria-label="Закрыть / Close">×</button><section id="postgresPanel" class="card postgres-panel" aria-labelledby="postgresTitle">
   <div class="section-heading"><h2 id="postgresTitle" tabindex="-1" autofocus><span class="ru">Аккаунт</span><span class="en">Account</span></h2></div>
   
   
@@ -25,4 +869,1029 @@
     <div id="pgRoutes" class="postgres-routes" aria-live="polite"></div>
   </div>
   <p id="pgStatus" class="field-note" role="status" aria-live="polite"></p>
-</section></dialog><script defer src="postgres-client.js?v=20261203-request-fix"></script><script defer src="postgres-ui.js?v=20261203-request-fix"></script></body></html>
+</section></dialog><script data-source="moderation.js">
+// Shared input moderation. Anatomical terms and ordinary place names are allowed.
+(()=>{'use strict';
+const aliases={a:'а',c:'с',e:'е',o:'о',p:'р',x:'х',y:'у',k:'к','0':'о','3':'з','6':'б','@':'а'};
+const russian=new RegExp("(^|[^\\p{L}])(?:х[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*й|х[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*я|х[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*е|х[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*и|х[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*ю|п[\\s\\p{P}\\p{S}\\p{Cf}_]*и[\\s\\p{P}\\p{S}\\p{Cf}_]*з[\\s\\p{P}\\p{S}\\p{Cf}_]*д|б[\\s\\p{P}\\p{S}\\p{Cf}_]*л[\\s\\p{P}\\p{S}\\p{Cf}_]*я[\\s\\p{P}\\p{S}\\p{Cf}_]*д|б[\\s\\p{P}\\p{S}\\p{Cf}_]*л[\\s\\p{P}\\p{S}\\p{Cf}_]*я[\\s\\p{P}\\p{S}\\p{Cf}_]*т[\\s\\p{P}\\p{S}\\p{Cf}_]*ь|е[\\s\\p{P}\\p{S}\\p{Cf}_]*б[\\s\\p{P}\\p{S}\\p{Cf}_]*а|е[\\s\\p{P}\\p{S}\\p{Cf}_]*б[\\s\\p{P}\\p{S}\\p{Cf}_]*у|е[\\s\\p{P}\\p{S}\\p{Cf}_]*б[\\s\\p{P}\\p{S}\\p{Cf}_]*н|е[\\s\\p{P}\\p{S}\\p{Cf}_]*б[\\s\\p{P}\\p{S}\\p{Cf}_]*л|е[\\s\\p{P}\\p{S}\\p{Cf}_]*б[\\s\\p{P}\\p{S}\\p{Cf}_]*о|з[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|в[\\s\\p{P}\\p{S}\\p{Cf}_]*ы[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|н[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|п[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*ъ[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|р[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*з[\\s\\p{P}\\p{S}\\p{Cf}_]*ъ[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|у[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|д[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|д[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*л[\\s\\p{P}\\p{S}\\p{Cf}_]*б[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*б|з[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*л[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*п|м[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*к|м[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*ч|м[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*и[\\s\\p{P}\\p{S}\\p{Cf}_]*л|п[\\s\\p{P}\\p{S}\\p{Cf}_]*и[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*р|п[\\s\\p{P}\\p{S}\\p{Cf}_]*и[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*р|г[\\s\\p{P}\\p{S}\\p{Cf}_]*а[\\s\\p{P}\\p{S}\\p{Cf}_]*н[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*н|г[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*н[\\s\\p{P}\\p{S}\\p{Cf}_]*д[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*н|ш[\\s\\p{P}\\p{S}\\p{Cf}_]*л[\\s\\p{P}\\p{S}\\p{Cf}_]*ю[\\s\\p{P}\\p{S}\\p{Cf}_]*х|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*ч[\\s\\p{P}\\p{S}\\p{Cf}_]*к|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*ч[\\s\\p{P}\\p{S}\\p{Cf}_]*ь|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*к[\\s\\p{P}\\p{S}\\p{Cf}_]*а|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*к[\\s\\p{P}\\p{S}\\p{Cf}_]*и|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*к[\\s\\p{P}\\p{S}\\p{Cf}_]*е|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*к[\\s\\p{P}\\p{S}\\p{Cf}_]*у|с[\\s\\p{P}\\p{S}\\p{Cf}_]*у[\\s\\p{P}\\p{S}\\p{Cf}_]*к[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*й|г[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*в[\\s\\p{P}\\p{S}\\p{Cf}_]*н|д[\\s\\p{P}\\p{S}\\p{Cf}_]*е[\\s\\p{P}\\p{S}\\p{Cf}_]*р[\\s\\p{P}\\p{S}\\p{Cf}_]*ь[\\s\\p{P}\\p{S}\\p{Cf}_]*м|ж[\\s\\p{P}\\p{S}\\p{Cf}_]*о[\\s\\p{P}\\p{S}\\p{Cf}_]*п)[\\p{L}]*(?=$|[^\\p{L}])",'iu');
+const english=/(^|[^a-z])(?:fuck[a-z]*|shit[a-z]*|bullshit|bitch[a-z]*|asshole[a-z]*|cunt[a-z]*|pizd[a-z]*|blya[dt][a-z]*|khuy[a-z]*|huy[a-z]*|yebat[a-z]*|ebat[a-z]*|suka)(?=$|[^a-z])/i;
+function test(value){const original=String(value||'').normalize('NFKC').toLowerCase().replace(/ё/g,'е');return english.test(original)||russian.test(original.replace(/[aceopxyk036@]/g,c=>aliases[c]));}
+window.CityRouteModeration={test};
+})();
+
+</script>
+<script data-source="site-menu.js">
+(()=>{'use strict';
+const en=()=>document.documentElement.lang==='en'||document.body.classList.contains('english');
+const el=(tag,html,cls)=>{const e=document.createElement(tag);if(html)e.innerHTML=html;if(cls)e.className=cls;return e};
+const bi=(ru,en)=>'<span class="ru">'+ru+'</span><span class="en">'+en+'</span>';
+const key='cityroute-cookie-choice-v1';let choice=null;try{choice=localStorage.getItem(key)}catch{}
+// Keep third-party maps off until the user chooses to enable them in map settings.
+const banner=el('section','', 'cookie-banner');banner.setAttribute('aria-label','Cookies');banner.hidden=true;
+banner.append(el('p',bi('Используем необходимые данные для входа и сохранения прогулок. Встроенная Яндекс-карта может использовать сторонние cookies. Разрешить её загрузку?','We use essential data for sign-in and saved walks. The embedded Yandex map may use third-party cookies. Allow it to load?')));
+const actions=el('div','', 'cookie-actions');
+function openCookies(){banner.hidden=false;banner.scrollIntoView({block:'nearest'});actions.querySelector('button')?.focus();}
+
+function button(ru,eng,fn){const b=el('button',bi(ru,eng));b.type='button';b.onclick=fn;return b}
+function apply(){const frame=document.getElementById('yandexWidget');if(!frame)return;const ok=choice==='accept';if(ok&&frame.dataset.consentSrc)frame.src=frame.dataset.consentSrc;else frame.removeAttribute('src');frame.hidden=!ok;placeholder.hidden=ok;}
+function choose(value){choice=value;try{localStorage.setItem(key,value)}catch{}banner.hidden=true;apply();}
+actions.append(button('Согласен','Accept',()=>choose('accept')),button('Отмена','Decline',()=>choose('reject')),button('Подробнее','Details',()=>show('privacy')));banner.append(actions);document.body.append(banner);
+const placeholder=el('div',bi('Карта отключена до согласия на сторонние cookies.','Map disabled until third-party cookies are accepted.'),'map-consent');placeholder.append(button('Настроить cookies','Cookie settings',openCookies));document.getElementById('yandexWidget')?.after(placeholder);
+window.CityRouteConsent={allowed:()=>choice==='accept'};apply();
+const info=el('dialog','','account-modal info-modal');info.setAttribute('aria-labelledby','infoTitle');
+const close=button('×','×',()=>info.close());close.className='info-close';close.setAttribute('aria-label','Закрыть / Close');const title=el('h2');title.id='infoTitle';const content=el('div');info.append(close,title,content);document.body.append(info);
+const pages={about:[bi('О нас','About us'),bi('CityRoute — школьный проект для планирования прогулок. Выбирай старт, интересы и остановки, сохраняй маршруты и открывай их в картах.','CityRoute is a school project for planning walks. Choose a start, interests and stops, save routes and open them in maps.')],news:[bi('Новости','News'),bi('1 декабря 2026: вход по почте, выбор туристических городов, настройки cookies и раздел «О нас».<br><br>30 ноября 2026: обновлены кнопки аккаунта и помощь при отказе в геолокации.','1 December 2026: email sign-in, tourist city picker, cookie settings and About section.<br><br>30 November 2026: updated account buttons and location permission recovery.')],privacy:[bi('Данные и cookies','Data and cookies'),bi('В браузере хранятся выбранная тема, язык, сохранённые прогулки, решение о cookies и данные сессии после входа. Пароль в браузере не сохраняем. Аккаунты и выбранные для синхронизации прогулки обрабатывает Supabase. Адреса и координаты передаются сервисам поиска мест при использовании соответствующих функций. Фото загружаются из внешних источников. Встроенная Яндекс-карта загружается только с твоего согласия; при отказе можно открыть маршрут отдельной ссылкой. Свою аналитику и рекламные счётчики не подключаем. Изменить выбор можно через «Cookies» внизу страницы.','Your browser stores theme, language, saved walks, cookie choice and sign-in session. We do not store passwords in the browser. Supabase processes accounts and walks you choose to sync. Addresses and coordinates are sent to place search services when those features are used. Photos load from external sources. The embedded Yandex map loads only with consent; otherwise routes can be opened through a separate link. We do not add analytics or advertising trackers. Change your choice using Cookies in the footer.')]};
+function show(name){if(name==='about'||name==='news'){location.href=name+'.html';return;}title.innerHTML=pages[name][0];content.innerHTML=pages[name][1];if(!info.open)info.showModal();menu.hidden=true;toggle.setAttribute('aria-expanded','false');}
+const nav=document.querySelector('.project-nav');const group=el('div','','about-menu');const toggle=button('О нас','About us',()=>{menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));});toggle.id='aboutToggle';toggle.setAttribute('aria-expanded','false');const menu=el('div','','about-options');menu.id='aboutOptions';menu.hidden=true;toggle.setAttribute('aria-controls',menu.id);menu.append(button('О нас','About us',()=>show('about')),button('Чат и стена','Chat and wall',()=>show('news')));group.append(toggle,menu);nav?.after(group);
+document.addEventListener('click',e=>{if(!group.contains(e.target)){menu.hidden=true;toggle.setAttribute('aria-expanded','false')}});document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.hidden=true;toggle.setAttribute('aria-expanded','false')}});
+const cityInput=document.getElementById('city');
+if(cityInput){
+ const wrap=el('div','','city-picker');cityInput.before(wrap);wrap.append(cityInput);
+ cityInput.addEventListener('focus',()=>wrap.classList.add('editing'));
+ cityInput.addEventListener('blur',()=>wrap.classList.remove('editing'));
+ const trigger=button('▾','▾',()=>{list.hidden=!list.hidden;trigger.setAttribute('aria-expanded',String(!list.hidden))});trigger.id='cityPicker';trigger.setAttribute('aria-label','Выбрать город / Choose city');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','cityOptions');
+ const list=el('div','','city-options');list.id='cityOptions';list.hidden=true;
+ const cities=[['Москва','Moscow','Москва'],['Санкт-Петербург','Saint Petersburg','Санкт-Петербург'],['Казань','Kazan','Казань'],['Амстердам','Amsterdam','Amsterdam'],['Париж','Paris','Paris'],['Рим','Rome','Rome'],['Барселона','Barcelona','Barcelona'],['Прага','Prague','Prague'],['Вена','Vienna','Vienna'],['Лондон','London','London'],['Стамбул','Istanbul','Istanbul'],['Лиссабон','Lisbon','Lisbon'],['Тбилиси','Tbilisi','Tbilisi'],['Сочи','Sochi','Сочи'],['Калининград','Kaliningrad','Калининград']];
+ const hide=()=>{list.hidden=true;trigger.setAttribute('aria-expanded','false')};
+ for(const [ru,eng,value] of cities)list.append(button(ru,eng,()=>{cityInput.value=value;cityInput.dispatchEvent(new Event('input',{bubbles:true}));cityInput.dispatchEvent(new Event('change',{bubbles:true}));hide();trigger.focus()}));
+ list.append(button('Другой город…','Other city…',()=>{hide();cityInput.focus();cityInput.select()}));wrap.append(trigger,list);
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target))hide()});wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();trigger.focus()}});
+}
+// One set of links for the desktop header and the mobile tab bar.
+const paths={
+ home:'M3 19 9 5l6 3 6-3v14l-6 2-6-3-6 2ZM9 5v13m6-10v13',
+ walks:'M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z',
+ news:'M21 11.5c0 5-4 8.5-9 8.5-1.6 0-3-.3-4.1-.9L3 21l1.5-5A8 8 0 0 1 3 11.5C3 6.7 7 3 12 3s9 3.7 9 8.5ZM8 10h8m-8 4h5',
+ friends:'M2 20v-1a6 5 0 0 1 12 0v1M8 11a4 4 0 1 0 0-8 4 4 0 1 0 0 8Zm8-7a3.6 3.6 0 0 1 0 7m1 3q5 1 5 6',
+ chat:'M10 3Q9 11 2 12q7 1 8 9 1-8 8-9-7-1-8-9Zm9-1v6m-3-3h6',
+ menu:'M4 7h16M4 12h16M4 17h16',
+ moon:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
+ pin:'M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+ arrow:'M5 12h14m-6-6 6 6-6 6',
+ down:'M6 9l6 6 6-6',
+ plus:'M12 4v16M4 12h16'
+};
+const icon=name=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';
+if(nav){
+ const header=nav.parentElement;
+ const links=[...nav.querySelectorAll('a')];
+ const isStatic=links[0].getAttribute('href').includes('.html');
+ const stories=el('a');stories.href=isStatic?'news.html':'/news';
+ links[2].before(stories);
+ const chat=el('a');chat.href=links[0].getAttribute('href')+'#assistant';
+ nav.append(chat);
+ for(const [a,page,ru,eng] of [[links[0],'home','Главная','Explore'],[links[1],'walks','Прогулки','My walks'],[links[2],'friends','Друзья','Friends'],[stories,'news','Чат','Chat'],[chat,'chat','Помощник','Assistant']]){
+  a.dataset.page=page;a.innerHTML=icon(page)+bi(ru,eng);
+ }
+ const account=document.getElementById('accountButton');
+ const controls=header.querySelector('.header-actions');
+ if(account)controls.append(account);
+ const theme=document.getElementById('theme');
+ theme.innerHTML=icon('moon');theme.setAttribute('aria-label','Сменить тему');
+ toggle.innerHTML=icon('menu');toggle.setAttribute('aria-label','Меню / Menu');
+ header.append(group);
+ menu.prepend(document.getElementById('language'),theme);
+ theme.append(el('span',bi('Сменить тему','Switch theme')));
+ if(document.body.dataset.page==='home'){
+  chat.onclick=e=>{const launcher=document.querySelector('.cr-ai-launch');if(launcher){e.preventDefault();launcher.click()}};
+ }
+}
+const hero=document.querySelector('.city-title');
+if(hero){
+ hero.querySelector('h1').innerHTML=bi('Куда пойдём?','Where to next?');
+ const create=document.querySelector('.ready-heading>a');
+ create.innerHTML=icon('plus')+bi('Свой маршрут','Plan a walk');
+ create.classList.add('create-walk');hero.append(create);
+ document.getElementById('cityPicker').innerHTML=icon('pin')+icon('down');
+ document.querySelector('#readyTitle .ru').textContent='Подборки';
+ document.querySelector('#readyTitle .en').textContent='Collections';
+}
+
+for(const link of document.querySelectorAll('.project-nav a[data-page]')){
+ if(link.dataset.page===document.body.dataset.page)link.setAttribute('aria-current','page');
+}
+// The chat keeps the composer above the bottom navigation.
+if(document.body.dataset.page==='news'){
+ menu.append(button('Cookies','Cookies',openCookies),button('Данные','Privacy',()=>show('privacy')));
+ return;
+}
+const footer=document.querySelector('main footer')||el('footer');
+footer.classList.add('site-footer');
+if(!footer.isConnected)(document.querySelector('main')||document.body).append(footer);
+footer.append(button('Cookies','Cookies',openCookies),button('Данные','Privacy',()=>show('privacy')));
+})();
+
+</script>
+<script data-source="static-shell.js">
+// CityRoute static shell: saves appearance and translates all visible static pages.
+(()=>{'use strict';
+const $=id=>document.getElementById(id),home=document.body.dataset.page==='home';
+const translations={
+ 'Маршрут':'Route','Мои прогулки':'My walks','Друзья':'Friends',
+ 'Красивые места · подобрать автоматически':'Scenic spots · automatic',
+ 'Парки и сады':'Parks and gardens','Набережные и смотровые':'Waterfronts and viewpoints',
+ 'Архитектура и достопримечательности':'Architecture and landmarks',
+ 'Торговые центры':'Shopping centres','Кафе, рестораны и пекарни':'Cafés, restaurants and bakeries',
+ 'Музеи, театры и кино':'Museums, theatres and cinema','Обычный маршрут':'Regular walk',
+ 'Без ограничения · подобрать автоматически':'Unlimited · choose automatically',
+ 'Около 3 км':'About 3 km','Около 5 км':'About 5 km','Около 8 км':'About 8 km',
+ 'Около 12 км':'About 12 km','Около 20 км':'About 20 km','Около 30 км':'About 30 km',
+ 'Без ограничения':'No limit','2 часа':'2 hours','3 часа':'3 hours','4 часа':'4 hours',
+ 'CITYROUTE / ПРОГУЛКИ':'CITYROUTE / WALKS','Сохранённые маршруты':'Saved routes',
+ 'Сохраняй понравившиеся маршруты и планируй встречи с друзьями.':'Save your favourite walks and share plans with friends.',
+ 'Сохранённые прогулки этого браузера. Можно открыть, удалить или построить новый маршрут.':'Your walks are saved in this browser. Open, delete or plan a new route.',
+ 'CITYROUTE / ДРУЗЬЯ':'CITYROUTE / FRIENDS','Гуляйте вместе':'Walk together',
+ 'Построй маршрут и отправь друзьям ссылку из Яндекс Карт.':'Plan a route and send your friends its Yandex Maps link.',
+ 'Как поделиться прогулкой':'How to share your walk',
+ 'На главной построй маршрут — появятся остановки, фотографии и ссылка «Открыть в Яндекс Картах». Отправь её другу, чтобы он увидел точки и смог построить свой путь.':'Plan a route on the home page. You will see stops, photos and an “Open in Yandex Maps” link. Send it to a friend so they can explore the stops and get directions.',
+ 'Аккаунты и приглашения на этой бесплатной статической версии пока недоступны. Все сохранения находятся только в твоём браузере.':'Accounts and invitations are not available in this free static edition. Saved walks remain in your browser.',
+ 'Построить маршрут →':'Build a route →',
+ 'Длина прогулки':'Walking distance','Время прогулки':'Walking time',
+ 'Сменить язык':'Change language','Сменить тему':'Change theme'
+};
+const localized=[];
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let n;while((n=walker.nextNode())){
+ if(n.parentElement?.closest('script,style'))continue;
+ const source=n.nodeValue.trim();
+ if(!Object.prototype.hasOwnProperty.call(translations,source))continue;
+ localized.push({node:n,ru:n.nodeValue,en:n.nodeValue.replace(source,translations[source])});
+}
+const attrs=[];
+for(const el of document.querySelectorAll('[placeholder],[aria-label]')){
+ for(const attr of ['placeholder','aria-label']){
+  const ru=el.getAttribute(attr);if(ru&&translations[ru])attrs.push({el,attr,ru,en:translations[ru]});
+ }
+}
+const translate=()=>{
+ const en=document.body.classList.contains('english');
+ for(const item of localized)item.node.nodeValue=en?item.en:item.ru;
+ for(const item of attrs)item.el.setAttribute(item.attr,en?item.en:item.ru);
+ if(document.body.dataset.page==='walks')document.title=en?'CityRoute — My walks':'CityRoute — Мои прогулки';
+ if(document.body.dataset.page==='friends')document.title=en?'CityRoute — Friends':'CityRoute — Друзья';
+};
+try{if(localStorage.getItem('cityroute-theme')==='dark')document.body.classList.add('dark');if(localStorage.getItem('cityroute-lang')==='en'){document.body.classList.add('english');document.documentElement.lang='en';if($('language'))$('language').textContent='RU';}}catch{}
+const remember=()=>{try{localStorage.setItem('cityroute-theme',document.body.classList.contains('dark')?'dark':'light');}catch{}};
+if(home){
+ $('theme')?.addEventListener('click',()=>queueMicrotask(remember));
+ $('language')?.addEventListener('click',()=>queueMicrotask(()=>{try{localStorage.setItem('cityroute-lang',document.body.classList.contains('english')?'en':'ru');}catch{}translate();}));
+}else{
+ $('theme')?.addEventListener('click',()=>{document.body.classList.toggle('dark');remember()});
+ $('language')?.addEventListener('click',()=>{document.body.classList.toggle('english');const en=document.body.classList.contains('english');document.documentElement.lang=en?'en':'ru';$('language').textContent=en?'RU':'EN';try{localStorage.setItem('cityroute-lang',en?'en':'ru');}catch{}translate();});
+}
+translate();
+})();
+
+</script>
+<script data-source="winter.js">
+// Device-local appearance settings. No animation runs until snow is enabled.
+(()=>{
+'use strict';
+const controls=document.querySelector('header .header-actions');
+if(!controls)return;
+const bi=(ru,en)=>'<span class="ru">'+ru+'</span><span class="en">'+en+'</span>';
+const key='cityroute-winter-v1';
+const defaults={mode:'off',amount:45,speed:45,size:45,lights:false,still:false,accent:'sage'};
+const presets={soft:[26,24,46],snow:[54,48,53],wind:[78,75,35]};
+let state={...defaults};
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved){
+  if(['off',...Object.keys(presets)].includes(saved.mode))state.mode=saved.mode;
+  if(['sage','pine','ice'].includes(saved.accent))state.accent=saved.accent;
+  for(const name of ['amount','speed','size'])if(Number.isFinite(saved[name]))state[name]=Math.max(1,Math.min(100,saved[name]));
+  state.lights=saved.lights===true;state.still=saved.still===true;
+ }
+}catch{}
+const snowIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="23" height="23" aria-hidden="true">'+[0,60,120].map(a=>'<path transform="rotate('+a+' 12 12)" d="M12 1.5v21M9 4l3 3 3-3M9 20l3-3 3 3"/>').join('')+'</svg>';
+const launch=document.createElement('button');
+launch.id='winterToggle';launch.type='button';launch.innerHTML=snowIcon;
+launch.setAttribute('aria-label','Зимнее оформление / Winter settings');
+launch.title='Зимнее оформление / Winter settings';
+launch.setAttribute('aria-haspopup','dialog');controls.prepend(launch);
+const panel=document.createElement('dialog');
+panel.id='winterPanel';panel.setAttribute('aria-labelledby','winterTitle');
+const modes=[['off','Без снега','Off'],['soft','Лёгкий','Light'],['snow','Снегопад','Snowfall'],['wind','Метель','Blizzard']];
+const shades=[['sage','Шалфей','Sage'],['pine','Хвоя','Pine'],['ice','Иней','Frost']];
+const choices=(name,list)=>'<div class="winter-options">'+list.map(([value,ru,en])=>'<button type="button" data-pref="'+name+'" data-option="'+value+'">'+bi(ru,en)+'</button>').join('')+'</div>';
+panel.innerHTML='<div class="winter-title">'+snowIcon+'<h2 id="winterTitle">'+bi('Зимнее оформление','Winter settings')+'</h2><button class="winter-close" aria-label="Закрыть / Close">×</button></div>'+
+ '<fieldset><legend>'+bi('Снег','Snow')+'</legend>'+choices('mode',modes)+'</fieldset>'+
+ '<div class="snow-tuning">'+[['amount','Густота','Density'],['speed','Скорость','Speed'],['size','Размер','Size']].map(([name,ru,en])=>'<label>'+bi(ru,en)+'<input type="range" min="1" max="100" name="'+name+'"><output></output></label>').join('')+
+ '<label>'+bi('Без движения','Still snow')+'<input type="checkbox" name="still"></label></div>'+
+ '<label>'+bi('Гирлянда','Fairy lights')+'<input type="checkbox" name="lights"></label>'+
+ '<fieldset><legend>'+bi('Цвет акцентов','Accent colour')+'</legend>'+choices('accent',shades)+'</fieldset>'+
+ '<div class="winter-actions"><button class="secondary">'+bi('Сбросить','Reset')+'</button><button class="primary">'+bi('Готово','Done')+'</button></div>';
+document.body.append(panel);
+const canvas=document.createElement('canvas');
+canvas.id='winterSky';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;
+document.body.append(canvas);
+const ctx=canvas.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let width=0,height=0,flakes=[],frame=0,last=0;
+function resize(){
+ const ratio=Math.min(devicePixelRatio||1,2);
+ width=window.innerWidth;height=window.innerHeight;
+ canvas.width=width*ratio;canvas.height=height*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);
+ flakes=[];redraw();
+}
+function flake(x,y,r,alpha,dark){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.globalAlpha=alpha;
+ ctx.fillStyle=ctx.strokeStyle=dark?'#effaf8':'#82a99f';
+ if(r>3.8){
+  ctx.lineWidth=1.2;ctx.beginPath();
+  for(let i=0;i<6;i++){
+   ctx.moveTo(0,0);ctx.lineTo(0,-r);
+   ctx.moveTo(-r*.31,-r*.78);ctx.lineTo(0,-r*.51);ctx.lineTo(r*.31,-r*.78);
+   ctx.rotate(Math.PI/3);
+  }
+  ctx.stroke();
+ }else{
+  ctx.beginPath();ctx.arc(0,0,r*.68,0,Math.PI*2);ctx.fill();
+ }
+ ctx.restore();
+}
+function lights(){
+ const count=Math.ceil(width/156),step=width/count;
+ ctx.beginPath();ctx.moveTo(0,0);
+ for(let i=0;i<count;i++)ctx.quadraticCurveTo(step*(i+.5),24,step*(i+1),0);
+ ctx.lineWidth=1;ctx.strokeStyle='#54706485';ctx.stroke();
+ for(let i=0;i<count*6;i++){
+  const t=(i%6+.5)/6;
+  ctx.fillStyle=['#d9aa5c','#8ab7a4','#d79075','#edc784'][i%4];
+  ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=6;
+  ctx.beginPath();ctx.ellipse(step*(i+.5)/6,48*t*(1-t)+2,2.4,3.8,0,0,2*Math.PI);ctx.fill();
+ }
+ ctx.shadowBlur=0;
+}
+function draw(time){
+ frame=0;
+ const dt=last?Math.min(.06,(time-last)/1000):0;
+ if(dt>0&&dt<.032){frame=requestAnimationFrame(draw);return}
+ last=time;
+ ctx.clearRect(0,0,width,height);
+ const dark=document.body.classList.contains('dark'),wind=state.mode==='wind';
+ const moving=!state.still&&!(reduced.matches&&!state.motionOptIn);
+ if(state.mode!=='off'){
+  const count=Math.round(Math.min(width*height/320000,2.2)*(12+state.amount*1.65));
+  while(flakes.length<count)flakes.push({x:Math.random()*width,y:Math.random()*height,z:Math.random(),phase:Math.random()*6});
+  for(let i=0;i<count;i++){
+   const f=flakes[i];
+   if(moving){
+    const step=dt*(18+state.speed*1.18)*(.42+f.z);
+    f.y+=step;f.x+=step*((wind ? .85 : .06)+.24*Math.sin(time*.00085+f.phase));
+    if(f.y>height+10){f.y=-10;f.x=Math.random()*width}
+    if(f.x>width+10)f.x=-10;
+    if(f.x<-10)f.x=width+10;
+   }
+   flake(f.x,f.y,(1.2+f.z*f.z*5)*(.35+state.size*.016),.23+f.z*.38,dark);
+  }
+  if(moving)frame=requestAnimationFrame(draw);
+ }
+ if(state.lights)lights();
+}
+function redraw(){
+ cancelAnimationFrame(frame);frame=0;last=0;
+ canvas.hidden=state.mode==='off'&&!state.lights;
+ if(!canvas.hidden&&!document.hidden)draw(performance.now());
+}
+function apply(){
+ document.body.dataset.accent=state.accent;
+ launch.classList.toggle('winter-on',state.mode!=='off'||state.lights);
+ for(const item of panel.querySelectorAll('[data-pref]'))item.setAttribute('aria-pressed',String(item.dataset.option===state[item.dataset.pref]));
+ panel.querySelector('.snow-tuning').hidden=state.mode==='off';
+ for(const input of panel.querySelectorAll('input')){
+  if(input.type==='range'){
+   input.value=state[input.name];input.nextElementSibling.value=input.value;
+   input.disabled=input.name==='speed'&&(state.still||(reduced.matches&&!state.motionOptIn));
+  }else input.checked=state[input.name]||(input.name==='still'&&reduced.matches&&!state.motionOptIn);
+ }
+ try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+ redraw();
+}
+for(const option of panel.querySelectorAll('[data-pref]'))option.onclick=()=>{
+ const {pref,option:value}=option.dataset;
+ state[pref]=value;
+ if(pref==='mode'&&presets[value])[state.amount,state.speed,state.size]=presets[value];
+ apply();
+};
+panel.oninput=e=>{
+ const input=e.target;
+ state[input.name]=input.type==='range'?Number(input.value):input.checked;
+ if(input.name==='still')state.motionOptIn=!input.checked;
+ apply();
+};
+launch.onclick=()=>panel.showModal();
+panel.querySelector('.winter-close').onclick=panel.querySelector('.primary').onclick=()=>panel.close();
+panel.querySelector('.secondary').onclick=()=>{state={...defaults};apply()};
+panel.onclick=e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close()}};
+window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',redraw);
+reduced.addEventListener('change',()=>{state.motionOptIn=false;apply()});
+new MutationObserver(redraw).observe(document.body,{attributes:true,attributeFilter:['class']});
+resize();apply();
+})();
+
+</script>
+<script data-source="postgres-client.js">
+/* CityRoute PostgreSQL (Supabase REST + Auth) — no database passwords or secret keys in this file.
+   Public publishable API key has only RLS-limited permissions.
+   GPS is never transmitted automatically; cloud writes happen on explicit Save/Sync only. */
+(()=>{'use strict';
+const BASE='https://nueldyadzypealriurmu.supabase.co';
+const KEY="sb_publishable_r_x6pqCRxyiVw19YMSjWNA_wgCHCI9a";
+const STORE='cityroute-pg-auth-v1';
+const CATALOG_KEY='cityroute-public-catalog-v1';
+const CATALOG_TTL=30*60*1000, CATALOG_STALE=7*24*60*60*1000;
+let catalogCache=null,catalogPending=null,catalogOrigin='none';
+let session=null,refreshing=null;
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function errorText(resp,body){
+ const detail=body?.msg||body?.message||body?.error_description||body?.error||resp.statusText||'Request failed';
+ const translated=resp.status===429?'Слишком много запросов. Попробуй позднее.':resp.status===401?'Требуется вход в аккаунт.':resp.status===403?'Нет доступа к этим данным.':resp.status>=500?'База данных временно недоступна.':String(detail);
+ return new Error(translated);
+}
+function stored(){try{const value=JSON.parse(localStorage.getItem(STORE)||'null');return value&&value.refresh_token?value:null}catch{return null}}
+function remember(v){
+ session=v&&v.access_token&&v.refresh_token?{
+  access_token:v.access_token,refresh_token:v.refresh_token,
+  expires_at:v.expires_at||Math.floor(Date.now()/1000)+(v.expires_in||3600),user:v.user
+ }:null;
+ try{if(session)localStorage.setItem(STORE,JSON.stringify(session));else localStorage.removeItem(STORE)}catch{}
+ return session
+}
+async function request(path,{method='GET',body,auth=false,prefer,signal}={}){
+ const headers={'apikey':KEY,'accept':'application/json'};
+ if(auth){
+  const s=await current();
+  if(!s?.access_token)throw Error('Войди в облачный аккаунт, чтобы использовать PostgreSQL.');
+  headers.authorization='Bearer '+s.access_token
+ }
+ if(body!==undefined)headers['content-type']='application/json';
+ if(prefer)headers.prefer=prefer;
+ const r=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),signal:signal||AbortSignal.timeout(10000)});
+ const raw=await r.text();
+ let value;try{value=raw?JSON.parse(raw):null}catch{value={message:raw.slice(0,160)}}
+ if(!r.ok)throw errorText(r,value);
+ return value
+}
+// Video uploads use the signed-in user's Storage permissions; never an admin key.
+async function uploadVideo(file){
+ const s=await current();if(!s?.access_token)throw Error('Сначала войди в аккаунт.');
+ const ext={'video/mp4':'mp4','video/quicktime':'mov','video/webm':'webm'}[file.type];
+ if(!ext||file.size>20*1024*1024)throw Error('Выбери MP4, MOV или WebM до 20 МБ.');
+ const path=s.user.id+'/'+crypto.randomUUID()+'.'+ext;
+ const response=await fetch(BASE+'/storage/v1/object/cityroute-videos/'+path,{method:'POST',headers:{apikey:KEY,authorization:'Bearer '+s.access_token,'content-type':file.type,'cache-control':'max-age=3600'},body:file,signal:AbortSignal.timeout(120000)});
+ if(!response.ok){let detail;try{detail=await response.json()}catch{}throw errorText(response,detail)}
+ return path;
+}
+const removeVideo=path=>request('/storage/v1/object/cityroute-videos',{method:'DELETE',auth:true,body:{prefixes:[path]}});
+async function current(){
+ if(!session)session=stored();
+ if(!session)return null;
+ if(session.expires_at&&session.expires_at>Math.floor(Date.now()/1000)+90)return session;
+ if(!refreshing)refreshing=(async()=>{
+  try{
+   const next=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}});
+   return remember(next)
+  }catch{remember(null);return null}finally{refreshing=null}
+ })();
+ return refreshing
+}
+async function loginRequest(action,login,password){
+ if(!login.trim()||!password)throw Error('Введи логин и пароль.');
+ const data=await request('/functions/v1/cityroute-login',{method:'POST',body:{action,login:login.trim(),password}});
+ if(!data?.access_token)throw Error('Не удалось войти.');
+ return remember(data);
+}
+const signIn=(login,password)=>loginRequest('signin',login,password);
+const signUp=(login,password)=>loginRequest('signup_email',login,password);
+async function signOut(){
+ const s=await current();
+ if(s?.access_token)try{await request('/auth/v1/logout',{method:'POST',auth:true})}catch{}
+ remember(null);
+}
+const txt=(v,max)=>String(v||'').trim().slice(0,max)||'Маршрут';
+function payloadToRow(route){
+ if(!route||typeof route!=='object')throw Error('Маршрут пуст.');
+ if(JSON.stringify(route).length>150000)throw Error('Маршрут слишком большой для облака.');
+ const waypoints=Array.isArray(route.waypoints)?route.waypoints:[];
+ const points=Array.isArray(route.points)?route.points:[];
+ const stops=Array.isArray(route.stops)?route.stops:Array.isArray(route.places)?route.places:[];
+ const origin=route.start||points[0]?.label||waypoints[0]?.name||waypoints[0]?.label||'Начало';
+ const finish=route.loop?'Круговой маршрут':route.finish||points[1]?.label||waypoints.at(-1)?.name||waypoints.at(-1)?.label||'Финиш';
+ return {
+  title:txt(origin+' → '+finish,150),start_title:txt(origin,200),end_title:txt(finish,200),
+  kilometers:Math.max(0,Math.min(2000,Number(route.distanceKm)||Number(route.data?.trip?.summary?.length)||0)),
+  minutes:Math.max(0,Math.min(100000,Math.round(Number(route.data?.trip?.summary?.time||0)/60))),
+  stops,polyline:[],prefs:{style:route.style||'all',loop:!!route.loop,city:route.city||'Москва'},
+  payload:route,updated_at:new Date().toISOString()
+ }
+}
+async function saveRoute(route){
+ const s=await current();
+ if(!s?.user?.id)throw Error('Войди в облако перед сохранением.');
+ const row={...payloadToRow(route),owner_id:s.user.id};
+ if(uuid.test(route.id||''))row.id=route.id;
+ const records=await request('/rest/v1/routes?on_conflict=id',{method:'POST',body:[row],auth:true,prefer:'resolution=merge-duplicates,return=representation'});
+ return records?.[0]||null
+}
+async function listRoutes(){
+ const rows=await request('/rest/v1/routes?select=id,title,start_title,end_title,created_at,payload&order=created_at.desc&limit=50',{auth:true});
+ return Array.isArray(rows)?rows:[]
+}
+async function removeRoute(id){
+ if(!uuid.test(id||''))throw Error('Некорректный идентификатор маршрута.');
+ await request('/rest/v1/routes?id=eq.'+encodeURIComponent(id),{method:'DELETE',auth:true})
+}
+async function checkConnection(){
+ // A real anonymous REST read, not a static 'connected' label.
+ const rows=await request('/rest/v1/cityroute_places?select=id&limit=1');
+ if(!Array.isArray(rows))throw Error('PostgreSQL returned an invalid response');
+ return {online:true};
+}
+function loadCachedCatalog(){
+ if(catalogCache)return catalogCache;
+ try{
+  const entry=JSON.parse(localStorage.getItem(CATALOG_KEY)||'null');
+  if(entry&&Number.isFinite(entry.time)&&Date.now()-entry.time<CATALOG_STALE&&Array.isArray(entry.items)&&entry.items.length<=1000){
+   catalogCache=entry;return entry;
+  }
+ }catch{}
+ return null;
+}
+function storeCatalog(items){
+ const entry={items,time:Date.now()};
+ catalogCache=entry;
+ try{localStorage.setItem(CATALOG_KEY,JSON.stringify(entry))}catch{}
+}
+async function listPlaces({refresh=false}={}){
+ const cached=loadCachedCatalog();
+ if(!refresh&&cached&&Date.now()-cached.time<CATALOG_TTL){
+  catalogOrigin='cache';return cached.items;
+ }
+ if(catalogPending)return catalogPending;
+ catalogPending=(async()=>{
+  try{
+   const rows=await request('/rest/v1/cityroute_places?select=id,name,city,type,category,latitude,longitude,address,wikipedia&city=eq.'+encodeURIComponent('Москва')+'&order=name.asc&limit=250');
+   if(!Array.isArray(rows))throw Error('Не удалось прочитать список мест из PostgreSQL.');
+   const items=rows.map(p=>({
+    id:p.id,name:p.name,type:p.type,category:p.category,lat:p.latitude,lng:p.longitude,
+    address:p.address||'',tags:p.wikipedia?{wikipedia:p.wikipedia}:{},source:'postgres'
+   })).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng));
+   storeCatalog(items);catalogOrigin='live';return items;
+  }catch(error){
+   if(cached&&Date.now()-cached.time<CATALOG_STALE){
+    catalogOrigin='stale';return cached.items;
+   }
+   throw error;
+  }finally{catalogPending=null}
+ })();
+ return catalogPending;
+}
+
+async function listFavorites(){
+ const rows=await request('/rest/v1/favorites?select=id,place_id,place_name,category,latitude,longitude,created_at&order=created_at.desc&limit=200',{auth:true});
+ return Array.isArray(rows)?rows:[]
+}
+async function saveFavorite(place){
+ const s=await current();if(!s?.user?.id)throw Error('Сначала войди.');
+ const p={owner_id:s.user.id,place_id:String(place.id||'').slice(0,160)||null,place_name:txt(place.name,150),
+  category:txt(place.category||place.type||'Другое',60),
+  latitude:Number(place.lat),longitude:Number(place.lng)};
+ if(!Number.isFinite(p.latitude)||!Number.isFinite(p.longitude))throw Error('Не указаны координаты места.');
+ if(p.place_id){
+  const prior=await request('/rest/v1/favorites?select=id&place_id=eq.'+encodeURIComponent(p.place_id)+'&limit=1',{auth:true});
+  if(Array.isArray(prior)&&prior[0]?.id){
+   const patch={place_name:p.place_name,category:p.category,latitude:p.latitude,longitude:p.longitude};
+   return request('/rest/v1/favorites?id=eq.'+encodeURIComponent(prior[0].id),{method:'PATCH',auth:true,body:patch,prefer:'return=representation'})
+  }
+ }
+ return request('/rest/v1/favorites',{method:'POST',body:[p],auth:true,prefer:'return=representation'})
+}
+async function readSettings(){
+ const rows=await request('/rest/v1/cityroute_settings?select=theme,language,home_city,preferences&limit=1',{auth:true});
+ return rows?.[0]||null
+}
+async function saveSettings(value){
+ const s=await current();if(!s?.user?.id)throw Error('Войди.');
+ const body={owner_id:s.user.id,theme:value.theme==='dark'?'dark':'light',
+  language:value.language==='en'?'en':'ru',home_city:String(value.home_city||'Москва').slice(0,120),
+  preferences:value.preferences&&typeof value.preferences==='object'?value.preferences:{}};
+ return request('/rest/v1/cityroute_settings?on_conflict=owner_id',{method:'POST',auth:true,body:[body],prefer:'resolution=merge-duplicates,return=minimal'})
+}
+window.CityRouteCloud={request,BASE,uploadVideo,removeVideo,checkConnection,catalogStatus:()=>catalogOrigin,current,signIn,signUp,signOut,saveRoute,listRoutes,removeRoute,
+ listPlaces,listFavorites,saveFavorite,readSettings,saveSettings,
+ isSignedIn:()=>Boolean(session?.access_token),getUser:()=>session?.user||null};
+void current();
+})();
+</script>
+<script data-source="postgres-ui.js">
+// CityRoute PostgreSQL cloud UI. All sync actions are explicit and opt-in.
+(()=>{'use strict';
+const cloud=window.CityRouteCloud,$=id=>document.getElementById(id);
+if(!cloud||!$('postgresPanel'))return;
+const tr=(ru,en)=>document.body.classList.contains('english')?en:ru;
+const E=(name,text,cls)=>{const el=document.createElement(name);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
+const controls=['pgLogin','pgSignup','pgLogout','pgReload','pgUpload','pgSaveSettings'];
+let inFlight=false,renderId=0;
+function message(ru,en,error=false){
+ const el=$('pgStatus');el.textContent=tr(ru,en);el.setAttribute('role',error?'alert':'status')
+}
+function busy(active){inFlight=active;for(const id of controls){const button=$(id);if(button)button.disabled=active}}
+async function wrap(work){
+ if(inFlight)return;
+ busy(true);
+ try{await work()}catch(e){message('Ошибка облака: '+(e?.message||'неизвестная ошибка'),'Cloud error: '+(e?.message||'unknown'),true)}
+ finally{busy(false)}
+}
+async function updateUser(){
+ const s=await cloud.current();
+ const signed=Boolean(s?.user?.id);
+ $('pgAuthForm').hidden=signed;$('pgMember').hidden=!signed;
+ const trigger=$('accountButton');if(trigger){trigger.replaceChildren();for(const [cls,label] of [['ru',signed?'Аккаунт':'Войти'],['en',signed?'Account':'Sign in']])trigger.append(E('span',label,cls));}
+ if(signed)$('pgAccount').textContent=tr('Вошёл: ','Signed in: ')+(s.user.user_metadata?.login||s.user.email||tr('аккаунт','account'));
+ document.dispatchEvent(new CustomEvent('cityroute:auth',{detail:signed}));
+ return signed
+}
+async function fetchSaved(){
+ if(!await updateUser())return;
+ const requestId=++renderId;
+ const rows=await cloud.listRoutes();
+ if(requestId!==renderId)return;
+ const list=$('pgRoutes');list.replaceChildren();
+ if(!rows.length){list.append(E('p',tr('В облаке пока нет сохранённых прогулок.','No saved walks in PostgreSQL yet.'),'field-note'));return}
+ const fragment=document.createDocumentFragment();
+ for(const row of rows){
+  const card=E('article',undefined,'postgres-route'),body=E('div',undefined,'postgres-route-body');
+  body.append(E('strong',row.title||tr('Прогулка','Walk')),E('small',new Date(row.created_at).toLocaleDateString(document.documentElement.lang||'ru-RU')));
+  const actions=E('div',undefined,'postgres-route-actions');
+  const open=E('button',tr('Открыть','Open'),'secondary');open.type='button';
+  open.onclick=()=>{
+   try{sessionStorage.setItem('cityroute-open-walk',JSON.stringify(row.payload));location.href='index.html'}
+   catch{message('Не удалось открыть маршрут.','Could not open this route.',true)}
+  };
+  const del=E('button',tr('Удалить из облака','Delete from cloud'),'secondary');del.type='button';
+  del.onclick=()=>wrap(async()=>{
+   if(!confirm(tr('Удалить маршрут из PostgreSQL? Локальная копия останется на этом устройстве.','Delete this route from PostgreSQL? Local copies stay on this device.')))return;
+   await cloud.removeRoute(row.id);
+   message('Маршрут удалён из облака.','Route removed from cloud.');
+   await fetchSaved()
+  });
+  actions.append(open,del);card.append(body,actions);fragment.append(card)
+ }
+ list.append(fragment)
+}
+$('pgAuthForm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ wrap(async()=>{
+  const email=$('pgEmail').value.trim(),password=$('pgPassword').value;
+  await cloud.signIn(email,password);
+  $('pgPassword').value='';
+  await updateUser();
+  if(location.search==='?return=chat'){location.replace('news.html');return}
+  message('Вход выполнен.','Signed in.');
+  await fetchSaved()
+ })
+});
+$('pgSignup').addEventListener('click',()=>wrap(async()=>{
+ $('pgPassword').autocomplete='new-password';
+ $('postgresTitle').textContent=tr('Создать аккаунт','Create account');
+ const email=$('pgEmail').value.trim(),password=$('pgPassword').value;
+ if(!$('pgEmail').reportValidity())return;
+ if(!password||password.length<8){
+  message('Введи почту и пароль. Пароль — не меньше 8 символов.','Enter an email and a password of at least 8 characters.',true);return
+ }
+ const data=await cloud.signUp(email,password);
+ $('pgPassword').value='';
+ const signed=await updateUser();
+ message(signed?'Аккаунт создан, вход выполнен.':'Проверь почту: нужно подтвердить регистрацию. После подтверждения войди сюда.',
+   signed?'Account created and signed in.':'Check your inbox and confirm your address, then sign in here.');
+ if(signed&&location.search==='?return=chat'){location.replace('news.html');return}
+ if(signed)await fetchSaved()
+}));
+$('pgLogout').addEventListener('click',()=>wrap(async()=>{
+ await cloud.signOut();await updateUser();$('pgRoutes').replaceChildren();
+ message('Ты вышел из облака. Локальные маршруты остались на устройстве.','Signed out. Local routes remain on this device.')
+}));
+$('pgReload').addEventListener('click',()=>wrap(async()=>{
+ await fetchSaved();message('Прогулки обновлены.','Walks refreshed.')
+}));
+$('pgUpload').addEventListener('click',()=>wrap(async()=>{
+ if(!await updateUser())throw Error('Сначала войди в облако.');
+ const raw=JSON.parse(localStorage.getItem('cityroute-saved-itineraries-v1')||'[]');
+ const routes=(Array.isArray(raw)?raw:[]).filter(r=>r&&typeof r==='object').slice(0,30);
+ if(!routes.length){message('На этом устройстве пока нет сохранённых прогулок.','No local routes to upload.');return}
+ let uploaded=0,failures=0;
+ for(const route of routes){
+  try{await cloud.saveRoute(route);uploaded++}catch{failures++}
+ }
+ await fetchSaved();
+ message('В PostgreSQL перенесено маршрутов: '+uploaded+(failures?'. Не получилось: '+failures:''),
+  'Uploaded to PostgreSQL: '+uploaded+(failures?'. Failed: '+failures:''),
+  failures>0&&uploaded===0);
+}));
+$('pgSaveSettings').addEventListener('click',()=>wrap(async()=>{
+ const fields=document.getElementById('routeForm');
+ if(!fields)return;
+ const checks=[...fields.querySelectorAll('[data-preference]:checked')].map(el=>el.dataset.preference);
+ await cloud.saveSettings({
+  theme:document.body.classList.contains('dark')?'dark':'light',
+  language:document.body.classList.contains('english')?'en':'ru',
+  home_city:document.getElementById('city').value.trim()||'Москва',
+  preferences:{preferences:checks,routeStyle:document.getElementById('routeStyle').value}
+ });
+ message('Тема, язык и предпочтения сохранены в PostgreSQL.','Theme, language and preferences saved to PostgreSQL.')
+}));
+window.CityRouteCloudUI={refresh:()=>fetchSaved().catch(()=>{})};
+const dialog=$('cloudAccountDialog'),trigger=$('accountButton');
+async function openAccount(){
+ if(!document.getElementById('profileForm')){location.href='account.html';return;}
+ return;
+ document.body.classList.add('account-open');
+ await wrap(async()=>{const signed=await updateUser();if(signed)await fetchSaved();});
+}
+if(dialog&&trigger&&!document.getElementById('profileForm')){
+ trigger.addEventListener('click',openAccount);
+ $('closeCloudAccount').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{document.body.classList.remove('account-open');trigger.focus();});
+ dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+ if(location.hash==='#account')void openAccount();
+ window.addEventListener('hashchange',()=>{if(location.hash==='#account')void openAccount();});
+}
+if(!$('routeForm'))$('pgSaveSettings').hidden=true;
+void updateUser().catch(()=>{});
+})();
+
+</script>
+<script data-source="profile.js">
+(()=>{'use strict';const api=window.CityRouteCloud;if(!api)return;const tr=(a,b)=>document.body.classList.contains('english')?b:a;const cache=new Map();
+async function profiles(ids){const missing=[...new Set(ids)].filter(x=>!cache.has(x));if(missing.length){const rows=await api.request('/rest/v1/cityroute_public_profiles?user_id=in.('+missing.join(',')+')&select=user_id,username,avatar');for(const id of missing)cache.set(id,null);for(const row of rows)cache.set(row.user_id,row)}return cache}
+function author(id,self){
+ const p=cache.get(id),invite=p?.username&&self!==id;
+ const box=document.createElement(invite?'a':'span');
+ if(invite){
+  box.href='friends.html?invite';
+  box.title=tr('Позвать на прогулку','Invite on a walk');
+  box.setAttribute('aria-label',box.title+' · '+p.username);
+  box.onclick=()=>{try{sessionStorage.setItem('meet-guest',p.username)}catch{}};
+ }
+ box.className='news-author';if(p?.avatar){const img=document.createElement('img');img.className='author-avatar';img.alt='';img.src=p.avatar;box.append(img)}box.append(document.createTextNode(p?.username||tr('Участник ','Member ')+id.slice(0,6)));return box}
+window.CityRouteProfiles={profiles,author};
+const $=id=>document.getElementById(id);
+const form=$('profileForm');
+if(!form)return;
+const panel=$('publicProfile'),name=$('profileName'),preview=$('avatarPreview'),file=$('profileAvatar'),status=$('profileStatus');
+const crop=$('avatarCrop'),canvas=$('cropCanvas'),ctx=canvas.getContext('2d');
+const returning=location.search==='?return=meetups';
+let owner=null,avatar=null,version=0,bitmap=null,selection=0;
+function initial(){
+ $('avatarInitial').textContent=name.value.trim().slice(0,1).toUpperCase()||'+';
+}
+function show(){
+ $('removeAvatar').hidden=!avatar;
+ $('avatarInitial').hidden=!!avatar;
+ preview.hidden=!avatar;
+ initial();
+ if(avatar)preview.src=avatar;else preview.removeAttribute('src');
+}
+async function refresh(){
+ const rev=++version,s=await api.current();
+ if(rev!==version)return;
+ panel.hidden=!s;$('avatarHint').hidden=!!s;
+ if(!s){
+  owner=null;avatar=null;name.value='';show();status.textContent='';
+  ++selection;if(crop.open)crop.close();return;
+ }
+ if(owner===s.user.id)return;
+ try{
+  const data=await profiles([s.user.id]);
+  if(rev!==version)return;
+  owner=s.user.id;
+  const p=data.get(owner);
+  name.value=p?.username||'';avatar=p?.avatar||null;show();
+  if(returning){
+   $('backToMeet').hidden=false;
+   status.textContent=p?tr('Профиль готов. Вернись к встречам.','Your profile is ready. Return to meetups.'):tr('Сохрани имя, чтобы открыть приглашения.','Save a username to open invitations.');
+  }
+ }catch(e){status.textContent=e.message}
+}
+name.addEventListener('input',initial);
+$('avatarPick').onclick=$('chooseAvatar').onclick=()=>file.click();
+function paint(){
+ if(!bitmap)return;
+ const side=Math.min(bitmap.width,bitmap.height)/Number($('cropZoom').value);
+ const x=(bitmap.width-side)*Number($('cropX').value)/100;
+ const y=(bitmap.height-side)*Number($('cropY').value)/100;
+ $('cropX').disabled=bitmap.width===side;
+ $('cropY').disabled=bitmap.height===side;
+ ctx.fillStyle='#f3f6f2';ctx.fillRect(0,0,320,320);
+ ctx.drawImage(bitmap,x,y,side,side,0,0,320,320);
+}
+crop.oninput=paint;
+file.onchange=async()=>{
+ const f=file.files[0];file.value='';if(!f)return;
+ const seq=++selection;
+ if(!f.type.startsWith('image/')||f.size>15000000){
+  status.textContent=tr('Выбери фото до 15 МБ.','Choose a photo up to 15 MB.');return;
+ }
+ try{
+  const image=await createImageBitmap(f);
+  if(seq!==selection){image.close();return}
+  bitmap=image;
+  $('cropZoom').value=1;$('cropX').value=$('cropY').value=50;
+  paint();crop.showModal();
+ }catch{status.textContent=tr('Не удалось открыть фото. Попробуй JPG или PNG.','Cannot open this file. Try a JPG or PNG.')}
+};
+crop.onclose=()=>{bitmap?.close();bitmap=null;ctx.clearRect(0,0,320,320)};
+$('cancelCrop').onclick=()=>crop.close();
+function changed(){
+ show();
+ status.textContent=tr('Нажми «Сохранить профиль», чтобы применить изменения.','Save your profile to apply changes.');
+}
+$('applyCrop').onclick=()=>{
+ const next=canvas.toDataURL('image/jpeg',.84);
+ avatar=next.length<160000?next:canvas.toDataURL('image/jpeg',.65);
+ crop.close();changed();
+};
+$('removeAvatar').onclick=()=>{++selection;avatar=null;changed()};
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const button=form.querySelector('button.primary');button.disabled=true;
+ try{
+  const s=await api.current();
+  if(!s||s.user.id!==owner)throw Error(tr('Сначала войди.','Sign in first.'));
+  await api.request('/rest/v1/cityroute_public_profiles?on_conflict=user_id',{method:'POST',auth:true,prefer:'resolution=merge-duplicates',body:{user_id:s.user.id,username:name.value.trim(),avatar}});
+  cache.delete(s.user.id);owner=null;await refresh();
+  status.textContent=tr('Профиль сохранён.','Profile saved.');
+  if(returning)location.href='friends.html?resume';
+ }catch(e){
+  status.textContent=/duplicate|unique/i.test(e.message)?tr('Это имя уже занято.','This username is taken.'):
+  /check constraint/i.test(e.message)?tr('Выбери имя длиной 2–32 символа. Подойдут буквы, цифры, пробел, точка, дефис или _.','Use 2–32 letters, numbers, spaces, dots, hyphens or underscores.'):e.message;
+ }finally{button.disabled=false}
+};
+document.addEventListener('cityroute:auth',refresh);void refresh();
+})();
+
+</script>
+<script data-source="meetups.js">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const api=window.CityRouteCloud,profiles=window.CityRouteProfiles;
+const en=()=>document.body.classList.contains('english');
+const tr=(a,b)=>en()?b:a;
+const ui=(tag,text='',cls='')=>{
+ const el=document.createElement(tag);el.className=cls;el.textContent=text;return el;
+};
+function button(text,action,cls='secondary'){
+ const b=ui('button',text,cls);b.type='button';b.onclick=action;return b;
+}
+const call=(cmd,args={})=>api.request('/rest/v1/rpc/cityroute_meetups',{method:'POST',auth:true,body:{cmd,args}});
+const editor=$('meetEditor'),people=$('meetPeople'),select=$('meetRoute');
+let me=null,walks=[],users=new Map(),busy=false;
+const saved=[];
+try{
+ for(const r of JSON.parse(localStorage.getItem('cityroute-saved-itineraries-v1')||'[]')){
+  if(r?.v!==3||!Array.isArray(r.waypoints)||r.waypoints.length<2)continue;
+  const points=r.waypoints.map(p=>{
+   if(typeof p==='string')return p.trim();
+   const coords=Array.isArray(p)?p:[p?.lat,p?.lng];
+   return coords.length===2&&coords.every(Number.isFinite)?coords.join(','):'';
+  });
+  if(!points.every(Boolean))continue;
+  const url='https://yandex.ru/maps/?'+new URLSearchParams({rtext:points.join('~'),rtt:r.transport==='transit'?'mt':'pd'});
+  if(url.length<=3000)saved.push({id:String(r.id),url,title:[r.start,r.loop?r.start:r.finish||r.stops?.at(-1)?.name].filter(Boolean).join(' → ')||r.city});
+ }
+}catch{}
+const tiers=[
+ [90,'👑','Легенда','Legend'],[75,'⭐','Человек слова','True to their word'],
+ [50,'💬','Балабол','Big talker'],[25,'☁️','Воздухан','Cloud chaser'],[0,'🌀','Вентилятор','Wind machine']
+];
+const rankOf=g=>g.total<3?null:tiers.find(([min])=>g.hits*100>=g.total*min);
+const replies=()=>({waiting:tr('Ждём ответ','Pending'),yes:tr('Иду','Going'),maybe:tr('Пока не знаю','Maybe'),no:tr('Не могу','Can’t go')});
+function name(id){return users.get(id)?.username||tr('Участник','Member')}
+function face(id,tier){
+ const wrap=ui('div','','meet-face'),src=users.get(id)?.avatar;
+ if(src){
+  const img=ui('img');img.src=src;img.alt='';wrap.append(img);
+ }else wrap.textContent=name(id).slice(0,1).toUpperCase();
+ if(tier){
+  if(tier===tiers[4]&&src)wrap.append(ui('i','','nose'));
+  const badge=ui('span',tier[1],'meet-badge'+(tier===tiers[0]?' crown':''));
+  badge.setAttribute('aria-hidden','true');wrap.append(badge);
+ }
+ return wrap;
+}
+function fail(err){
+ const messages={
+  unknown_guest:tr('Проверь имена. Не добавляй своё имя и повторы.','Check usernames and remove duplicates or your own name.'),
+  guests_required:tr('Укажи от 1 до 12 друзей.','Invite 1–12 people.'),
+  invalid_time:tr('Выбери будущее время в пределах года.','Choose a date within the next year.'),
+  daily_limit:tr('Сегодня достигнут лимит встреч.','Daily meetup limit reached.'),
+  action_denied:tr('Время встречи прошло или действие недоступно. Обнови список.','Action unavailable. Refresh your meetups.'),
+  walk_unavailable:tr('Встреча уже недоступна.','Meetup no longer available.')
+ };
+ const message=Object.entries(messages).find(([key])=>err.message.includes(key))?.[1];
+ $(editor.open?'meetError':'meetMessage').textContent=message||tr('Не удалось связаться с сервером. Обнови список и проверь вход.','Unable to sync. Refresh or check your login.');
+}
+async function load(){
+ if(busy)return;
+ busy=true;$('meetReload').disabled=true;
+ try{
+  me=(await api.current())?.user.id;
+  walks=me?await call('list'):[];
+  const ids=[...new Set([me,...walks.flatMap(w=>[w.host,...w.members.map(m=>m.id)])].filter(Boolean))];
+  for(let i=0;i<ids.length;i+=40)users=await profiles.profiles(ids.slice(i,i+40));
+  $('meetMessage').textContent='';render();
+ }catch(e){fail(e)}finally{busy=false;$('meetReload').disabled=false}
+}
+async function change(cmd,args){
+ if(busy)return;
+ busy=true;
+ $('meetSend').disabled=true;
+ try{
+  await call(cmd,args);
+  if(cmd==='create'){
+   editor.close();$('meetForm').reset();tab(false);
+   try{sessionStorage.removeItem('meet-draft')}catch{}
+   history.replaceState(null,'',location.pathname);
+  }
+ }catch(e){fail(e);return}finally{busy=false;$('meetSend').disabled=false}
+ await load();
+}
+function person(id,detail,tier){
+ const line=ui('div','','meet-person'),copy=ui('div','','meet-copy');
+ copy.append(ui('strong',name(id)),ui('small',detail));line.append(face(id,tier),copy);return line;
+}
+function renderWalk(w){
+ const host=w.host===me,card=ui('article','','card meet-card'),when=new Date(w.starts);
+ const over=w.past||when.getTime()<=Date.now();
+ const date=when.toLocaleString(en()?'en-GB':'ru-RU',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ card.append(ui('div',date,'meet-date'),ui('h3',w.title),ui('p',w.meeting,'meeting-place'));
+ if(w.cancelled){card.append(ui('small',tr('Отменено','Cancelled')));return card}
+ const summary=host?tr('Ты организатор','You’re hosting'):tr('Приглашает ','Hosted by ')+name(w.host);
+ card.append(ui('small',summary+' · '+tr('Подтвердили ','Going ')+w.going));
+ if(w.route?.startsWith('https://yandex.ru/maps/?')){
+  const link=ui('a',tr('Маршрут в Яндексе','Route in Yandex Maps'),'meet-link');
+  link.href=w.route;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+ }
+ if(host){
+  for(const g of w.members){
+   const line=person(g.id,replies()[g.reply]);
+   if(over&&g.reply==='yes'){
+    const marks=ui('div','','meet-choice');
+    for(const [value,text] of [[true,tr('Был','Came')],[false,tr('Не был','Missed')]]){
+     const b=button(text,()=>change('attendance',{walk:w.id,person:g.id,attended:g.attended===value?null:value}));
+     b.setAttribute('aria-pressed',String(g.attended===value));marks.append(b);
+    }
+    line.append(marks);
+   }
+   card.append(line);
+  }
+  if(!over)card.append(button(tr('Отменить встречу','Cancel meetup'),()=>{
+   if(confirm(tr('Отменить встречу для всех?','Cancel for everyone?')))change('cancel',{walk:w.id});
+  },'meet-link'));
+ }else{
+  const mine=w.members[0];
+  const row=person(w.host,tr('Твой ответ · ','Your reply · ')+replies()[mine.reply]);
+  card.append(row);
+  if(!over){
+   const options=ui('div','','meet-choice');
+   for(const reply of ['yes','maybe','no']){
+    const b=button(replies()[reply],()=>change('reply',{walk:w.id,reply}));
+    b.setAttribute('aria-pressed',String(mine.reply===reply));options.append(b);
+   }
+   card.append(options);
+  }
+ }
+ return card;
+}
+function render(){
+ const list=$('meetList'),rank=$('ranking'),guide=$('rankGuide');
+ const wasOpen=list.querySelector('.meet-past')?.open;
+ list.replaceChildren();rank.replaceChildren();guide.replaceChildren();
+ const friends=new Map(),past=[],next=[];
+ for(const w of walks){
+  const over=w.past||Date.parse(w.starts)<=Date.now();
+  (over||w.cancelled?past:next).push(w);
+  if(w.cancelled)continue;
+  for(const g of w.members){
+   if(g.reply!=='yes')continue;
+   const id=w.host===me?g.id:w.host;
+   if(!friends.has(id))friends.set(id,{id,total:0,hits:0});
+   if(over&&w.host===me&&g.attended!==null){
+    const score=friends.get(id);score.total++;score.hits+=Number(g.attended);
+   }
+  }
+ }
+ if(!me||!users.get(me)){
+  const login=ui('a',me?tr('Задать имя профиля','Set a username'):tr('Войти в аккаунт','Sign in'),'meet-link');
+  login.href='account.html?return=meetups';
+  const notice=ui('div','','card meet-notice');
+  notice.append(ui('strong',tr('Вместе интереснее','Better together')),ui('p',tr('Для приглашений нужен аккаунт с именем. Здесь появятся встречи и ответы друзей.','Invitations need a named profile. See plans and replies here.'),'meet-hint'),login);
+  list.append(notice);
+ }else if(!next.length){
+  list.append(ui('p',tr('Пока нет планов. Позови друзей по имени из профиля CityRoute.','No plans yet. Invite friends by CityRoute username.'),'card meet-notice'));
+ }
+ next.forEach(w=>list.append(renderWalk(w)));
+ if(past.length){
+  const section=ui('details','','meet-past');
+  section.append(ui('summary',tr('Прошедшие и отменённые','Past and cancelled')+' · '+past.length));
+  section.open=wasOpen??past.some(w=>!w.cancelled&&w.host===me&&w.members.some(g=>g.reply==='yes'&&g.attended===null));
+  for(const w of past.reverse())section.append(renderWalk(w));
+  list.append(section);
+ }
+ const sorted=[...friends.values()].sort((a,b)=>(b.total?b.hits/b.total:-1)-(a.total?a.hits/a.total:-1)||b.total-a.total);
+ const quick=$('quickGuests');quick.replaceChildren();
+ for(const friend of sorted){
+  const tier=rankOf(friend),id=friend.id;
+  const label=tier?tier[en()?3:2]:tr('Пока без ранга','No badge yet');
+  const line=person(id,label+' · '+friend.hits+'/'+friend.total,tier);
+  if(friend.total)line.append(ui('strong',Math.floor(friend.hits*100/friend.total)+'%','meet-percent'));
+  if(users.get(id)){
+   const invite=button('+',()=>openPlan(name(id)));
+   invite.setAttribute('aria-label',tr('Позвать ','Invite ')+name(id));line.append(invite);
+   quick.append(button(name(id),()=>{
+    const names=guestNames();if(!names.includes(name(id)))people.value=[...names,name(id)].join(', ');
+   }));
+  }
+  rank.append(line);
+ }
+ if(!sorted.length)rank.append(ui('p',tr('Когда кто-то примет приглашение, здесь появится ваша компания.','Your group appears here after an invitation is accepted.'),'card meet-notice'));
+ tiers.forEach(([min,icon,ru,eng],i)=>{
+  const line=ui('div','','meet-line');
+  line.append(ui('span',icon+'  '+tr(ru,eng)),ui('strong',min+'–'+(i?tiers[i-1][0]-1:100)+'%'));
+  guide.append(line);
+ });
+ updateLabels();
+}
+function updateLabels(){
+ $('meetSend').textContent=!me?tr('Войти для приглашения','Sign in to invite'):!users.get(me)?tr('Настроить профиль','Set up profile'):tr('Отправить приглашения','Send invitations');
+ select.options[0].textContent=tr('Без маршрута','No route');
+ $('meetName').placeholder=tr('Например, вечер в парке','An evening in the park');
+ $('meetPlace').placeholder=tr('Город и место встречи','City and meeting point');
+ people.placeholder=tr('Имена профилей через запятую','Usernames separated by commas');
+}
+function guestNames(){return people.value.split(',').map(x=>x.trim()).filter(Boolean)}
+select.add(new Option('',''));
+for(const r of saved)select.add(new Option(r.title,r.id));
+select.onchange=()=>{
+ const route=saved.find(r=>r.id===select.value);
+ const link=$('routePreview');link.hidden=!route;
+ if(route)link.href=route.url;else link.removeAttribute('href');
+};
+function openPlan(guest='',route=''){
+ $('meetError').textContent='';
+ if(guest)people.value=guest;
+ if(route&&saved.some(r=>r.id===route))select.value=route;
+ select.onchange();updateLabels();editor.showModal();
+}
+$('newMeet').onclick=()=>openPlan();
+$('closeMeet').onclick=()=>editor.close();
+$('meetForm').onsubmit=e=>{
+ e.preventDefault();
+ const title=$('meetName').value.trim(),meeting=$('meetPlace').value.trim(),date=$('meetDate').value;
+ const guests=guestNames(),starts=new Date(date);
+ const invalid=message=>{$('meetError').textContent=message};
+ if(!title||!meeting||!guests.length||guests.length>12)return invalid(tr('Заполни название, место и имена 1–12 друзей.','Enter a title, place and 1–12 guests.'));
+ if(starts>new Date().setFullYear(new Date().getFullYear()+1))return invalid(tr('Выбери дату в пределах года.','Choose a date within one year.'));
+ if(!(starts>Date.now()))return invalid(tr('Выбери время в будущем.','Choose a future time.'));
+ if(!me||!users.get(me)){
+  try{sessionStorage.setItem('meet-draft',JSON.stringify({title,meeting,date,guests,route:select.value}))}catch{}
+  location.href='account.html?return=meetups';return;
+ }
+ change('create',{title,meeting,starts:starts.toISOString(),guests,route:saved.find(r=>r.id===select.value)?.url||null});
+};
+function tab(rank){
+ $('rankPage').hidden=!rank;$('planPage').hidden=rank;
+ $('rankTab').setAttribute('aria-pressed',String(rank));$('planTab').setAttribute('aria-pressed',String(!rank));
+}
+$('planTab').onclick=()=>tab(false);
+$('rankTab').onclick=()=>tab(true);
+$('meetReload').onclick=load;
+$('language').addEventListener('click',()=>queueMicrotask(render));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editor.open)load()});
+setInterval(()=>{if(!document.hidden&&!editor.open)load()},60000);
+updateLabels();
+load().then(()=>{
+ const params=new URLSearchParams(location.search);
+ if(params.has('invite')){
+  let guest='';
+  try{guest=sessionStorage.getItem('meet-guest')||'';sessionStorage.removeItem('meet-guest')}catch{}
+  openPlan(guest);
+ }else if(params.has('route'))openPlan('',params.get('route'));
+ else if(params.has('resume')){
+  try{
+   const draft=JSON.parse(sessionStorage.getItem('meet-draft'));
+   if(draft){
+    $('meetName').value=draft.title;$('meetPlace').value=draft.meeting;$('meetDate').value=draft.date;
+    openPlan(draft.guests.join(', '),draft.route);
+   }
+  }catch{}
+ }
+});
+})();
+
+</script></body></html>

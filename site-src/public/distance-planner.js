@@ -66,6 +66,7 @@
   const r=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':'CityRoute-school-project'},body:JSON.stringify(input),signal:combined});
   if(!r.ok)throw Error('Walking router HTTP '+r.status);
   const json=await r.json();
+  globalThis.document?.getElementById?.('osmCredit')?.removeAttribute('hidden');
   const length=Number(json.trip?.summary?.length);
   if(!Number.isFinite(length)||length<=0)throw Error('Invalid pedestrian route length');
   return {km:length,minutes:Math.round(Number(json.trip?.summary?.time||length/4.5*3600)/60)};

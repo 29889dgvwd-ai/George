@@ -1,7 +1,45 @@
-<main class="news-page community-main">
-<div class="page-heading"><a class="back-link" href="index.html"><span class="ru">← К маршрутам</span><span class="en">← Back to walks</span></a><h1><span class="ru">Город в историях</span><span class="en">City stories</span></h1></div>
-<form id="postForm" class="surface composer"><h2><span class="ru">Поделиться прогулкой</span><span class="en">Share a walk</span></h2><label class="sr-only" for="postBody"><span class="ru">Твоя история</span><span class="en">Your story</span></label><textarea id="postBody" maxlength="3000" required placeholder="Что интересного ты увидел?"></textarea>
-<div class="attachment-row"><label class="media-tile" for="postPhoto"><input class="media-input" id="postPhoto" type="file" accept="image/*,video/mp4,video/quicktime,video/webm"><span class="tile-plus" aria-hidden="true">+</span><span class="tile-caption"><span class="ru">Фото / видео</span><span class="en">Photo / video</span></span></label><div id="mediaPreview" class="media-preview" hidden></div></div>
-<div class="attachment-meta"><span id="mediaName" class="muted"></span><button id="removeMedia" class="text-button" type="button" hidden><span class="ru">Убрать</span><span class="en">Remove</span></button></div>
-<div class="composer-footer"><p class="muted"><span class="ru">Видно всем · видео до 20 МБ</span><span class="en">Public · videos up to 20 MB</span></p><button class="primary" type="submit"><span class="ru">Опубликовать</span><span class="en">Publish</span></button></div></form>
-<p id="newsStatus" role="status"></p><div class="feed-heading"><h2><span class="ru">Лента прогулок</span><span class="en">Latest walks</span></h2><button class="text-button" id="refreshNews" type="button"><span class="ru">Обновить ↻</span><span class="en">Refresh ↻</span></button></div><section id="newsFeed" aria-live="polite"></section></main>
+<main class="news-page community-main" data-view="chat">
+ <div class="wall-header">
+  <h1 class="sr-only"><span class="ru">Общий чат и стена</span><span class="en">Group chat and wall</span></h1>
+  <div class="wall-views" role="group" aria-label="Вид / View">
+   <button id="chatView" aria-pressed="true"><span class="ru">Чат</span><span class="en">Chat</span></button>
+   <button id="wallView" aria-pressed="false"><span class="ru">Стена</span><span class="en">Wall</span></button>
+  </div>
+  <button id="galleryToggle" aria-label="Галерея / Gallery" aria-pressed="false">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+  </button>
+  <button id="refreshNews" aria-label="Обновить / Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v6h-6M20 11a8 8 0 1 0-1.3 6"/></svg></button>
+  <button id="writePost" aria-haspopup="dialog"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="ru">Запись</span><span class="en">Post</span></button>
+ </div>
+ <section id="newsFeed" aria-label="Переписка / Conversation" tabindex="0"><p class="feed-empty"><span class="ru">Загружаем сообщения…</span><span class="en">Loading messages…</span></p></section>
+ <section id="wallGallery" hidden aria-label="Фотографии / Photos"></section>
+ <div class="compose-dock">
+  <button type="button" id="showNew" hidden><span class="ru">Новые сообщения ↓</span><span class="en">New messages ↓</span></button>
+  <p id="newsStatus" role="status"></p>
+  <form id="postForm">
+   <div class="attachment-meta" hidden>
+    <div id="mediaPreview" class="media-preview" hidden></div>
+    <span id="mediaName"></span>
+    <button id="removeMedia" type="button" hidden aria-label="Убрать / Remove">×</button>
+   </div>
+   <div class="chat-input">
+    <label class="paperclip" for="postPhoto" title="Фото или видео / Photo or video">
+     <input class="media-input" id="postPhoto" type="file" accept="image/*,video/mp4,video/quicktime,video/webm" aria-label="Фото или видео / Photo or video">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m20 11-8.5 8.5a6 6 0 0 1-8.5-8.4l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.9l8-8"/></svg>
+     <span class="attachment-label"><span class="ru">Фото / видео</span><span class="en">Photo / video</span></span>
+    </label>
+    <textarea id="postBody" rows="1" maxlength="3000" required aria-label="Сообщение / Message" placeholder="Написать сообщение…"></textarea>
+    <button class="send-message" type="submit" aria-label="Отправить / Send" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4m-7 7 7-7 7 7"/></svg><span class="publish-label"><span class="ru">Опубликовать</span><span class="en">Publish</span></span></button>
+   </div>
+   <div class="visibility-note"><span class="ru">Сообщения видны всем · Видео до 20 МБ</span><span class="en">Messages are public · Videos up to 20 MB</span></div>
+  </form>
+ </div>
+ <dialog id="postEditor" aria-labelledby="editorTitle">
+  <div class="editor-heading"><h2 id="editorTitle"><span class="ru">Новая запись</span><span class="en">New post</span></h2>
+   <button id="closeEditor" aria-label="Закрыть / Close">×</button></div>
+ </dialog>
+ <dialog id="photoViewer" aria-label="Просмотр фото / Photo viewer">
+  <button aria-label="Закрыть / Close">×</button>
+  <img alt="">
+ </dialog>
+</main>

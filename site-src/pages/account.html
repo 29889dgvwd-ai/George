@@ -1,13 +1,41 @@
 <main class="account-page community-main">
 <div class="page-heading"><a class="back-link" href="index.html"><span class="ru">← К маршрутам</span><span class="en">← Back to walks</span></a><h1><span class="ru">Мой профиль</span><span class="en">My profile</span></h1></div>
+<div id="avatarHint" class="surface" hidden>
+ <strong><span class="ru">Фото и имя профиля</span><span class="en">Photo and username</span></strong>
+ <p class="muted"><span class="ru">Войди, чтобы добавить аватарку и получать приглашения на прогулки.</span><span class="en">Sign in to add a photo and receive invitations.</span></p>
+ <a href="#pgAuthForm"><span class="ru">Войти или создать аккаунт</span><span class="en">Sign in or create an account</span></a>
+</div>
 <section id="publicProfile" class="surface profile-card" hidden>
 <form id="profileForm">
-<div class="profile-identity"><div class="avatar-editor">
-<label class="media-tile avatar-tile" for="profileAvatar"><input class="media-input" id="profileAvatar" type="file" accept="image/*"><img id="avatarPreview" alt="" hidden><span class="tile-plus" aria-hidden="true">+</span><span class="sr-only"><span class="ru">Выбрать аватар</span><span class="en">Choose avatar</span></span></label>
-<button class="text-button" id="removeAvatar" type="button" hidden><span class="ru">Убрать</span><span class="en">Remove</span></button></div>
-<div class="profile-name"><label for="profileName"><span class="ru">Имя пользователя</span><span class="en">Username</span></label><input id="profileName" minlength="2" maxlength="32" required autocomplete="nickname" placeholder="Username"><p class="muted"><span class="ru">Так тебя видят в новостях и комментариях.</span><span class="en">Your name in posts and comments.</span></p></div></div>
-<button class="primary profile-save"><span class="ru">Сохранить</span><span class="en">Save changes</span></button>
-</form><p id="profileStatus" role="status"></p></section>
-<div class="profile-shortcuts"><a class="walks-shortcut" href="walks.html"><span class="ru">Твои маршруты</span><span class="en">Your routes</span><strong><span class="ru">Мои прогулки</span><span class="en">Saved walks</span></strong><span class="shortcut-arrow" aria-hidden="true">↗</span></a><a class="surface news-shortcut" href="news.html"><span aria-hidden="true">↗</span><strong><span class="ru">Новости</span><span class="en">Community</span></strong><span class="muted"><span class="ru">Истории и фотографии</span><span class="en">Stories and photos</span></span></a></div>
+ <div class="profile-identity">
+  <button type="button" id="avatarPick" aria-label="Выбрать фото / Choose photo">
+   <img id="avatarPreview" alt="" hidden><span id="avatarInitial" aria-hidden="true">+</span>
+   <span class="camera-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></span>
+  </button>
+  <input id="profileAvatar" type="file" accept="image/*" hidden>
+  <div class="avatar-controls">
+   <button id="chooseAvatar" class="secondary" type="button"><span class="ru">Выбрать фото</span><span class="en">Choose photo</span></button>
+   <button id="removeAvatar" type="button" hidden><span class="ru">Убрать фото</span><span class="en">Remove photo</span></button>
+  </div>
+ </div>
+ <div class="profile-name"><label for="profileName"><span class="ru">Имя в CityRoute</span><span class="en">CityRoute username</span></label>
+ <input id="profileName" minlength="2" maxlength="32" required autocomplete="nickname" placeholder="Username">
+ <p class="muted"><span class="ru">Имя и фото видны всем. По этому имени друзья смогут пригласить тебя на прогулку.</span><span class="en">Your name and photo are public. Friends can invite you by this name.</span></p></div>
+ <button class="primary profile-save"><span class="ru">Сохранить профиль</span><span class="en">Save profile</span></button>
+</form>
+<p id="profileStatus" role="status"></p>
+<a id="backToMeet" href="friends.html?resume" hidden><span class="ru">Вернуться к встречам</span><span class="en">Back to meetups</span></a>
+</section>
+<dialog id="avatarCrop" aria-labelledby="cropTitle">
+ <h2 id="cropTitle"><span class="ru">Выбери кадр</span><span class="en">Adjust photo</span></h2>
+ <canvas id="cropCanvas" width="320" height="320"></canvas>
+ <label><span class="ru">Масштаб</span><span class="en">Zoom</span><input id="cropZoom" type="range" min="1" max="3" step=".05" value="1"></label>
+ <label><span class="ru">По горизонтали</span><span class="en">Horizontal</span><input id="cropX" type="range" min="0" max="100" value="50"></label>
+ <label><span class="ru">По вертикали</span><span class="en">Vertical</span><input id="cropY" type="range" min="0" max="100" value="50"></label>
+ <div><button type="button" class="secondary" id="cancelCrop"><span class="ru">Отмена</span><span class="en">Cancel</span></button>
+ <button type="button" class="primary" id="applyCrop"><span class="ru">Готово</span><span class="en">Done</span></button></div>
+</dialog>
 <!-- ACCOUNT -->
+<div class="profile-shortcuts"><a class="walks-shortcut" href="walks.html"><span class="ru">Твои маршруты</span><span class="en">Your routes</span><strong><span class="ru">Мои прогулки</span><span class="en">Saved walks</span></strong><span class="shortcut-arrow" aria-hidden="true">↗</span></a><a class="surface news-shortcut" href="news.html#wall"><span aria-hidden="true">↗</span><strong><span class="ru">Чат и стена</span><span class="en">Chat and wall</span></strong><span class="muted"><span class="ru">Истории и фотографии</span><span class="en">Stories and photos</span></span></a></div>
+
 </main>

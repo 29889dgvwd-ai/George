@@ -1,0 +1,38 @@
+<main id="meetups">
+ <div class="meet-line"><h1><span class="ru">Друзья</span><span class="en">Friends</span></h1>
+ <button id="meetReload" type="button" class="secondary" aria-label="Обновить / Refresh">↻</button></div>
+ <div class="meet-tabs">
+  <button id="planTab" aria-pressed="true"><span class="ru">Встречи</span><span class="en">Meetups</span></button>
+  <button id="rankTab" aria-pressed="false"><span class="ru">Рейтинг</span><span class="en">Ranking</span></button>
+ </div>
+ <p id="meetMessage" role="status"></p>
+ <section id="planPage">
+  <button id="newMeet" class="primary"><span aria-hidden="true">＋</span><span class="ru">Позвать на прогулку</span><span class="en">Plan a meetup</span></button>
+  <div id="meetList"></div>
+  <a class="meet-shortcut" href="walks.html"><span class="ru">Мои прогулки</span><span class="en">My walks</span><span aria-hidden="true">→</span></a>
+ </section>
+ <section id="rankPage" hidden>
+  <p class="meet-hint"><span class="ru">Твой личный рейтинг. Только ты видишь эти оценки и значки.</span><span class="en">Only you can see these scores and badges.</span></p>
+  <div id="ranking"></div>
+  <section class="card rank-guide">
+   <h2><span class="ru">Как считаются баллы</span><span class="en">How it works</span></h2>
+   <p class="meet-hint"><span class="ru">После старта отмечай, кто пришёл. Считаем долю посещений только среди тех, кто ответил «Иду». Ранг появится после трёх отметок.</span><span class="en">After the start, mark who showed up. Only confirmed plans count. Badges appear after three check-ins.</span></p>
+   <div id="rankGuide"></div>
+  </section>
+ </section>
+ <dialog id="meetEditor" aria-labelledby="meetTitle">
+  <form id="meetForm">
+   <div class="meet-line"><h2 id="meetTitle"><span class="ru">Новая встреча</span><span class="en">New meetup</span></h2><button id="closeMeet" type="button" aria-label="Закрыть / Close">×</button></div>
+   <label><span class="ru">Название</span><span class="en">Title</span><input id="meetName" required maxlength="80" placeholder="Например, вечер в парке"></label>
+   <label><span class="ru">Когда · твоё местное время</span><span class="en">When · your local time</span><input id="meetDate" type="datetime-local" required></label>
+   <label><span class="ru">Где встречаемся</span><span class="en">Meeting point</span><input id="meetPlace" required maxlength="160" placeholder="Город и место встречи"></label>
+   <label><span class="ru">Маршрут</span><span class="en">Route</span><select id="meetRoute"></select></label>
+   <a id="routePreview" target="_blank" rel="noopener noreferrer" hidden><span class="ru">Проверить маршрут в Яндексе</span><span class="en">Check route in Yandex</span></a>
+   <label><span class="ru">Кого зовём</span><span class="en">Guests</span><input id="meetPeople" maxlength="410" autocomplete="off" placeholder="Имена профилей через запятую"></label>
+   <div id="quickGuests"></div>
+   <small class="meet-hint"><span class="ru">До 12 друзей. Укажи имена из CityRoute. Приглашённые увидят место, время и все точки выбранного маршрута.</span><span class="en">Up to 12 CityRoute usernames. Guests can see the meeting point, time and every stop on the selected route.</span></small>
+   <p id="meetError" role="status"></p>
+   <button id="meetSend" class="primary" type="submit"></button>
+  </form>
+ </dialog>
+</main>

@@ -61,11 +61,12 @@ try{
   return route.abort()
  });
  await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ await page.locator('.map-consent button').click();
  await page.locator('.cookie-actions button').nth(1).click();
  assert.equal(await page.locator('#yandexWidget').getAttribute('src'),null,'Declining cookies prevents map load');
  await page.addStyleTag({content:'html{scroll-behavior:auto!important}'});
  assert(await page.locator('#cloudAccountDialog').isHidden(),'Account form does not extend the home page');
- await page.locator('nav #accountButton').click();
+ await page.locator('header #accountButton').click();
  assert(await page.locator('#postgresPanel').isVisible(),'Account opens from the top navigation');
  assert(await page.locator('#pgAuthForm').isVisible(),'Account login must be optional and available');
  const buttons=await page.evaluate(()=>['pgLogin','pgSignup'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:r.width,height:r.height,radius:s.borderRadius};}));
@@ -81,7 +82,8 @@ try{
  assert((await page.locator('#accountButton').innerText()).includes('Аккаунт'),'Header reflects signed-in account');
  const png=await page.evaluate(()=>document.createElement('canvas').toDataURL());
  const img={name:'avatar.png',mimeType:'image/png',buffer:Buffer.from(png.split(',')[1],'base64')};
- const chooser=page.waitForEvent('filechooser');await page.locator('#profileAvatar').click();await (await chooser).setFiles(img);await page.locator('#avatarPreview').waitFor({state:'visible'});
+ const chooser=page.waitForEvent('filechooser');await page.locator('#chooseAvatar').click();await (await chooser).setFiles(img);
+ await page.locator('#applyCrop').click();await page.locator('#avatarPreview').waitFor({state:'visible'});
  await page.locator('#profileName').fill('Георгий');
  await page.locator('#profileForm button.primary').click();
  await page.waitForFunction(()=>document.getElementById('profileStatus').textContent.includes('сохранён'));
@@ -116,7 +118,7 @@ try{
  await page.goto(origin+'/');
  for(const path of ['walks.html','friends.html']){
   await page.goto(origin+'/'+path);
-  await page.locator('nav #accountButton').click();
+  await page.locator('header #accountButton').click();
   assert(await page.locator('#pgAuthForm').isVisible(),'Account available on '+path);
   assert(await page.locator('#pgSaveSettings').isHidden(),'Planner-only settings hidden on '+path);
   await page.goto(origin+'/');
@@ -127,14 +129,14 @@ try{
   window.CityRouteAssistantRoute=async()=>({ok:true,url:'https://yandex.ru/maps/?rtext=55.75,37.61~55.76,37.62'});
   window.Worker=class {postMessage(){queueMicrotask(()=>this.onmessage({data:{result:{intent:'faq',lang:'ru',topic:'filters'}}}))}terminate(){}};
  });
- await page.locator('.cr-ai-launch').click();
+ await page.locator('nav [data-page=chat]').click();
  await page.locator('.cr-ai-row input').fill('парк и кофе на 2 часа');
  await page.locator('.cr-ai-row button').click();
  await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Откуда'));
  await page.locator('.cr-ai-row input').fill('Красная площадь');
  await page.locator('.cr-ai-row button').click();
  await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Показать маршрут на странице'));
- assert(await page.locator('.cr-ai-panel').isHidden(),'Successful route opens map without chat covering it');await page.locator('.cr-ai-launch').click();
+ assert(await page.locator('.cr-ai-panel').isHidden(),'Successful route opens map without chat covering it');await page.locator('nav [data-page=chat]').click();
  assert.equal(await page.locator('#startPoint').inputValue(),'Красная площадь');
  assert(await page.locator('[data-preference="parks"]').isChecked());
  assert(await page.locator('[data-preference="cafe"]').isChecked());

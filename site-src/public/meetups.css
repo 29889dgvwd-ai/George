@@ -1,0 +1,55 @@
+#meetups{max-width:730px;padding-top:10px}
+#meetups h1{font-size:clamp(30px,5vw,42px);line-height:1.16;letter-spacing:-.05em;margin:0}
+#meetups h2,#meetups h3{margin:0;line-height:1.25;letter-spacing:-.03em}
+#meetups h2{font-size:21px}
+#meetups h3{font-size:20px;margin-top:8px}
+#meetups .card{padding:20px;margin:14px 0;overflow-wrap:anywhere}
+.meet-line,.meet-person,.meet-choice,#quickGuests,.meet-tabs{display:flex;align-items:center;gap:8px}
+.meet-line{justify-content:space-between}
+#meetups button{cursor:pointer;min-height:44px;font-weight:700;font-size:14px;border:0;border-radius:22px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.25}
+#meetups button:disabled{opacity:.55}
+#meetups #meetReload,#meetups #closeMeet,#meetups .meet-person>button{width:42px;height:42px;min-height:42px;background:var(--soft);color:var(--accent);font-size:22px;padding:0}
+.meet-tabs{padding:4px;background:var(--soft);border-radius:26px;margin:20px 0}
+#meetups .meet-tabs button{flex:1;background:none;color:var(--muted)}
+#meetups .meet-tabs [aria-pressed=true]{color:var(--accent);background:var(--card);box-shadow:0 2px 6px #19311b10}
+#meetups #newMeet,#meetups #meetSend{width:100%;min-height:52px;font-size:16px;border-radius:17px}
+#newMeet span:first-child{font-size:24px}
+#meetMessage:empty,#meetError:empty,#quickGuests:empty{display:none}
+#meetMessage,#meetError{color:var(--muted);background:var(--soft);padding:12px;border-radius:14px;font-size:14px}
+.meet-notice{text-align:center}
+.meet-notice strong{display:block;font-size:20px}
+.meet-hint,#meetups small{display:block;font-size:14px;line-height:1.5;color:var(--muted)}
+.meet-link,#meetups button.meet-link,.meet-shortcut,#routePreview{color:var(--accent);display:inline-flex;align-items:center;min-height:42px;background:none;border:0;padding:0;font-size:14px;font-weight:700;text-decoration:none}
+.meet-shortcut{width:100%;justify-content:space-between}
+.meet-date{font-weight:750;color:var(--accent);font-size:15px}
+.meeting-place{margin:6px 0;font-size:16px}
+.meet-person{gap:12px;border-top:1px solid var(--line);padding:16px 0;flex-wrap:wrap}
+.meet-card .meet-person{margin-top:12px}
+.meet-card .meet-person+.meet-person{margin-top:0}
+.meet-copy{flex:1;min-width:90px;overflow-wrap:anywhere}
+.meet-face{width:46px;height:46px;flex:none;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;position:relative;font-size:18px;font-weight:800}
+.meet-face img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.meet-badge{position:absolute;bottom:-6px;right:-5px;font-size:20px;line-height:1.1}
+.meet-badge.crown{bottom:auto;top:-17px;left:-5px;right:auto;transform:rotate(-20deg);font-size:25px}
+.meet-percent{font-size:18px;font-weight:800;color:var(--accent)}
+.meet-choice,#quickGuests{flex-wrap:wrap}
+#meetups .meet-choice button,#quickGuests button{font-size:13px;padding:8px 12px}
+#meetups .meet-choice button[aria-pressed=true]{background:var(--button);color:var(--on-button)}
+.meet-past{margin-top:20px}
+.meet-past summary{padding:12px 0}
+#rankGuide .meet-line{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#meetEditor{width:min(500px,100% - 20px);max-width:100%;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;color:var(--text);background:var(--card);border-radius:26px;border:0;margin:auto;padding:20px}
+#meetEditor::backdrop{background:#071d1566;backdrop-filter:blur(4px)}
+#meetForm label{font-size:14px;display:block;font-weight:700;margin:14px 0 0}
+#meetForm input,#meetForm select{display:block;width:100%;height:48px;min-width:0;margin-top:6px;font-size:16px;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--line)}
+#meetForm small,#quickGuests{margin-top:10px}
+#meetSend{margin-top:16px}
+@media(max-width:420px){
+ #meetups .card,#meetEditor{padding:16px}
+ #meetups .meet-person{gap:8px}
+ #meetups .meet-choice{gap:6px}
+ #meetups .meet-choice button{padding:8px 10px}
+ #meetups .meet-person .meet-choice{width:100%}
+ #meetups .meet-person .meet-choice button{flex:1}
+}
+.meet-face .nose{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffb3a5,#de4540 45%,#ad2727);box-shadow:0 1px 3px #4e28284d}

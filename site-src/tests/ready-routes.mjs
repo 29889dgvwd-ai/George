@@ -52,3 +52,19 @@ test('Scenic suggestions remain near the start, obey distance and avoid repeats'
  assert.notEqual(ready.suggest(plans,anchor,{previous:plan.id})?.id,plan.id);
  assert.equal(ready.suggest(plans,anchor,{maxKm:.01}),null);
 });
+
+test('Search matches titles and intermediate stops across languages and punctuation',()=>{
+ const walk=ready.resolve('october-bridge',places.items);
+ assert.ok(ready.matchesSearch(walk,'  ОКТЯБРЮ  мост '));
+ assert.ok(ready.matchesSearch(walk,'Болотная'));
+ assert.ok(ready.matchesSearch(walk,'Red October'));
+ assert.ok(ready.matchesSearch(ready.resolve('art-two',places.items),'ГЭС 2'));
+ assert.ok(ready.matchesSearch(ready.resolve('river',places.items),'воробьевы'));
+ assert.equal(ready.matchesSearch(walk,'Арбат'),false);
+});
+test('Favorites distinguish nearby routes even when area IDs are reused',()=>{
+ const route={id:'area-0',city:'Москва',points:[{lat:55.7,lng:37.5}]};
+ assert.notEqual(ready.favoriteKey(route),ready.favoriteKey({...route,city:'Калуга'}));
+ assert.notEqual(ready.favoriteKey(route),ready.favoriteKey({...route,points:[{lat:55.8,lng:37.5}]}));
+ assert.equal(ready.favoriteKey({...route,id:'north-pier'}),'north-pier');
+});

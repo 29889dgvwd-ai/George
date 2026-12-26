@@ -124,10 +124,20 @@ try{
   await page.goto(origin+'/');
  }
 
+ const modelRequests=[];
+ page.on('request',req=>{
+  if(/qwen|huggingface|transformers|\.onnx/i.test(req.url()))modelRequests.push(req.url());
+ });
+ await page.addInitScript(()=>{
+  window.workerStarts=[];
+  window.Worker=class {constructor(url){window.workerStarts.push(String(url));throw Error('Unexpected worker')}};
+ });
  await page.goto(origin+'/');
  await page.evaluate(()=>{
-  window.CityRouteAssistantRoute=async()=>({ok:true,url:'https://yandex.ru/maps/?rtext=55.75,37.61~55.76,37.62'});
-  window.Worker=class {postMessage(){queueMicrotask(()=>this.onmessage({data:{result:{intent:'faq',lang:'ru',topic:'filters'}}}))}terminate(){}};
+  window.CityRouteAssistantRoute=async stops=>{
+   window.requestedStops=stops;
+   return {ok:true,url:'https://yandex.ru/maps/?rtext=55.75,37.61~55.76,37.62'};
+  };
  });
  await page.locator('nav [data-page=chat]').click();
  await page.locator('.cr-ai-row input').fill('парк и кофе на 2 часа');
@@ -146,7 +156,15 @@ try{
  await page.locator('.cr-ai-row input').fill('Что ты умеешь?');
  await page.locator('.cr-ai-row button').click();
  await page.waitForFunction(()=>document.querySelector('.cr-ai-log').textContent.includes('Я могу настроить'));
- console.log('PASS assistant start follow-up, route handoff, visible chat answers and model response');
+ await page.evaluate(()=>window.CityRouteAssistant.send('что-нибудь необычное'));
+ assert.match(await page.locator('.cr-ai-msg').last().innerText(),/Уточни/);
+ assert(await page.locator('.cr-ai-row button').isEnabled());
+ await page.evaluate(()=>window.CityRouteAssistant.send('От Красная площадь через Зарядье и Парящий мост до Никольская улица'));
+ assert.deepEqual(await page.evaluate(()=>window.requestedStops),['Зарядье','Парящий мост']);
+ assert.equal(await page.locator('#endPoint').inputValue(),'Никольская улица');
+ assert.deepEqual(await page.evaluate(()=>window.workerStarts),[]);
+ assert.deepEqual(modelRequests,[]);
+ console.log('PASS assistant follow-up, chat answers, unknown requests and intermediate stops without model downloads');
 
  assert.equal(errors.length,0,'Uncaught errors: '+errors.join('\n'));
  console.log('PASS: cloud email/password login, owner-only REST payload, explicit PostgreSQL route save, listing, settings, logout.');

@@ -154,14 +154,19 @@ try{
  await page.waitForURL(/index\.html/);
  await page.locator('.cityroute-map-cta').waitFor({state:'visible'});
  check(await page.locator('#startPoint').inputValue()==='Моё местоположение','Saved GPS start restored with readable label');
- await page.locator('label:has([name=routeMode][value=loop])').click({force:true});
+ await page.locator('label:has([name=routeMode][value=loop])').click();
+ check(await page.locator('[name=routeMode][value=loop]').isChecked(),'Loop mode selected');
  await page.locator('#buildReal').click();
- await page.waitForFunction(()=>{const q=new URL(document.getElementById('yandexNav').href);return (q.searchParams.get('rtext')||'').split('~').length>=3;},{timeout:9000});
+ await page.waitForFunction(()=>{
+  const url=new URL(document.getElementById('yandexNav').href);
+  const pts=(url.searchParams.get('rtext')||'').split('~');
+  return pts.length>=3&&pts[0]===pts.at(-1);
+ },null,{timeout:9000});
  link=new URL(await page.locator('#yandexNav').getAttribute('href'));
  const rtext=link.searchParams.get('rtext')?.split('~')||[];
  check(rtext.length>=3,'Round trip includes waypoints');
  check(rtext[0]===rtext.at(-1),'Round trip ends at start');
- await page.locator('label:has([name=routeMode][value=oneway])').click({force:true});
+ await page.locator('label:has([name=routeMode][value=oneway])').click();
  await page.locator('#cityPicker').click();
  check(await page.locator('#cityOptions button').count()>=15,'Tourist cities and manual entry are available');
  await page.locator('#cityOptions button').filter({hasText:'Санкт-Петербург'}).click();

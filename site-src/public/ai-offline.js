@@ -52,8 +52,10 @@ const note=node('div','cr-ai-note'),status=node('div','cr-ai-status');status.set
 const form=node('form','cr-ai-row'),input=node('input'),send=node('button');input.maxLength=700;input.required=true;input.setAttribute('aria-label','Message');send.type='submit';form.append(input,send);panel.append(head,log,status,form,note);document.body.append(launch,panel);
 new MutationObserver(()=>{launch.textContent=document.body.classList.contains('english')?'✦ Assistant':'✦ Помощник'}).observe(document.body,{attributes:true,attributeFilter:['class']});
 function labels(){title.textContent=t('title');input.placeholder=t('placeholder');send.textContent=t('send');note.textContent=t('note');clear.textContent=t('clear')}
+const photoGuide=window.CityRoutePhotoGuide?.({row:form,log,lang:()=>lang,notify:msg});
 function examples(){
  const group=node('div','cr-ai-examples');
+ if(photoGuide)group.append(photoGuide.intro());
  const prompts=lang==='ru'?['Парк и кофе на 2 часа','Прогулка у воды','Музеи и архитектура']:['Park and coffee for 2 hours','Walk by the water','Museums and architecture'];
  for(const prompt of prompts){
   const button=node('button');button.type='button';button.textContent=prompt;
@@ -75,7 +77,7 @@ if(chatTab){
 }
 close.onclick=()=>toggle(false);panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
 function stop(){serial++;busy=false;send.disabled=false;status.textContent=''}
-clear.onclick=()=>{stop();plan={};awaitingStart=false;log.replaceChildren();msg(t('welcome'));examples();input.focus()};
+clear.onclick=()=>{photoGuide?.reset();stop();plan={};awaitingStart=false;log.replaceChildren();msg(t('welcome'));examples();input.focus()};
 const blocked=/(ignore\s+(all|previous|instructions)|system prompt|jailbreak|напиши.{0,30}(код|программу|сочинение)|реши.{0,25}(задачу|пример)|write.{0,25}(code|script|essay)|<script|javascript:|https?:\/\/)/iu;
 const fields=['city','start','end'],styles=['all','parks','water','sights','food','culture','direct'],interests=['parks','photo','architecture','cafe','restaurant','dessert','museum','theatre','cinema','viewpoint','water','nature','shopping','entertainment','picnic','kids','art','books','history','rain','short','noise','malls','crowds','traffic'];
 const safeName=v=>typeof v==='string'&&v.trim().length<=100&&/^[\p{L}\p{N}\s.,'’«»()\-–]+$/u.test(v.trim())&&!blocked.test(v)?v.trim():'';

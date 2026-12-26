@@ -13,7 +13,7 @@ const fix=html=>html
  .replace('<script defer src="social.js"></script>','<script defer src="static-shell.js"></script>')
  .replace(/<dialog id="accountDialog">[\s\S]*?<\/dialog>/g,'')
  .replace('<button id="accountButton" type="button">Войти</button>',accountButton)
- .replace('<script defer src="ai.js"></script>','<script defer src="ai-offline.js"></script>')
+ .replace('<script defer src="ai.js"></script>','<script defer src="photo-guide.js"></script><script defer src="ai-offline.js"></script>')
  .replace(/<a id="aiSignIn"[^>]*>[^<]*<\/a>/g,'<span id="aiSignIn" hidden></span>')
  .replace(/GPT-5\.4 mini переводит пожелания в настройки прогулки\. Для ИИ нужен вход в аккаунт\./g,'Пожелания применяются к настройкам прогулки без регистрации. Для настоящего GPT нужен отдельный сервер.')
  .replace(/GPT-5\.4 mini turns your wishes into walking preferences\. Sign in to use AI\./g,'Your notes adjust the walk filters without a sign-in. Real GPT requires a separate server.')

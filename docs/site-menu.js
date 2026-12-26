@@ -55,7 +55,7 @@ if(nav){
  const isStatic=links[0].getAttribute('href').includes('.html');
  const stories=el('a');stories.href=isStatic?'news.html':'/news';
  links[2].before(stories);
- const chat=el('a');chat.href=links[0].getAttribute('href')+'#assistant';
+ const chat=el('a');chat.href=isStatic?'assistant.html':'/assistant';
  nav.append(chat);
  for(const [a,page,ru,eng] of [[links[0],'home','Главная','Explore'],[links[1],'walks','Прогулки','My walks'],[links[2],'friends','Друзья','Friends'],[stories,'news','Чат','Chat'],[chat,'chat','Помощник','Assistant']]){
   a.dataset.page=page;a.innerHTML=icon(page)+bi(ru,eng);
@@ -69,9 +69,7 @@ if(nav){
  header.append(group);
  menu.prepend(document.getElementById('language'),theme);
  theme.append(el('span',bi('Сменить тему','Switch theme')));
- if(document.body.dataset.page==='home'){
-  chat.onclick=e=>{const launcher=document.querySelector('.cr-ai-launch');if(launcher){e.preventDefault();launcher.click()}};
- }
+ if(isStatic&&document.body.dataset.page==='home'&&location.hash==='#assistant')location.replace(chat.href);
 }
 const hero=document.querySelector('.city-title');
 if(hero){
@@ -88,7 +86,7 @@ for(const link of document.querySelectorAll('.project-nav a[data-page]')){
  if(link.dataset.page===document.body.dataset.page)link.setAttribute('aria-current','page');
 }
 // The chat keeps the composer above the bottom navigation.
-if(document.body.dataset.page==='news'){
+if(['news','chat'].includes(document.body.dataset.page)){
  menu.append(button('Cookies','Cookies',openCookies),button('Данные','Privacy',()=>show('privacy')));
  return;
 }

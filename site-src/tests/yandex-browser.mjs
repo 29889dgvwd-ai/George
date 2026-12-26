@@ -240,7 +240,7 @@ try{
  }
  await page.locator('#gptNotes').fill('От Красная площадь до Парк Зарядье');
  await page.locator('#buildReal').click();
- await page.waitForFunction(()=>document.querySelector('.cr-ai-launch').textContent.includes('Маршрут готов'),{timeout:20000});
+ await page.waitForFunction(()=>document.querySelector('#aiStatus').textContent.includes('Маршрут готов'),null,{timeout:20000});
  check(await page.locator('#startPoint').inputValue()==='Красная площадь','Start is extracted from full request');
  check(await page.locator('#endPoint').inputValue()==='Парк Зарядье','End is extracted from full request');
  const assistantRoute=new URL(await page.locator('#yandexNav').getAttribute('href'));

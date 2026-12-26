@@ -13,7 +13,7 @@ const fix=html=>html
  .replace('<script defer src="social.js"></script>','<script defer src="static-shell.js"></script>')
  .replace(/<dialog id="accountDialog">[\s\S]*?<\/dialog>/g,'')
  .replace('<button id="accountButton" type="button">Войти</button>',accountButton)
- .replace('<script defer src="ai.js"></script>','<script defer src="photo-guide.js"></script><script defer src="ai-offline.js"></script>')
+ .replace('<script defer src="ai.js"></script>','<script defer src="ai-offline.js"></script>')
  .replace(/<a id="aiSignIn"[^>]*>[^<]*<\/a>/g,'<span id="aiSignIn" hidden></span>')
  .replace(/GPT-5\.4 mini переводит пожелания в настройки прогулки\. Для ИИ нужен вход в аккаунт\./g,'Пожелания применяются к настройкам прогулки без регистрации. Для настоящего GPT нужен отдельный сервер.')
  .replace(/GPT-5\.4 mini turns your wishes into walking preferences\. Sign in to use AI\./g,'Your notes adjust the walk filters without a sign-in. Real GPT requires a separate server.')
@@ -49,8 +49,11 @@ for(const name of ['about','news','account']){
  const page='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CityRoute</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="community.css"></head><body class="community-page" data-page="'+name+'">'+header+body+(name==='account'?'':accountModal)+'<script defer src="static-shell.js"></script><script defer src="postgres-client.js"></script><script defer src="postgres-ui.js"></script><script defer src="profile.js"></script><script defer src="community.js"></script></body></html>';
  writeFileSync(join(out,name+'.html'),page);
 }
+const assistant=readFileSync(join(root,'pages/assistant.html'),'utf8');
+const assistantScripts=['static-shell','places-data','place-guide','building-search','photo-guide','ai-offline','postgres-client','postgres-ui'].map(name=>'<script defer src="'+name+'.js"></script>').join('');
+writeFileSync(join(out,'assistant.html'),`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>Помощник · CityRoute</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="assistant.css"></head><body data-page="chat">${home.match(/<header>[\s\S]*?<\/header>/)[0]}${assistant}${accountModal}${assistantScripts}</body></html>`);
 // Refresh asset URLs on every page together, including the generated friends page.
-for(const page of ['index.html','walks.html','friends.html','about.html','news.html','account.html']){
+for(const page of ['index.html','walks.html','friends.html','about.html','news.html','account.html','assistant.html']){
  const file=join(out,page);
  let content=readFileSync(file,'utf8').replace('<script defer src="static-shell.js"></script>','<script defer src="moderation.js"></script><script defer src="site-menu.js"></script><script defer src="static-shell.js"></script><script defer src="winter.js"></script>');
  content=content.replace(/(<iframe id="yandexWidget"[^>]*?) src=/,'$1 data-consent-src=');

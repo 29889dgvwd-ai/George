@@ -19,8 +19,7 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
  row.prepend(camera);row.after(picker);
  function intro(){
   const b=button('',()=>picker.click(),'fg-intro');b.innerHTML=icon;
-  const copy=el('span');copy.append(el('strong','',tr('Узнать место по фото','Identify a landmark')),el('small','',tr('Фото остаётся на устройстве','Photo stays on your device')));
-  b.append(copy);return b;
+  b.append(el('strong','',tr('Узнать по фото','Choose photo')));return b;
  }
  let generation=0,catalog=[],refs;
  const loaded=new Map();
@@ -34,6 +33,22 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
  async function read(name){
   const r=await fetch('guide/'+name+'.json',{cache:'no-cache'});
   if(!r.ok)throw Error('Missing guide asset');return r.json();
+ }
+ const buildings=window.CityBuildings;
+ async function recognizeText(canvas){
+  await script('ocr/tesseract.min');
+  const root=new URL('guide/ocr/',document.baseURI).href;
+  const worker=await window.Tesseract.createWorker('rus',1,{
+   workerPath:root+'worker.min.js',corePath:root+'tesseract-core-lstm.wasm.js',langPath:root,
+   workerBlobURL:false,cachePath:'cityroute-signs'
+  });
+  try{
+   await worker.setParameters({tessedit_pageseg_mode:'11'});
+   const {data}=await worker.recognize(canvas,{}, {text:true,tsv:true});
+   const words=(data.tsv||'').split('\n').map(line=>line.split('\t'))
+    .filter(r=>r[0]==='5'&&Number(r[10])>=55&&/[а-яё]{2}|\d/i.test(r[11])).map(r=>r[11]);
+   return words.join(' ').slice(0,100).trim();
+  }finally{await worker.terminate()}
  }
  async function wiki(language,params){
   const url=new URL('https://'+language+'.wikipedia.org/w/api.php');
@@ -76,8 +91,8 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
  // after the user explicitly chooses to look up that area.
  async function compareArea(gps,language,photo,active){
   const center=gps.lat.toFixed(3)+'|'+gps.lng.toFixed(3);
-  const {pages=[]}=await wiki(language,{generator:'geosearch',ggscoord:center,ggsradius:900,ggslimit:10,
-   prop:'coordinates|pageimages',piprop:'thumbnail',pithumbsize:330,pilimit:10});
+  const {pages=[]}=await wiki(language,{generator:'geosearch',ggscoord:center,ggsradius:720,ggslimit:25,
+   prop:'coordinates|pageimages',piprop:'thumbnail',pithumbsize:330,pilimit:25});
   const options=pages.filter(p=>p.coordinates?.length).map(p=>{
    const {lat,lon}=p.coordinates[0];
    return {...wikiPlace({...p,lat,lon}),d:distance(gps,{lat,lng:lon}),image:p.thumbnail?.source};
@@ -85,7 +100,7 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
   if(!options.length)return {options:await geoWiki(gps,language)};
   if(!window.GuideVision||!active())return {options};
   const refs=[];
-  await Promise.all(options.filter(p=>p.image).slice(0,6).map(async p=>{
+  await Promise.all(options.filter(p=>p.image).slice(0,10).map(async p=>{
    try{
     const url=new URL(p.image);
     if(url.protocol!=='https:'||!['upload.wikimedia.org','thumb.wikimedia.org'].includes(url.hostname))return;
@@ -140,7 +155,7 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
    const links=el('div','fg-links');
    links.append(link(mapLabel(),map(p)),link(tr('О месте ↗','Read more ↗'),p.source));
    show(el('small','fg-label',guess?tr('По фото · похоже на','Photo match · looks like'):tr('Твой выбор','Your selection')),
-    el('h3','',byName(p)),el('p','',lang()==='ru'?p.story:p.storyEn),links);
+    el('h3','',byName(p)),...(p.address?[el('small','fg-info',p.city+' · '+p.address)]:[]),el('p','',lang()==='ru'?p.story:p.storyEn),links);
    nearby(body,p);
    if(!body.querySelector('.fg-place'))body.append(button(tr('Найти рядом в Википедии','Find nearby on Wikipedia'),async e=>{
     const b=e.currentTarget;b.disabled=true;
@@ -152,10 +167,14 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
   const retry=()=>tr('Нет ответа · повторить','No response · retry');
   function options(list,places){
    list.replaceChildren();
-   for(const p of places.slice(0,5)){
-    const b=button(byName(p),()=>p.pageid?article(p):story(p),'fg-choice');
-    b.append(el('span','',Number.isFinite(p.d)?units(p.d)+' ›':'›'));list.append(b);
+   for(const p of places.slice(0,24)){
+    const b=button('',()=>p.osm?building(p,places):p.pageid?article(p):story(p),'fg-choice');
+    const copy=el('span','fg-choice-copy');copy.append(el('strong','',byName(p)));
+    const detail=[p.city,p.address!==p.name?p.address:null,p.pageid?'Wikipedia':null].filter(Boolean).join(' · ');
+    if(detail)copy.append(el('small','',detail));
+    b.append(copy,el('span','',Number.isFinite(p.d)?units(p.d)+' ›':'›'));list.append(b);
    }
+   if(places.some(p=>p.osm))list.append(osmCredit());
   }
   async function article(p){
    show(el('p','',tr('Ищу справку…','Looking up the article…')),change());
@@ -179,33 +198,139 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
     }
    }catch{if(key===revision)show(el('p','',retry()),button(byName(p),()=>article(p)),change())}
   }
-  function choose(reason){
+  function osmCredit(){
+   const a=link('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright');
+   a.classList.add('fg-credit');return a;
+  }
+  async function building(place,results){
+   const parts=el('div','district-facts'),links=el('div','fg-links');
+   const title=el('h3','',place.name);
+   links.append(link(mapLabel(),map(place)),link('OpenStreetMap','https://www.openstreetmap.org/'+place.osm));
+   show(el('small','fg-label',tr('Объект на карте','Map feature')),title,parts,links);
+   if(card.querySelector('canvas')&&place.fromSearch)body.append(button(tr('Сравнить фото с местами рядом','Compare with photos nearby'),()=>choose(tr('Рядом с адресом','Near this address'),'',false,place)));
+   const more=el('div','fg-neighbors');
+   const close=results.filter(p=>p!==place&&p.osm!==place.osm&&distance(p,place)>.02&&distance(p,place)<2)
+    .map(p=>({...p,d:distance(p,place)})).sort((a,b)=>a.d-b.d);
+   nearby(more,place,close);body.append(more,osmCredit(),change());
+   function render(p){
+    title.textContent=p.name;
+    parts.replaceChildren();
+    if(p.address&&p.address!==p.name)parts.append(el('p','',p.address));
+    const facts=buildings.facts(p.tags,lang()==='en');
+    for(const [label,value] of facts){
+     const line=el('div','fg-fact');line.append(el('span','',label),el('strong','',value));parts.append(line);
+    }
+    if(!facts.length)parts.append(el('p','fg-info',tr('Для этого дома на карте есть только адрес или название.','Only the address or name is available for this building.')));
+    if(p.tags.wikipedia&&/^(ru|en):.+/.test(p.tags.wikipedia)){
+     const [language,...name]=p.tags.wikipedia.split(':');
+     const title=name.join(':');
+     const source=link('Wikipedia','https://'+language+'.wikipedia.org/wiki/'+encodeURIComponent(title));
+     parts.append(source);
+     if(lang()===language)wiki(language,{titles:title,redirects:1,prop:'extracts',exintro:1,explaintext:1,exchars:500}).then(data=>{
+      if(!source.isConnected||!data.pages?.[0]?.extract)return;
+      source.before(el('p','',data.pages[0].extract));
+      source.after(link('CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'));
+     }).catch(()=>{});
+    }
+    if(p.tags.wikidata&&!p.tags['building:material']&&!p.tags.material)materials(p.tags.wikidata,lang(),parts).catch(()=>{});
+   }
+   render(place);
+   if(place.fromSearch){
+    const detail=await buildings.details(place,lang()).catch(()=>null);
+    if(detail&&parts.isConnected)render(detail);
+   }
+   if(!more.querySelector('.fg-place')&&more.isConnected){
+    const found=await geoWiki(place,lang()).catch(()=>[]);
+    if(more.isConnected&&found.length)nearby(more,place,found);
+   }
+  }
+  function choose(reason,initial='',useHere=false,addressCenter=null){
    const field=el('input','fg-search'),list=el('div','fg-list'),info=el('small','fg-info');
-   field.type='search';field.maxLength=100;field.placeholder=tr('Название здания или места','Building or place name');field.setAttribute('aria-label',field.placeholder);
+   field.type='search';field.maxLength=100;field.value=initial;
+   field.placeholder=tr('Название или город, улица, дом','Name or city, street, number');field.setAttribute('aria-label',field.placeholder);
+   const position=el('div','fg-tools'),photo=card.querySelector('canvas');
+   const loc=button(tr('Я у здания','I’m there'),here);
+   const area=button(tr('Искать по геометке','Use photo GPS'),()=>searchArea(gps));
+   const online=button('',search);
+   const error=()=>tr('Поиск недоступен. Попробуй ещё раз или введи другое название.','Search unavailable. Try again or enter another name.');
+   const hint=el('small','fg-info',tr('При поиске на карте запрос или координаты отправятся в OpenStreetMap, Photon и Википедию.','Online searches share a query or coordinates with OpenStreetMap, Photon and Wikipedia.'));
    const nearbyPlaces=gps?around(gps,.85,true):[];
    function local(){
     const term=normalize(field.value);
-    const found=term?catalog.filter(p=>normalize(p.ru+' '+p.en).includes(term)):nearbyPlaces;
-    options(list,found);
-    info.textContent=term?'':gps?tr('Варианты по геометке снимка. В Википедию уйдут округлённые координаты только по кнопке ниже.','Photo GPS suggestions. Only the button below sends rounded coordinates to Wikipedia.'):tr('Можно найти место по названию.','You can search by name.');
-    online.disabled=!term&&!gps;
-    online.textContent=term||!gps?tr('Искать название в Википедии','Search Wikipedia by name'):tr('Искать рядом в Википедии','Search nearby on Wikipedia');
+    const found=term?buildings.search(catalog,term):nearbyPlaces;
+    options(list,found);online.disabled=!term;
+    info.textContent=term?(found.length?tr('В каталоге','In the guide'):tr('Укажи город для точного поиска.','Include a city for better results.')):
+     gps?tr('Ближайшие места из каталога по геометке','Guide entries near the photo'):
+     tr('Например, «ДК Зуева» или «Москва, Лесная 18».','Try “Zuev Club” or a full street address.');
+    online.textContent=tr('Найти на карте и в Википедии','Search map and Wikipedia');
    }
-   const online=button('',async()=>{
-    const term=field.value.trim(),language=lang(),key=++revision;online.disabled=true;
-    info.textContent=tr('Ищу места…','Searching…');
-    try{
-     const results=term?{options:(await wiki(language,{list:'search',srsearch:term,srlimit:5})).search.map(wikiPlace)}
-       :await compareArea(gps,language,card.querySelector('canvas'),()=>active()&&key===revision);
-     if(key!==revision||!active())return;
-     options(list,results.options);
-     info.textContent=results.id?tr('Первое место похоже на фото. Проверь название.','The first place looks like the photo. Check the name.')
-      :results.options.length?tr('Выбери статью','Select an article'):tr('Попробуй другое название.','Try another name.');
-    }catch{if(key===revision)info.textContent=retry()}
-    finally{if(key===revision)online.disabled=false}
-   });
+   function awaiting(text){
+    const id=++revision;info.textContent=text;
+    list.replaceChildren();return ()=>active()&&revision===id;
+   }
+   async function search(){
+    const term=field.value.trim();if(!term)return;field.blur();
+    const valid=awaiting(tr('Проверяю адрес…','Checking the address…'));
+    const [osm,pages]=await Promise.allSettled([
+     buildings.address(term,lang()).then(hits=>{
+      if(valid()&&hits.length){options(list,hits);info.textContent=tr('Варианты на карте','Map results')}
+      return hits;
+     }),wiki(lang(),{list:'search',srsearch:term,srlimit:5})
+    ]);
+    if(!valid())return;
+    const found=[...buildings.search(catalog,term).slice(0,3),...(osm.value||[]).map(p=>({...p,fromSearch:true})),...(pages.value?.search||[]).map(wikiPlace)];
+    info.textContent=found.length?tr('Выбери дом или статью','Select a building or article'):
+     osm.status==='rejected'&&pages.status==='rejected'?error():tr('Не нашёл. Попробуй улицу и номер дома.','No results. Try a street and house number.');
+    options(list,found);
+   }
+   async function searchArea(center){
+    const valid=awaiting(tr('Ищу дома, клубы и сооружения рядом…','Finding nearby buildings…'));
+    const nearby=around(center,.75,true);
+    if(nearby.length)options(list,nearby);
+    const [osm,wikiResult]=await Promise.allSettled([
+     buildings.near(center,lang()).then(points=>{
+      if(valid()&&points.length){options(list,buildings.ranked(center,[...nearby,...points]));info.textContent=tr('Дома рядом · проверяю справки…','Nearby buildings · checking references…')}
+      return points;
+     }),photo?compareArea(center,lang(),photo,valid):geoWiki(center,lang()).then(options=>({options}))
+    ]);
+    if(!valid())return;
+    const items=buildings.ranked(center,[...nearby,...(osm.value||[]),...(wikiResult.value?.options||[])]);
+    const matched=wikiResult.value?.id;
+    if(matched)items.sort((a,b)=>Number(b.pageid===matched)-Number(a.pageid===matched));
+    info.textContent=matched?tr('Первое место похоже на фото. Проверь название.','The first place looks like the photo. Check the name.'):
+     items.length?tr('По расстоянию. Выбери здание на снимке.','Nearby options. Select the building.'):
+     osm.status==='rejected'&&wikiResult.status==='rejected'?error():tr('Поблизости ничего не нашёл. Введи адрес.','Nothing nearby. Enter the address.');
+    options(list,items);
+   }
+   function here(){
+    const valid=awaiting(tr('Определяю местоположение…','Locating…'));
+    const denied=()=>{if(valid())info.textContent=tr('Нет доступа к геопозиции. Введи адрес вручную.','Location unavailable. Enter an address.')};
+    if(!navigator.geolocation){denied();return}
+    navigator.geolocation.getCurrentPosition(({coords})=>{
+     if(valid())searchArea({lat:coords.latitude,lng:coords.longitude});
+    },denied,{enableHighAccuracy:true,maximumAge:15000,timeout:10000});
+   }
+   position.append(loc);if(gps)position.prepend(area);
+   if(photo){
+    const readSign=button(tr('Прочитать вывеску · до 7 МБ','Read Russian sign · up to 7 MB'),async()=>{
+     const valid=awaiting(tr('Читаю надписи на устройстве…','Reading signs on this device…'));
+     readSign.disabled=true;
+     try{
+      const text=await recognizeText(photo);
+      if(!valid())return;
+      if(text){field.value=text;local();info.textContent=tr('Проверь текст перед поиском.','Check the text before searching.')}
+      else info.textContent=tr('Нет разборчивой надписи. Сфотографируй вывеску крупнее.','No readable text. Try a closer photo.');
+     }catch{if(valid())info.textContent=tr('Не удалось прочитать. Можно ввести текст вручную.','Cannot read the sign. Try typing it.')}
+     finally{readSign.disabled=false}
+    });
+    position.append(readSign);
+   }
    field.oninput=()=>{revision++;local()};
-   show(el('h3','',reason||tr('Какое это место?','Which place is this?')),field,info,list,online);local();
+   field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();online.click()}};
+   show(el('h3','',reason||tr('Какое это место?','Which place is this?')),position,field,online,info,list,hint);local();
+   if(addressCenter)searchArea(addressCenter);
+   else if(useHere)here();
+   else if(!initial&&!photo)field.focus({preventScroll:true});
   }
   return {story,choose};
  }
@@ -222,7 +347,7 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
   let gps=null;
   try{
    img.src=url;await img.decode();if(!current())return;
-   const canvas=el('canvas','fg-preview'),scale=Math.min(1,620/Math.max(img.width,img.height));
+   const canvas=el('canvas','fg-preview'),scale=Math.min(1,1500/Math.max(img.width,img.height));
    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
    canvas.setAttribute('aria-label',tr('Твоя фотография','Your photo'));card.prepend(canvas);
@@ -240,8 +365,8 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
    if(!current())return;
    const place=catalog.find(p=>p.id===id);
    status.remove();const view=guideCard(card,gps);
-   if(place&&(!gps||distance(place,gps)<5))view.story(place,true);
-   else view.choose(tr('Не удалось уверенно узнать место','No confident match'));
+   if(place&&(!gps||distance(place,gps)<2))view.story(place,true);
+   else view.choose(tr('Уточним место','Let’s narrow it down'));
   }catch{
    if(!current())return;
    status.remove();
@@ -249,5 +374,17 @@ window.CityRoutePhotoGuide=({row,log,lang,notify})=>{
    else{card.remove();notify(tr('Не удалось открыть снимок. Попробуй JPEG или PNG.','Cannot open the photo. Try JPEG or PNG.'))}
   }finally{URL.revokeObjectURL(url);if(!current())status.remove()}
  };
- return {intro,reset(){generation++}};
+ async function find(term='',here=false){
+  const card=el('article','fg-card');
+  log.querySelector('.cr-ai-examples')?.remove();log.append(card);
+  const title=tr('Поиск здания','Find a building');
+  const view=guideCard(card,null);
+  if(!catalog.length)catalog=await read('catalog').catch(()=>[]);
+  if(!card.isConnected)return;
+  if(here){view.choose(title,term,true);return}
+  const found=term&&buildings.search(catalog,term);
+  if(found.length===1&&term.length>=4)view.story(found[0]);
+  else view.choose(title,term);
+ }
+ return {intro,find,reset(){generation++}};
 };

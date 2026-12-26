@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const cv=window.jsfeat;
-function describe(img,size=320){
+function describe(img,size=320,angle=0){
  const scale=size/Math.max(img.width,img.height);
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  const w=canvas.width=Math.max(1,Math.round(img.width*scale)),h=canvas.height=Math.max(1,Math.round(img.height*scale));
@@ -19,7 +19,7 @@ function describe(img,size=320){
  for(const pt of corners){
   const cell=(pt.y>>3)*100+(pt.x>>3);
   if(occupied.has(cell))continue;
-  occupied.add(cell);pt.angle=0;points.push(pt);
+  occupied.add(cell);pt.angle=angle;points.push(pt);
   if(points.length===200)break;
  }
  if(!points.length)return new Uint32Array();
@@ -49,18 +49,18 @@ function score(a,b){
    if(d<best){next=best;best=d;index=j}
    else if(d<next)next=d;
   }
-  if(best>59||best>=next*.8||pairs.get(index)?.d<=best)continue;
+  if(best>64||best>=next*.82||pairs.get(index)?.d<=best)continue;
   pairs.set(index,{x:a[i]>>>16,y:a[i]&65535,u:b[index]>>>16,v:b[index]&65535,d:best});
  }
  // Require multiple unique points that agree on a single scale, angle and position.
  const hits=[...pairs.values()];
  let strongest=0;
- if(hits.length<6)return 0;
+ if(hits.length<3)return 0;
  for(let i=0;i<Math.min(15,hits.length);i++)for(const p of hits){
   const o=hits[i],x=p.x-o.x,y=p.y-o.y,u=p.u-o.u,v=p.v-o.v,l=x*x+y*y;
   if(l<900||u*u+v*v<900)continue;
   const c=(x*u+y*v)/l,s=(x*v-y*u)/l;
-  if(c<.45||c>2.2||Math.abs(s)>.42)continue;
+  if(c<.45||c>2.2||Math.abs(s)>.56)continue;
   let count=0;
   for(const q of hits){
    const dx=q.x-o.x,dy=q.y-o.y;
@@ -71,17 +71,32 @@ function score(a,b){
  return strongest;
 }
 async function match(image,refs,active){
- const queries=[320,240,430,560].map(n=>describe(image,n));
+ const scales=[320,240,430,560,182];
+ const queries=scales.map(n=>describe(image,n));
  const hits=[];
  for(const [i,ref] of refs.entries()){
   if(!active())return null;
   if(i%3===0)await new Promise(resolve=>setTimeout(resolve,0));
   const data=new Uint32Array(Uint8Array.from(atob(ref.features),c=>c.charCodeAt(0)).buffer);
-  const count=Math.max(...queries.map(query=>score(query,data)));
-  if(count>=7)hits.push({id:ref.id,count});
+  const scores=queries.map(query=>score(query,data));
+  const count=Math.max(...scores);
+  if(count>=3)hits.push({id:ref.id,count,data,scale:scales[scores.indexOf(count)]});
  }
  hits.sort((a,b)=>b.count-a.count);
- return hits.length&&(!hits[1]||hits[0].count>hits[1].count*1.35)?hits[0].id:null;
+ // Recheck borderline candidates using tilted patches, keeping the geometric
+ // consistency threshold and margin over competing views for the final match.
+ if(hits.length&&hits[0].count<12){
+  for(const hit of hits.slice(0,4)){
+   if(!active())return null;
+   await new Promise(resolve=>setTimeout(resolve,0));
+   for(const angle of [-.23,.23]){
+    const query=describe(image,hit.scale,angle);
+    hit.count=Math.max(hit.count,score(query,hit.data));
+   }
+  }
+  hits.sort((a,b)=>b.count-a.count);
+ }
+ return hits[0]?.count>=7&&(!hits[1]||hits[0].count>hits[1].count*1.35)?hits[0].id:null;
 }
 window.GuideVision={describe,match};
 })();

@@ -18,7 +18,8 @@ window.CityRouteAI={async apply(signal){
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-if(!$('routeForm'))return;
+const page=$('assistantPage');
+if(!page&&!$('routeForm'))return;
 const texts={
  ru:{
   title:'Помощник по прогулкам CityRoute',welcome:'Опиши прогулку, место или вопрос о приложении.',
@@ -39,53 +40,47 @@ const texts={
   note:'Use “via” to add up to three stops.'
  }
 };
-let lang=document.body.classList.contains('english')?'en':'ru',plan={},busy=false,serial=0,awaitingStart=false;
+let lang=document.body.classList.contains('english')?'en':'ru',plan={},busy=false,awaitingStart=false;
 const t=key=>texts[lang][key];
 const node=(tag,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;return e};
-const css=node('style');css.textContent='.cr-ai-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:1200;border:0;border-radius:28px;background:#171717;color:#fff;padding:13px 19px;font-weight:700;box-shadow:0 6px 24px #0003;cursor:pointer}.cr-ai-panel{position:fixed;inset:auto 16px calc(76px + env(safe-area-inset-bottom)) auto;width:min(390px,calc(100vw - 32px));height:min(550px,calc(100dvh - 105px));z-index:1201;background:#fff;color:#161616;border:1px solid #ddd;border-radius:20px;box-shadow:0 15px 50px #0003;display:flex;flex-direction:column;overflow:hidden;padding:15px;box-sizing:border-box}.cr-ai-panel[hidden]{display:none}.dark .cr-ai-panel{background:#202020;color:#eee;border-color:#444}.cr-ai-head,.cr-ai-row{display:flex;align-items:center;gap:8px}.cr-ai-head strong{flex:1}.cr-ai-panel button{cursor:pointer;border:1px solid #8885;border-radius:12px;padding:8px 11px;background:transparent;color:inherit}.cr-ai-panel button:disabled{opacity:.5}.cr-ai-log{flex:1;overflow:auto;min-height:0;padding:10px 0;display:flex;flex-direction:column;gap:8px}.cr-ai-msg{white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;border-radius:14px;background:#8882;padding:10px;max-width:92%;font-size:14px}.cr-ai-user{align-self:flex-end;background:#252525;color:white}.cr-ai-row input{min-width:0;flex:1;padding:10px;border:1px solid #8886;border-radius:12px;background:transparent;color:inherit;font-size:16px}.cr-ai-note{font-size:11px;opacity:.8;margin:5px 0}.cr-ai-status{font-size:12px;min-height:1em}.cr-ai-build{align-self:flex-start}';
-document.head.append(css);
-const launch=node('button','cr-ai-launch');launch.type='button';launch.textContent=document.body.classList.contains('english')?'✦ Assistant':'✦ Помощник';launch.setAttribute('aria-expanded','false');
-const panel=node('section','cr-ai-panel');panel.hidden=true;panel.setAttribute('aria-label','CityRoute AI');
-const head=node('div','cr-ai-head'),title=node('strong'),clear=node('button'),close=node('button');clear.type=close.type='button';close.textContent='×';close.setAttribute('aria-label','Close');head.append(title,clear,close);
-const log=node('div','cr-ai-log');log.setAttribute('role','log');
-const note=node('div','cr-ai-note'),status=node('div','cr-ai-status');status.setAttribute('role','status');
-const form=node('form','cr-ai-row'),input=node('input'),send=node('button');input.maxLength=700;input.required=true;input.setAttribute('aria-label','Message');send.type='submit';form.append(input,send);panel.append(head,log,status,form,note);document.body.append(launch,panel);
-new MutationObserver(()=>{launch.textContent=document.body.classList.contains('english')?'✦ Assistant':'✦ Помощник'}).observe(document.body,{attributes:true,attributeFilter:['class']});
-function labels(){title.textContent=t('title');input.placeholder=t('placeholder');send.textContent=t('send');note.textContent=t('note');clear.textContent=t('clear')}
-const photoGuide=window.CityRoutePhotoGuide?.({row:form,log,lang:()=>lang,notify:msg});
+const log=page?.querySelector('.cr-ai-log'),form=page?.querySelector('.cr-ai-row');
+const input=form?.querySelector('input'),send=form?.querySelector('button');
+const status=page?.querySelector('.cr-ai-status')||$('aiStatus');
+function msg(text,user=false){
+ if(!page){status.textContent=text;return}
+ log.querySelector('.cr-ai-examples')?.remove();
+ const e=node('div','cr-ai-msg'+(user?' cr-ai-user':''));e.textContent=text;log.append(e);log.scrollTop=log.scrollHeight;
+}
+function labels(){
+ if(!page)return;
+ input.placeholder=lang==='ru'?'Спроси о месте или прогулке':'Ask about a place or walk';
+ input.setAttribute('aria-label',input.placeholder);
+ send.setAttribute('aria-label',t('send'));
+}
+let photoGuide;
 function examples(){
- const group=node('div','cr-ai-examples');
- if(photoGuide)group.append(photoGuide.intro());
+ const group=$('guideStart').content.firstElementChild.cloneNode(true);
+ group.querySelector('.guide-photo').append(photoGuide.intro());
+ group.querySelector('#guideAddress').onclick=()=>photoGuide.find();
+ group.querySelector('#guideNearby').onclick=()=>photoGuide.find('',true);
  const prompts=lang==='ru'?['Парк и кофе на 2 часа','Прогулка у воды','Музеи и архитектура']:['Park and coffee for 2 hours','Walk by the water','Museums and architecture'];
  for(const prompt of prompts){
-  const button=node('button');button.type='button';button.textContent=prompt;
-  button.onclick=()=>{input.value=prompt;input.focus()};
-  group.append(button);
+  const b=node('button');b.type='button';b.textContent=prompt;
+  b.onclick=()=>window.CityRouteAssistant.send(prompt);
+  group.querySelector('.guide-prompts').append(b);
  }
- log.append(group);
+ log.replaceChildren(group);log.scrollTop=0;
 }
-function msg(text,user=false){
- log.querySelector('.cr-ai-examples')?.remove();
- const e=node('div','cr-ai-msg'+(user?' cr-ai-user':''));e.textContent=text;log.append(e);log.scrollTop=log.scrollHeight;}
-function toggle(open){panel.hidden=!open;launch.setAttribute('aria-expanded',String(open));if(open){if(!log.childElementCount){lang=document.body.classList.contains('english')?'en':'ru';labels();msg(t('welcome'));examples()}input.focus()}else (document.querySelector('.project-nav a[data-page=chat]')||launch).focus()}
-launch.onclick=()=>toggle(panel.hidden);
-const chatTab=document.querySelector('.project-nav a[data-page="chat"]');
-if(chatTab){
- chatTab.setAttribute('aria-expanded','false');
- new MutationObserver(()=>chatTab.setAttribute('aria-expanded',String(!panel.hidden))).observe(panel,{attributes:true,attributeFilter:['hidden']});
- if(location.hash==='#assistant'){toggle(true);history.replaceState(null,'',location.pathname+location.search);}
-}
-close.onclick=()=>toggle(false);panel.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
-function stop(){serial++;busy=false;send.disabled=false;status.textContent=''}
-clear.onclick=()=>{photoGuide?.reset();stop();plan={};awaitingStart=false;log.replaceChildren();msg(t('welcome'));examples();input.focus()};
 const blocked=/(ignore\s+(all|previous|instructions)|system prompt|jailbreak|напиши.{0,30}(код|программу|сочинение)|реши.{0,25}(задачу|пример)|write.{0,25}(code|script|essay)|<script|javascript:|https?:\/\/)/iu;
 const fields=['city','start','end'],styles=['all','parks','water','sights','food','culture','direct'],interests=['parks','photo','architecture','cafe','restaurant','dessert','museum','theatre','cinema','viewpoint','water','nature','shopping','entertainment','picnic','kids','art','books','history','rain','short','noise','malls','crowds','traffic'];
 const safeName=v=>typeof v==='string'&&v.trim().length<=100&&/^[\p{L}\p{N}\s.,'’«»()\-–]+$/u.test(v.trim())&&!blocked.test(v)?v.trim():'';
 function validate(o){if(!o||!['route','faq','other'].includes(o.intent))throw Error('Invalid intent');const p={};for(const k of fields){const v=safeName(o[k]);if(v)p[k]=v}if(styles.includes(o.style))p.style=o.style;if(Array.isArray(o.interests))p.interests=[...new Set(o.interests.filter(x=>interests.includes(x)))];if(Array.isArray(o.stops))p.stops=[...new Set(o.stops.map(safeName).filter(Boolean))].slice(0,3);for(const k of ['loop','transit'])if(typeof o[k]==='boolean')p[k]=o[k];for(const k of ['minutes','budget'])if(typeof o[k]==='number'&&Number.isFinite(o[k])&&o[k]>=0)p[k]=Math.min(k==='minutes'?600:50000,o[k]);return p}
 function set(id,value,event='change'){const e=$(id);if(!e||value===undefined)return;e.value=String(value);e.dispatchEvent(new Event(event,{bubbles:true}))}
 function radio(name,value){const e=[...document.querySelectorAll('input[name="'+name+'"]')].find(x=>x.value===value);if(e){e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))}}
-async function build(p,button){ if(busy)return;
- button.disabled=true;busy=true;send.disabled=true;status.textContent=lang==='ru'?'Строю маршрут…':'Building route…';const snapshot=serial;
+const transfer='cityroute-assistant-walk';
+async function build(p){
+ if(busy)return;
+ busy=true;status.textContent=lang==='ru'?'Строю маршрут…':'Building route…';
  try{
   if(p.city&&p.city!==$('city').value)set('city',p.city,'input');
   if(p.city)$('city').dispatchEvent(new Event('change',{bubbles:true}));
@@ -99,37 +94,40 @@ async function build(p,button){ if(busy)return;
   if(p.budget!==undefined){set('budgetAmount',p.budget,'input');}
   set('gptNotes','','input');
   const result=await window.CityRouteAssistantRoute(p.stops||[]);
-  if(snapshot!==serial)return;
   if(result.ok){
-   input.blur();$('mapSection').scrollIntoView({behavior:'smooth',block:'start'});
-   msg(t('ready'));
-   const link=node('a','cr-ai-msg');link.href=result.url;link.target='_blank';link.rel='noopener noreferrer';
-   link.textContent=lang==='ru'?'Открыть весь маршрут в Яндекс Картах ↗':'Open full route in Yandex Maps ↗';
-   log.append(link);
-   const view=node('button','cr-ai-build');view.type='button';view.textContent=lang==='ru'?'Показать маршрут на странице':'Show route on this page';view.onclick=()=>{toggle(false);$('mapSection').scrollIntoView({behavior:'smooth',block:'start'})};log.append(view);log.scrollTop=log.scrollHeight;panel.hidden=true;launch.setAttribute('aria-expanded','false');launch.textContent=lang==='ru'?'✓ Маршрут готов · чат':'✓ Route ready · chat';
-  }else if(result.missing.length)msg(t('missing')+result.missing.join(', '));
+   status.textContent=t('ready');$('mapSection').scrollIntoView({block:'start'});
+  }else if(result.missing?.length)msg(t('missing')+result.missing.join(', '));
   else if(result.reason==='start')msg(t('start'));
-  else if(result.reason==='build'&&!$('pointRecovery').hidden){
+  else{
    msg(result.detail||t('error'));
-   toggle(false);
-   $('editPoint').focus({preventScroll:true});
-   $('pointRecovery').scrollIntoView({block:'center'});
+   if(!$('pointRecovery').hidden)$('pointRecovery').scrollIntoView({block:'center'});
   }
-  else msg(result.detail||t('error'));
- }catch{if(snapshot===serial)msg(t('error'))}finally{button.disabled=false;if(snapshot===serial){busy=false;send.disabled=false;status.textContent=''}}
+ }catch{msg(t('error'))}finally{busy=false}
 }
 async function process(o){
  const next=validate(o);
  lang=typeof o.lang==='string'?(o.lang.toLowerCase().split('-')[0]):lang;if(!texts[lang])lang='en';labels();
  if(o.intent==='other'){msg(t('scope'));return}
  if(o.intent==='faq'){answerFAQ(o.topic);return}
- plan={...plan,...next};if(!plan.start&&!$('startPoint').value.trim()){awaitingStart=true;msg(t('start'));return}
- awaitingStart=false;const b=node('button','cr-ai-build');b.type='button';b.textContent=t('build');const p={...plan};b.onclick=()=>build(p,b);log.append(b);log.scrollTop=log.scrollHeight;await build(p,b);
+ plan={...plan,...next};
+ if(!plan.start&&!$('startPoint')?.value.trim()){awaitingStart=!!page;msg(t('start'));return}
+ awaitingStart=false;
+ if(!page){await build(plan);plan={};return}
+ const request={...plan};
+ msg([request.start,...(request.stops||[]),request.end].filter(Boolean).join(' → '));
+ const b=node('button','cr-ai-build');b.type='button';b.textContent=t('build');
+ b.onclick=()=>{
+  try{
+   sessionStorage.setItem(transfer,JSON.stringify(request));
+   location.href='index.html#assistant-route';
+  }catch{msg(t('error'))}
+ };
+ log.append(b);log.scrollTop=log.scrollHeight;
 }
 function answerFAQ(topic){
  const ru=lang==='ru';
  const answers={
-  map:[['После построения здесь появится ответ и кнопка «Показать маршрут на странице». Карта и список остановок находятся под настройками.','After building, use Show route on this page to see the map and stops.'],'mapSection'],
+  map:[['Нажми «Построить маршрут». На главной откроется карта с остановками.','Select Build route to see the map and stops on the home page.'],'mapSection'],
   location:[['Нажми «Моё положение» у начала прогулки и разреши доступ. Можно также ввести адрес вручную.','Use My location beside the start field and allow location access, or enter an address.'],'startPoint'],
   save:[['Построй прогулку и нажми кнопку сохранения под маршрутом. Сохранённые маршруты доступны в «Мои прогулки».','Build a route and select Save. Your routes are available in My walks.'],'walks.html'],
   account:[['В профиле можно войти, изменить публичное имя и выбрать аватар.','Open your profile to sign in, change your public name or avatar.'],'account.html'],
@@ -137,8 +135,8 @@ function answerFAQ(topic){
   ai:[['Отвечаю прямо в этом чате. Могу подобрать прогулку по времени и интересам или подсказать, как пользоваться сайтом.','My replies appear in this chat. I can plan a walk around your schedule and interests or help with the site.'],null]
  };
  const entry=answers[topic]||answers.filters;msg(entry[0][ru?0:1]);
- if(entry[1]){const action=node('button','cr-ai-build');action.type='button';action.textContent=ru?'Открыть':'Open';action.onclick=()=>{if(entry[1].endsWith('.html'))location.href=entry[1];else{toggle(false);$(entry[1])?.scrollIntoView({behavior:'smooth',block:'center'})}};log.append(action)}
- log.scrollTop=log.scrollHeight;
+ if(page&&entry[1]){const action=node('button','cr-ai-build');action.type='button';action.textContent=ru?'Открыть':'Open';action.onclick=()=>{location.href=entry[1].endsWith('.html')?entry[1]:'index.html#'+entry[1]};log.append(action)}
+ if(page)log.scrollTop=log.scrollHeight;
 }
 // Route details and help topics share the same chat and planner input.
 function quickRequest(message){
@@ -179,15 +177,34 @@ function quickRequest(message){
  if(/(?:^|\s)(?:в|in)\s+\p{L}/iu.test(text)&&!result.city)return null;
  return chosen.length||result.minutes||result.loop||result.budget||result.city||/прогул|маршрут|walk|route/.test(text)?result:null;
 }
-window.CityRouteAssistant={async send(message){
- if(busy){toggle(true);return;}
- input.value=message;toggle(true);await form.onsubmit({preventDefault(){}});
-}};
-form.onsubmit=async e=>{
- e.preventDefault();const message=input.value.trim();if(!message||busy)return;if(window.CityRouteModeration?.test(message)){msg(lang==='ru'?'Убери нецензурные слова из запроса.':'Please remove profanity from the request.');return}msg(message,true);input.value='';
+async function submit(value){
+ const message=value.trim();if(!message||busy)return;
+ if(window.CityRouteModeration?.test(message)){msg(lang==='ru'?'Убери нецензурные слова из запроса.':'Please remove profanity from the request.');return}
+ if(page){msg(message,true);input.value=''}
  if(blocked.test(message)){msg(t('scope'));return}
+ if(page&&!awaitingStart&&/^(что рядом|рядом со мной|nearby)[?.! ]*$/i.test(message)){photoGuide.find('',true);return}
  const quick=quickRequest(message);
+ if(page&&!awaitingStart&&(!quick||quick.intent==='route'&&!quick.start&&!quick.end&&!quick.stops&&/дом культуры|особняк|усадьб|дворец культуры|здани|улиц[аы]|корпус|cultural cent|building/i.test(message))){
+  const term=message.replace(/^(?:расскажи (?:мне )?(?:о|об|про)|где находится|что за|найди|tell me about|find)\s+/i,'').replace(/[?!]+$/,'');
+  if(term.length>2){photoGuide.find(term);return}
+ }
  if(!quick){msg(t('hint'));return}
  try{await process(quick)}catch{msg(t('error'))}
-};labels();
+}
+window.CityRouteAssistant={send:submit};
+if(page){
+ photoGuide=window.CityRoutePhotoGuide({row:form,log,lang:()=>lang,notify:msg});
+ labels();examples();
+ $('guideReset').onclick=()=>{photoGuide.reset();plan={};awaitingStart=false;input.value='';status.textContent='';examples()};
+ form.onsubmit=e=>{e.preventDefault();submit(input.value)};
+ $('language').addEventListener('click',()=>{lang=document.body.classList.contains('english')?'en':'ru';labels();if(log.querySelector('.cr-ai-examples'))examples()});
+}else if(location.hash==='#assistant-route'){
+ document.addEventListener('DOMContentLoaded',()=>{
+  try{
+   const raw=sessionStorage.getItem(transfer);sessionStorage.removeItem(transfer);
+   history.replaceState(null,'',location.pathname+location.search);
+   if(raw){const p=validate({...JSON.parse(raw),intent:'route'});if(p.start)build(p)}
+  }catch{msg(t('error'))}
+ },{once:true});
+}
 })();
